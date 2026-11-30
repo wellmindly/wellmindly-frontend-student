@@ -9,6 +9,7 @@ import {
   displayQuizTitle,
   displayClassification,
   hasRealScore,
+  displayMaxScore,
 } from "../../lib/wellbeing";
 import type { ResultsData, TimelinePoint } from "../../types/student";
 import { Button, EmptyState } from "../ui";
@@ -35,7 +36,9 @@ export function AssessmentsTab({
   // `?? (quizTitle.includes("PHQ-9") ? 15 : 27)` fallback could never
   // legitimately fire - it existed only to paper over a second, five-question
   // instrument mislabelled "PHQ-9". See lib/wellbeing.ts.
-  const latestMaxScore = latestResult?.maxScore ?? 0;
+  const latestMaxScore = latestResult
+    ? displayMaxScore(latestResult.quizTitle, latestResult.maxScore)
+    : 0;
   const latestScore = latestResult?.score ?? 0;
 
   // The five unscored Discover quizzes submit a placeholder overallScore of 100
@@ -165,7 +168,7 @@ export function AssessmentsTab({
                         const showScore = hasRealScore(
                           report.quizTitle,
                           report.score,
-                          report.maxScore
+                          displayMaxScore(report.quizTitle, report.maxScore)
                         );
                         return (
                           <button
@@ -200,7 +203,7 @@ export function AssessmentsTab({
                                     {report.score}
                                   </span>
                                   <span className="text-xs text-ink-400 font-bold">
-                                    /{report.maxScore}
+                                    /{displayMaxScore(report.quizTitle, report.maxScore)}
                                   </span>
                                 </div>
                               )}

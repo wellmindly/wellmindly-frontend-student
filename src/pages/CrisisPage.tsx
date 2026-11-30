@@ -7,17 +7,20 @@ import { LandingFooter } from "../components/landing/LandingFooter";
 import { CountrySelect } from "../components/crisis/CountrySelect";
 import { HotlineCard } from "../components/crisis/HotlineCard";
 import type { CrisisHotline } from "../components/crisis/hotlines";
+import { FALLBACK_HOTLINES } from "../components/crisis/fallbackHotlines";
+import { guessCountryFromDevice } from "../components/crisis/defaultCountry";
 import { Input } from "../components/ui/Field";
 import { IconButton } from "../components/ui/Button";
 import { SkeletonCard } from "../components/ui/Skeleton";
-import { ErrorState, EmptyState } from "../components/ui/EmptyState";
+import { EmptyState } from "../components/ui/EmptyState";
 import { PresenceSwap } from "../components/ui/PresenceSwap";
 import { scrollToElement } from "../lib/a11y";
 
 export function CrisisPage() {
   const [hotlines, setHotlines] = useState<CrisisHotline[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // True when the API failed or returned nothing and the bundled list is shown.
+  const [usingFallback, setUsingFallback] = useState(false);
   
   // Dropdown combobox state
   const [selectedCountry, setSelectedCountry] = useState("United States");
@@ -28,13 +31,19 @@ export function CrisisPage() {
   const fetchHotlines = useCallback(async () => {
     try {
       setLoading(true);
-      setError(null);
       const response = await api.get("/students/hotlines");
-      const list = response.data.hotlines || [];
-      setHotlines(list);
+      const list: CrisisHotline[] = response.data.hotlines || [];
+      if (list.length > 0) {
+        setHotlines(list);
+        setUsingFallback(false);
+      } else {
+        setHotlines(FALLBACK_HOTLINES);
+        setUsingFallback(true);
+      }
     } catch (err) {
       console.error("Failed to fetch hotlines:", err);
-      setError("Unable to load crisis resources. Please try again later.");
+      setHotlines(FALLBACK_HOTLINES);
+      setUsingFallback(true);
     } finally {
       setLoading(false);
     }
@@ -49,11 +58,7 @@ export function CrisisPage() {
   useEffect(() => {
     if (hotlines.length > 0) {
       const unique = Array.from(new Set(hotlines.map(h => h.country))).filter(Boolean).sort();
-      if (unique.includes("United States")) {
-        setSelectedCountry("United States");
-      } else if (unique.length > 0) {
-        setSelectedCountry(unique[0]);
-      }
+      setSelectedCountry(guessCountryFromDevice(unique));
     }
   }, [hotlines]);
 
@@ -86,8 +91,6 @@ export function CrisisPage() {
 
   const listStatus = loading
     ? "Loading helplines…"
-    : error
-    ? error
     : `${filteredHotlines.length} helplines in ${selectedCountry}`;
 
   return (
@@ -159,6 +162,20 @@ export function CrisisPage() {
               Helplines in {selectedCountry}
             </h2>
 
+            {usingFallback && !loading && (
+              <div className="rounded-2xl border border-ink-200/70 bg-paper-2 p-4 text-sm text-ink-700 leading-relaxed">
+                We couldn't load the full list, so this is a short one saved on your device.
+                If you are in immediate danger, call your local emergency number now.{" "}
+                <button
+                  type="button"
+                  onClick={fetchHotlines}
+                  className="font-semibold underline hover:text-ink-900"
+                >
+                  Try the full list again
+                </button>
+              </div>
+            )}
+
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6" aria-busy="true">
                 <SkeletonCard />
@@ -166,13 +183,6 @@ export function CrisisPage() {
                 <SkeletonCard />
                 <SkeletonCard />
               </div>
-            ) : error ? (
-              <ErrorState
-                title="We couldn't load the helplines"
-                description="Your connection may have dropped. Try again. If you are in immediate danger, call your local emergency number now."
-                onRetry={fetchHotlines}
-                retrying={loading}
-              />
             ) : filteredHotlines.length > 0 ? (
               <PresenceSwap>
                 <motion.div
