@@ -5,7 +5,7 @@ const BENEFITS = [
     icon: <BarChart2 className="w-8 h-8 text-plum" />,
     title: "Anonymized Analytics",
     description:
-      "Gain macro-level reports on student wellness categories and timelines. Track campus-wide sentiment trends without violating personal student trust.",
+      "Gain macro-level reports on how students are doing, by category and over time. Track campus-wide sentiment trends without violating personal student trust.",
   },
   {
     icon: <ShieldCheck className="w-8 h-8 text-teal" />,
@@ -17,7 +17,7 @@ const BENEFITS = [
     icon: <School className="w-8 h-8 text-coral" />,
     title: "Integration With On-Campus Care",
     description:
-      "Connect students who flag high distress directly to your campus counseling center, local hotlines, and student wellness resources.",
+      "Connect students who flag high distress directly to your campus counseling center, local hotlines, and student support resources.",
   },
 ];
 

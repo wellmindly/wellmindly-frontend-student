@@ -27,7 +27,7 @@ export function GatedResultView({ curId, cur: _cur, data: _data, onBackClick }: 
       case "mood":
         return {
           header: "Mood logged",
-          desc: "Your mood entry is calculated. Save it to your private wellness board to watch your trends over time.",
+          desc: "Your mood entry is calculated. Save it to your private dashboard to watch your trends over time.",
           feature: "Daily mood history & AI reflection",
           badges: ["Moodboard mosaic tile", "Weekly emotional trajectory", "Coping recommendations"],
         };

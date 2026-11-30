@@ -42,7 +42,7 @@ const ACTIONS = [
     iconClass: "bg-plum-100 text-plum",
     ctaClass: "text-plum",
     eyebrow: "AI Companion",
-    title: "WriteMindly Wellness Bot",
+    title: "WriteMindly Chat Companion",
     body: "24/7 private, judgment-free AI companion to decompress, unpack stress, and reflect.",
     cta: "Chat with bot",
   },

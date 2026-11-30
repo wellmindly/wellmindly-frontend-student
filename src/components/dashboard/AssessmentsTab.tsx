@@ -253,7 +253,7 @@ export function AssessmentsTab({
               </h3>
               <p className="text-plum-50/90 text-sm font-medium mb-6 leading-relaxed">
                 Deepen your insights! Explore interactive tests on signature strengths, core values,
-                and cognitive wellness.
+                and how you think under stress.
               </p>
               <Button
                 variant="secondary"
