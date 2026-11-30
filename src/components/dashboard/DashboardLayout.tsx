@@ -19,10 +19,10 @@ import { config } from "../../config";
 import { cn } from "../../lib/cn";
 import { spring, tween } from "../../lib/motion";
 import { useScrollTopOnChange } from "../../lib/a11y";
-import { Avatar, CrisisBanner, ConfirmSheet, IconButton, PresenceSwap, useToast } from "../ui";
+import { Avatar, CrisisBanner, IconButton, PresenceSwap, useToast } from "../ui";
 import { hapticTap, setStatusBarTheme, registerBackHandler } from "../../lib/native";
 import logoPng from "../../assets/logo.png";
-import api, { apiErrorMessage } from "../../services/api";
+import { DeleteAccountFlow } from "./DeleteAccountFlow";
 
 /* ============================================================================
    DashboardLayout
@@ -79,7 +79,6 @@ export function DashboardLayout(props: DashboardLayoutProps) {
   const { activeTab, setActiveTab, onComingSoonClick, children } = props;
   const navigate = useNavigate();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [deleteLoading, setDeleteLoading] = useState(false);
   const { toast } = useToast();
 
   // The route change and the sign-out must land in the same render. React
@@ -95,31 +94,9 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     });
   };
 
-  const handleDeleteAccount = async () => {
-    setDeleteLoading(true);
-    try {
-      await api.delete('/auth/account');
-      finishDeletedSession();
-      toast('Your account and data have been deleted.', { tone: 'success' });
-    } catch (err) {
-      console.error('Failed to delete account in-app:', err);
-      // 404: the account is already gone, so finishing the sign-out is right.
-      if ((err as { response?: { status?: number } })?.response?.status === 404) {
-        finishDeletedSession();
-        return;
-      }
-      // Anything else means nothing was deleted. This used to sign the student
-      // out and send them home exactly as on success, so they left believing
-      // their data was erased while every record was still there. The sheet
-      // closes so the error isn't hidden behind it; the student stays in.
-      setShowDeleteConfirm(false);
-      toast(
-        apiErrorMessage(err, "We couldn't delete your account. Nothing was removed - please try again."),
-        { tone: 'error', duration: 8000 },
-      );
-    } finally {
-      setDeleteLoading(false);
-    }
+  const handleAccountDeleted = () => {
+    finishDeletedSession();
+    toast('Your account and data have been deleted.', { tone: 'success' });
   };
 
   // Switching tabs is a navigation even though the URL barely changes, so it
@@ -405,16 +382,11 @@ export function DashboardLayout(props: DashboardLayoutProps) {
       </nav>
 
       {/* Delete Account Confirmation Sheet */}
-      <ConfirmSheet
+      <DeleteAccountFlow
         open={showDeleteConfirm}
+        email={props.email}
         onClose={() => setShowDeleteConfirm(false)}
-        onConfirm={handleDeleteAccount}
-        title="Permanently Delete Account?"
-        description="This will permanently delete your account, emotional check-in history, quiz results, and all personal data. This action cannot be reversed."
-        confirmLabel="Yes, Delete My Account"
-        cancelLabel="Keep My Account"
-        destructive
-        loading={deleteLoading}
+        onDeleted={handleAccountDeleted}
       />
     </div>
   );
