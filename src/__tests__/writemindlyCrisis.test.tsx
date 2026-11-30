@@ -29,6 +29,7 @@ describe('WriteMindly crisis card', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    localStorage.setItem('writemindlyAiConsent.v1', 'granted');
   });
 
   it('shows the helpline card and keeps the reply when crisis is true', async () => {
