@@ -4,3 +4,5 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+
+Sitemap: https://wellmindly.com/sitemap.xml
