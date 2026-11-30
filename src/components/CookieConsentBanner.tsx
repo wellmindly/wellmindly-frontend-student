@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Shield, Cookie, X, SlidersHorizontal } from 'lucide-react';
 import {
   getConsent,
@@ -20,6 +20,28 @@ export function CookieConsentBanner() {
 
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const bannerRef = useRef<HTMLElement | null>(null);
+  const { pathname } = useLocation();
+  const onCrisisPage = pathname === '/crisis' || pathname.startsWith('/crisis/');
+  const bannerVisible = showBanner && !showModal;
+
+  // On the crisis page the banner must never sit on top of helplines. It stays
+  // fixed to the bottom, and the page gets bottom padding equal to its height
+  // so the last content can always scroll clear of it.
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!onCrisisPage || !bannerVisible || !el) return;
+    const apply = () => {
+      document.body.style.paddingBottom = `${Math.ceil(el.getBoundingClientRect().height) + 24}px`;
+    };
+    apply();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      document.body.style.paddingBottom = '';
+    };
+  }, [onCrisisPage, bannerVisible]);
 
   useEffect(() => {
     if (isNativeApp()) {
@@ -106,25 +128,27 @@ export function CookieConsentBanner() {
     <>
       {showBanner && !showModal && (
         <aside
+          ref={bannerRef}
           role="region"
           aria-label="Cookie and Privacy Consent"
           className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-4xl sm:bottom-4 sm:left-4 sm:right-4"
         >
           {/* Compact on phones: it used to cover about half the screen and the
               dashboard's bottom nav. Full wording lives in "Customize". */}
-          <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-4 shadow-xl backdrop-blur-md sm:p-5">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-3 shadow-xl backdrop-blur-md sm:p-5">
+            <div className="flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
               <div className="flex items-start gap-3">
                 <Cookie className="mt-0.5 hidden h-5 w-5 shrink-0 text-plum sm:block" aria-hidden="true" />
-                <div className="space-y-1">
-                  <h2 className="text-sm font-semibold text-ink-900">Cookies</h2>
+                <div className="sm:space-y-1">
+                  <h2 className="sr-only text-sm font-semibold text-ink-900 sm:not-sr-only">Cookies</h2>
                   <p className="text-xs leading-relaxed text-ink-600 max-w-2xl">
-                    Essential cookies keep you signed in. Optional analytics are anonymous and never include your moods, journal or answers.
+                    <span className="sm:hidden">Cookies keep you signed in. Analytics is optional.</span>
+                    <span className="hidden sm:inline">Essential cookies keep you signed in. Optional analytics are anonymous and never include your moods, journal or answers.</span>
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 md:flex md:shrink-0 md:items-center">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 md:flex md:shrink-0 md:items-center">
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
@@ -138,14 +162,14 @@ export function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="min-h-11 rounded-xl border border-ink-200 bg-card px-3 py-2 text-xs font-semibold text-ink-700 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
                 >
                   Essentials
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="min-h-11 rounded-xl bg-plum px-3 py-2 text-xs font-semibold text-plum-50 shadow-sm transition hover:opacity-90 cursor-pointer"
+                  className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
                 >
                   Accept all
                 </button>
