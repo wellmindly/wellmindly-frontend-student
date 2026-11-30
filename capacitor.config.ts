@@ -13,14 +13,16 @@ const config: CapacitorConfig = {
     CapacitorHttp: {
       enabled: true,
     },
-    // Native Google Sign-In via Android Credential Manager. Only Google is
-    // bundled. The web client ID is passed at runtime (SocialLogin.initialize);
-    // Android OAuth clients (package + SHA-1) live only in Google Cloud Console.
+    // Native Google Sign-In via Android Credential Manager. Google and Apple are
+    // bundled; Apple is used on iOS only (its button and initialize call are gated
+    // on the iOS platform). The web client ID is passed at runtime
+    // (SocialLogin.initialize); Android OAuth clients (package + SHA-1) live only
+    // in Google Cloud Console.
     SocialLogin: {
       providers: {
         google: true,
         facebook: false,
-        apple: false,
+        apple: true,
         twitter: false,
       },
       logLevel: 1,

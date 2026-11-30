@@ -5,14 +5,15 @@ import { MemoryRouter } from 'react-router-dom';
 import api from '../services/api';
 import { LoginPage } from '../pages/Login';
 
-const { initialize, login, loginSuccess } = vi.hoisted(() => ({
+const { initialize, login, loginSuccess, platform } = vi.hoisted(() => ({
+  platform: { current: 'ios' },
   initialize: vi.fn(),
   login: vi.fn(),
   loginSuccess: vi.fn(),
 }));
 
 vi.mock('@capacitor/core', () => ({
-  Capacitor: { isNativePlatform: () => true, getPlatform: () => 'ios' },
+  Capacitor: { isNativePlatform: () => true, getPlatform: () => platform.current },
 }));
 vi.mock('@capgo/capacitor-social-login', () => ({
   SocialLogin: { initialize, login },
@@ -29,6 +30,8 @@ vi.mock('../lib/analytics', () => ({ trackEvent: vi.fn() }));
 describe('Sign in with Apple (iOS)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    platform.current = 'ios';
+    Element.prototype.scrollIntoView = vi.fn(); // jsdom lacks it; the error alert scrolls itself into view
   });
 
   it('requests the raw authorization code and sends it to the backend', async () => {
@@ -57,5 +60,46 @@ describe('Sign in with Apple (iOS)', () => {
     });
     expect(typeof body.nonce).toBe('string');
     expect(loginSuccess).toHaveBeenCalled();
+  });
+
+  it('stays silent when the user cancels', async () => {
+    login.mockRejectedValue(Object.assign(new Error('The user canceled the authorization attempt'), { code: '1001' }));
+
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /sign in with apple/i }));
+
+    await waitFor(() => expect(login).toHaveBeenCalled());
+    expect(api.post).not.toHaveBeenCalled();
+    expect(loginSuccess).not.toHaveBeenCalled();
+    expect(screen.queryByText(/couldn't sign you in with apple/i)).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: /sign in with apple/i })).toBeEnabled());
+  });
+
+  it('shows a calm message when Apple returns no identity token', async () => {
+    login.mockResolvedValue({ provider: 'apple', result: { idToken: null } });
+
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /sign in with apple/i }));
+
+    expect(await screen.findByText(/couldn't sign you in with apple/i)).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(loginSuccess).not.toHaveBeenCalled();
+  });
+
+  it('shows a calm message when the backend rejects the token', async () => {
+    login.mockResolvedValue({ provider: 'apple', result: { idToken: 'id-jwt' } });
+    (api.post as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('401'));
+
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: /sign in with apple/i }));
+
+    expect(await screen.findByText(/couldn't sign you in with apple/i)).toBeInTheDocument();
+    expect(loginSuccess).not.toHaveBeenCalled();
+  });
+
+  it.each(['android', 'web'])('does not show the Apple button on %s', (p) => {
+    platform.current = p;
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    expect(screen.queryByRole('button', { name: /sign in with apple/i })).not.toBeInTheDocument();
   });
 });
