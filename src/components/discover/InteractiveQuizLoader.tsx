@@ -25,7 +25,7 @@ const INITIAL_BUBBLES: Omit<BubbleItem, "id">[] = [
 
 const ROTATING_AFFIRMATIONS = [
   "Taking intentional time for self-reflection is a sign of strength.",
-  "Your feelings are valid, and today is just one chapter in your journey.",
+  "Your feelings are valid, and today is just one chapter of your story.",
   "AI is analyzing your patterns to produce safe, non-judgmental guidance.",
   "Clearer minds come from gentle awareness, not pressure.",
   "Almost there — polishing your personalized reflection breakdown...",
@@ -33,7 +33,7 @@ const ROTATING_AFFIRMATIONS = [
 
 const STEPS = [
   "Analyzing response patterns...",
-  "Mapping emotional wellness dimensions...",
+  "Mapping how you are feeling...",
   "Synthesizing personalized AI reflection...",
   "Formatting your private report...",
 ];

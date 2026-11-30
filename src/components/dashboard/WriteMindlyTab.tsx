@@ -192,8 +192,8 @@ export function WriteMindlyTab() {
     // Copywriting configuration check
     const hasUsed = localStorage.getItem("hasUsedWriteMindly") === "true";
     const initialText = hasUsed
-      ? "Welcome back to WriteMindly. I'm your confidential mental wellness companion. How are you feeling right now? Even 'I don't know' is a fine place to start."
-      : "Hi, I'm WriteMindly, your personal mental wellness companion. This is a quiet, judgment-free space to decompress, unpack stress, or explore what you're feeling right now.";
+      ? "Welcome back to WriteMindly. I'm your confidential support companion. How are you feeling right now? Even 'I don't know' is a fine place to start."
+      : "Hi, I'm WriteMindly, your personal support companion. This is a quiet, judgment-free space to decompress, unpack stress, or explore what you're feeling right now.";
 
     setMessages([
       {
@@ -223,7 +223,7 @@ export function WriteMindlyTab() {
     scrollToElement(chatEndRef.current);
   }, [messages, isLoading]);
 
-  // Submit Message function (invoked by form or quick mental wellness tools)
+  // Submit Message function (invoked by form or quick support tools)
   const submitMessage = async (textToSend: string) => {
     const userMessageText = textToSend.trim();
     if (!userMessageText || isLoading) return;
@@ -326,7 +326,7 @@ export function WriteMindlyTab() {
     setMessages([
       {
         sender: "model",
-        text: "Fresh session started. I'm WriteMindly, your mental wellness companion. What's on your mind right now?",
+        text: "Fresh session started. I'm WriteMindly, your support companion. What's on your mind right now?",
         timestamp: new Date()
       }
     ]);
@@ -360,7 +360,7 @@ export function WriteMindlyTab() {
               {/* Badge from sm up: at 375px it wrapped onto three lines and
                   pushed the header to twice its height. */}
               <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-2xs font-extrabold bg-plum-50 text-plum-700 border border-plum-200/60 whitespace-nowrap">
-                Mental Wellness Bot
+                Support Chat Companion
               </span>
             </div>
             <p className="text-2xs text-ink-500 font-medium mt-1 flex items-center gap-1.5 min-w-0">

@@ -77,7 +77,7 @@ export async function downloadSampleReport(): Promise<void> {
   doc.text("6.8 / 10", 25, 144);
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
-  doc.text("Campus Wellness Index", 21, 152);
+  doc.text("Campus Wellbeing Index", 21, 152);
 
   // Draw engagement card
   doc.setFillColor(241, 245, 249);
