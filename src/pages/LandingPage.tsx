@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
 import { scrollToElement } from "../lib/a11y";
 import { trackEvent } from "../lib/analytics";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 
 export type { CoachItem } from "../components/landing/sections/types";
@@ -28,10 +29,7 @@ export function LandingPage() {
   const [comingSoonFeature, setComingSoonFeature] = useState<"writemindly" | null>(null);
   const [showEligibilityModal, setShowEligibilityModal] = useState(false);
   
-  // Update document title for SEO
-  useEffect(() => {
-    document.title = "WellMindly | Get to know yourself, feel a little better";
-  }, []);
+  usePageMeta(PAGE_META.home);
   
   const [coaches, setCoaches] = useState<CoachItem[]>([]);
   const [loadingCoaches, setLoadingCoaches] = useState(true);

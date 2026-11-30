@@ -9,6 +9,7 @@ import { AuthBrandPanel, AuthAlerts, GoogleAuthButtons, AuthForm } from '../comp
 import { config } from '../config';
 import { trackEvent } from "../lib/analytics";
 import { safeRedirectPath } from "../lib/safeRedirect";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 /** Resolve the ?redirect= param to a safe in-app path, appending showResult if present. */
 function resolveRedirect(params: URLSearchParams, testIdParam: string | null): string {
@@ -83,14 +84,9 @@ export function LoginPage() {
   const [mode, setMode] = useState<'login' | 'register' | 'forgot-password'>('login');
   const [resetOtpSent, setResetOtpSent] = useState(false);
 
-  // Dynamic page title for SEO
-  useEffect(() => {
-    document.title = mode === 'login' 
-      ? "Sign In | WellMindly" 
-      : mode === 'register' 
-        ? "Sign Up | WellMindly" 
-        : "Reset Password | WellMindly";
-  }, [mode]);
+  usePageMeta(
+    mode === 'login' ? PAGE_META.login : mode === 'register' ? PAGE_META.register : PAGE_META.resetPassword,
+  );
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");

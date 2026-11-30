@@ -15,8 +15,10 @@ import { SkeletonCard } from "../components/ui/Skeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { PresenceSwap } from "../components/ui/PresenceSwap";
 import { scrollToElement } from "../lib/a11y";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function CrisisPage() {
+  usePageMeta(PAGE_META.crisis);
   const [hotlines, setHotlines] = useState<CrisisHotline[]>([]);
   const [loading, setLoading] = useState(true);
   // True when the API failed or returned nothing and the bundled list is shown.
@@ -50,7 +52,6 @@ export function CrisisPage() {
   }, []);
 
   useEffect(() => {
-    document.title = "Get Help Now | Crisis Support | WellMindly";
     fetchHotlines();
   }, [fetchHotlines]);
 
