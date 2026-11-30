@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { Card, Button } from "../../ui";
 import { ClipboardList, Smile, Compass } from "lucide-react";
 import { formatRelative } from "../../../lib/format";
 import type { LatestResult } from "../../../types/student";
+import { useNow } from "../../../hooks/useNow";
 
 export interface NextStepProps {
   dailyMood: number | null;
@@ -13,61 +15,78 @@ export interface NextStepProps {
 // Re-check after 14 days so the wellbeing trajectory stays current.
 const STALE_AFTER_DAYS = 14;
 
+interface Step {
+  tone: "primary" | "teal" | "sage";
+  title: string;
+  support: string;
+  ctaLabel: string | null;
+  onCtaClick: (() => void) | null;
+  icon: ReactNode;
+  iconBg: string;
+}
+
 export function NextStep({
   dailyMood,
   latestResult,
   onStartScreening,
   onExploreDiscover,
 }: NextStepProps) {
-  let tone: "primary" | "teal" | "sage" = "primary";
-  let eyebrow = "Next";
-  let title = "";
-  let support = "";
-  let ctaLabel: string | null = null;
-  let onCtaClick: (() => void) | null = null;
-  let icon = <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />;
-  let iconBg = "bg-plum-100";
-
+  const now = useNow(5 * 60_000);
   const isStale =
-    latestResult &&
-    Date.now() - new Date(latestResult.date).getTime() > STALE_AFTER_DAYS * 864e5;
+    latestResult !== null &&
+    now - new Date(latestResult.date).getTime() > STALE_AFTER_DAYS * 864e5;
 
-  if (latestResult === null) {
-    tone = "primary";
-    title = "You haven't done a wellbeing snapshot yet";
-    // Home's CTA opens the Emotional check-in (TESTS.checkin, six items) - the
-    // Assessments tab's same-named button opens the five-item Wellbeing
-    // check-in instead. Count the questions the student will actually be asked.
-    support = "Two minutes, six questions. It gives the chart below something to plot.";
-    ctaLabel = "Start the check-in";
-    onCtaClick = onStartScreening;
-    icon = <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />;
-    iconBg = "bg-plum-100";
-  } else if (isStale) {
-    tone = "primary";
-    title = `Your last snapshot was ${formatRelative(latestResult.date)}`;
-    support = "Things change. Re-taking it is how the trajectory below stays true.";
-    ctaLabel = "Take it again";
-    onCtaClick = onStartScreening;
-    icon = <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />;
-    iconBg = "bg-plum-100";
-  } else if (dailyMood === null) {
-    tone = "teal";
-    title = "Start with today: one tap, no reading";
-    support = "Your daily mood takes one tap and builds the mosaic further down this page.";
-    ctaLabel = null;
-    onCtaClick = null;
-    icon = <Smile className="h-5 w-5 text-teal" aria-hidden="true" />;
-    iconBg = "bg-teal-100";
-  } else {
-    tone = "sage";
-    title = "You're up to date. Nothing is overdue.";
-    support = "Quizzes, journalling and peer circles are all in Discover whenever you want them.";
-    ctaLabel = "Explore Discover";
-    onCtaClick = onExploreDiscover;
-    icon = <Compass className="h-5 w-5 text-sage-600" aria-hidden="true" />;
-    iconBg = "bg-sage-100";
+  const step = pickStep();
+
+  function pickStep(): Step {
+    if (latestResult === null) {
+      // Home's CTA opens the Emotional check-in (TESTS.checkin, six items) - the
+      // Assessments tab's same-named button opens the five-item Wellbeing
+      // check-in instead. Count the questions the student will actually be asked.
+      return {
+        tone: "primary",
+        title: "You haven't done a wellbeing snapshot yet",
+        support: "Two minutes, six questions. It gives the chart below something to plot.",
+        ctaLabel: "Start the check-in",
+        onCtaClick: onStartScreening,
+        icon: <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />,
+        iconBg: "bg-plum-100",
+      };
+    }
+    if (isStale) {
+      return {
+        tone: "primary",
+        title: `Your last snapshot was ${formatRelative(latestResult.date)}`,
+        support: "Things change. Re-taking it is how the trajectory below stays true.",
+        ctaLabel: "Take it again",
+        onCtaClick: onStartScreening,
+        icon: <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />,
+        iconBg: "bg-plum-100",
+      };
+    }
+    if (dailyMood === null) {
+      return {
+        tone: "teal",
+        title: "Start with today: one tap, no reading",
+        support: "Your daily mood takes one tap and builds the mosaic further down this page.",
+        ctaLabel: null,
+        onCtaClick: null,
+        icon: <Smile className="h-5 w-5 text-teal" aria-hidden="true" />,
+        iconBg: "bg-teal-100",
+      };
+    }
+    return {
+      tone: "sage",
+      title: "You're up to date. Nothing is overdue.",
+      support: "Quizzes, journalling and peer circles are all in Discover whenever you want them.",
+      ctaLabel: "Explore Discover",
+      onCtaClick: onExploreDiscover,
+      icon: <Compass className="h-5 w-5 text-sage-600" aria-hidden="true" />,
+      iconBg: "bg-sage-100",
+    };
   }
+  const { tone, title, support, ctaLabel, onCtaClick, icon, iconBg } = step;
+  const eyebrow = "Next";
 
   return (
     <section aria-labelledby="next-step-heading">
