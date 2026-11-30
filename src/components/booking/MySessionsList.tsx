@@ -2,6 +2,7 @@ import { Calendar as CalendarIcon, Video, Star } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { ErrorState } from '../ui/EmptyState';
 import type { BookedSession } from './types';
+import { useNow } from '../../hooks/useNow';
 
 export interface MySessionsListProps {
   loadingMySessions: boolean;
@@ -24,6 +25,9 @@ export function MySessionsList({
   cancelStatusMessage,
   formatSessionDateTime,
 }: MySessionsListProps) {
+  // Join/cancel/feedback windows depend on the clock, so tick it.
+  const now = useNow(30_000);
+
   return (
     <div className="bg-card rounded-3xl border border-ink-200/90 p-5 sm:p-8 shadow-sm space-y-6">
       <div className="border-b border-ink-100 pb-4 space-y-1">
@@ -60,8 +64,8 @@ export function MySessionsList({
             const isCancelled = session.status === 'CANCELLED_BY_STUDENT' || session.status === 'CANCELLED_BY_COUNSELOR';
             const isCompleted = session.status === 'COMPLETED';
             const sessionTime = new Date(session.startTime).getTime();
-            const isUpcoming = sessionTime > Date.now();
-            const diffMinutes = Math.floor((sessionTime - Date.now()) / (1000 * 60));
+            const isUpcoming = sessionTime > now;
+            const diffMinutes = Math.floor((sessionTime - now) / (1000 * 60));
             const canCancel = !isCancelled && !isCompleted && isUpcoming && diffMinutes >= 30;
             const tooCloseToCancel = !isCancelled && !isCompleted && isUpcoming && diffMinutes < 30;
 
@@ -74,7 +78,6 @@ export function MySessionsList({
             const endTime = session.endTime
               ? new Date(session.endTime).getTime()
               : sessionTime + 60 * 60 * 1000;
-            const now = Date.now();
             const canJoin =
               isConfirmed && !isCancelled && now >= sessionTime - 10 * 60 * 1000 && now <= endTime + 30 * 60 * 1000;
             /* And a session that has not happened yet cannot be rated. This used
