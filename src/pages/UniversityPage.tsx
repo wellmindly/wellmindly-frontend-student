@@ -6,8 +6,10 @@ import { CheckCircle2 } from "lucide-react";
 import { UniversityBenefits } from "../components/university/UniversityBenefits";
 import { SampleReportSection } from "../components/university/SampleReportSection";
 import { UniversityOnboardingForm } from "../components/university/UniversityOnboardingForm";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function UniversityPage() {
+  usePageMeta(PAGE_META.university);
   const navigate = useNavigate();
 
   const handleCrisisClick = () => {

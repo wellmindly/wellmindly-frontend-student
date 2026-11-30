@@ -5,8 +5,10 @@ import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { Button, Input } from "../components/ui";
 import api, { apiErrorMessage } from "../services/api";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function VerifySubscriptionPage() {
+  usePageMeta(PAGE_META.verifySubscription);
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = params.get("token") || "";

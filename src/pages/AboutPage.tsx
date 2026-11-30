@@ -4,8 +4,10 @@ import { LandingFooter } from "../components/landing/LandingFooter";
 import { useNavigate } from "react-router-dom";
 import { Heart, Compass, Shield, Users, CheckCircle } from "lucide-react";
 import { Button } from "../components/ui";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function AboutPage() {
+  usePageMeta(PAGE_META.about);
   const navigate = useNavigate();
 
   const handleCrisisClick = () => {

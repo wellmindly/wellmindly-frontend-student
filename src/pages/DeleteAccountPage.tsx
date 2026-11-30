@@ -16,8 +16,10 @@ import {
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import api, { apiErrorMessage } from "../services/api";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function DeleteAccountPage() {
+  usePageMeta(PAGE_META.deleteAccount);
   const navigate = useNavigate();
 
   // Form state

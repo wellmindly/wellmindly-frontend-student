@@ -6,8 +6,10 @@ import { useNavigate } from "react-router-dom";
 import api, { apiErrorMessage } from "../services/api";
 import { Mail, MessageSquare, Send, Check, AlertTriangle, Phone, Globe } from "lucide-react";
 import { Input, Textarea, Button, SocialLinks } from "../components/ui";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function ContactPage() {
+  usePageMeta(PAGE_META.contact);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",

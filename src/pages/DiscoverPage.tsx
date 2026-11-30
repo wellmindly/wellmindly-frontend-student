@@ -21,10 +21,12 @@ import {
   pickArchetype
 } from '../components/discover/types';
 import type { PictureOption, TestDef } from '../components/discover/types';
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 type View = 'hub' | 'test' | 'result' | 'results';
 
 export function DiscoverPage() {
+  usePageMeta(PAGE_META.discover);
   const navigate = useNavigate();
   const { user } = useAuth();
   const { toast } = useToast();

@@ -7,8 +7,10 @@ import api, { apiErrorMessage } from "../services/api";
 import { UserPlus, Award, Heart, Send, Check, AlertTriangle } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Input, Textarea } from "../components/ui/Field";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function CounselorsPage() {
+  usePageMeta(PAGE_META.counselors);
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
