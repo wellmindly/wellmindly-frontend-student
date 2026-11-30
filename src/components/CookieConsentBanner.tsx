@@ -213,7 +213,7 @@ export function CookieConsentBanner() {
                       className="sr-only peer"
                       aria-label="Enable analytics cookies"
                     />
-                    <div className="w-10 h-6 bg-ink-300 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-plum-600 peer-focus-visible:ring-offset-2 rounded-full peer peer-checked:after:tranink-x-full peer-checked:after:border-card after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-ink-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-plum-600"></div>
+                    <div className="w-10 h-6 bg-ink-300 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-plum-600 peer-focus-visible:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-card after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-ink-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-plum-600"></div>
                   </label>
                 </div>
                 <div className="mt-2 text-2xs text-ink-500 border-t border-ink-200/60 pt-2">
@@ -237,7 +237,7 @@ export function CookieConsentBanner() {
                       className="sr-only peer"
                       aria-label="Enable marketing cookies"
                     />
-                    <div className="w-10 h-6 bg-ink-300 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-plum-600 peer-focus-visible:ring-offset-2 rounded-full peer peer-checked:after:tranink-x-full peer-checked:after:border-card after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-ink-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-plum-600"></div>
+                    <div className="w-10 h-6 bg-ink-300 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-plum-600 peer-focus-visible:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-card after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-ink-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-plum-600"></div>
                   </label>
                 </div>
               </div>
