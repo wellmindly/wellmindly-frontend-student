@@ -8,15 +8,15 @@ import { Logo, SkipLink } from '../components/ui';
 import { AuthBrandPanel, AuthAlerts, GoogleAuthButtons, AuthForm } from '../components/auth';
 import { config } from '../config';
 import { trackEvent } from "../lib/analytics";
+import { safeRedirectPath } from "../lib/safeRedirect";
 
 /** Resolve the ?redirect= param to a safe in-app path, appending showResult if present. */
 function resolveRedirect(params: URLSearchParams, testIdParam: string | null): string {
-  const raw = params.get("redirect");
   const resultParam = testIdParam || params.get("showResult") || params.get("testId");
   const fallback = resultParam
     ? `/dashboard?tab=${resultParam === "checkin" ? "checkin" : "discover"}&showResult=${encodeURIComponent(resultParam)}`
     : "/dashboard";
-  const safe = raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : fallback;
+  const safe = safeRedirectPath(params.get("redirect")) ?? fallback;
   if (!resultParam) return safe;
   if (safe.includes("showResult=")) return safe;
   return `${safe}${safe.includes("?") ? "&" : "?"}showResult=${encodeURIComponent(resultParam)}`;

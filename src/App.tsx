@@ -8,6 +8,7 @@ import { AppSplash } from "./components/AppSplash";
 import { ToastProvider } from "./components/ui";
 import { useScrollTopOnChange } from "./lib/a11y";
 import { hideSplash } from "./lib/native";
+import { safeRedirectPath } from "./lib/safeRedirect";
 import { AnalyticsTracker } from "./components/AnalyticsTracker";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 
@@ -89,7 +90,7 @@ function LoginRoute() {
 
   if (user) {
     const params = new URLSearchParams(location.search);
-    const redirectParam = params.get("redirect");
+    const redirectParam = safeRedirectPath(params.get("redirect"));
     const testIdParam = params.get("testId") || params.get("showResult");
     if (redirectParam) {
       const target = testIdParam && !redirectParam.includes("showResult=")
