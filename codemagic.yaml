@@ -1,0 +1,75 @@
+# Codemagic iOS build -> TestFlight. No secrets in this file.
+#
+# One-time setup by the owner (Codemagic UI + Apple), see docs/IOS_RELEASE.md:
+#   1. App Store Connect API key added in Codemagic (Teams > Integrations),
+#      named "wellmindly_asc".
+#   2. App record for bundle id com.wellmindly.app in App Store Connect, and the
+#      "Sign in with Apple" capability enabled on that App ID.
+#   3. Signing needs nothing in the repo: with the API key integration Codemagic
+#      creates or reuses the distribution certificate and provisioning profile.
+#   4. Variable group "wellmindly_ios" with these (none are secret, all end up in
+#      the shipped app or its Info.plist anyway):
+#        VITE_API_URL, VITE_GOOGLE_CLIENT_ID, VITE_GOOGLE_IOS_CLIENT_ID
+workflows:
+  ios-testflight:
+    name: Wellmindly iOS -> TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: wellmindly_asc
+    environment:
+      groups:
+        - wellmindly_ios
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.wellmindly.app
+      vars:
+        XCODE_SCHEME: App
+        XCODE_PROJECT: ios/App/App.xcodeproj
+    scripts:
+      - name: Check required variables
+        script: |
+          for v in VITE_API_URL VITE_GOOGLE_CLIENT_ID VITE_GOOGLE_IOS_CLIENT_ID; do
+            if [ -z "${!v}" ]; then
+              echo "Missing $v. Add it to the Codemagic variable group wellmindly_ios." >&2
+              exit 1
+            fi
+          done
+      - name: Install and build web
+        script: |
+          npm ci --legacy-peer-deps
+          npm run build
+      - name: Capacitor sync
+        script: npx cap sync ios
+      - name: Set Google Sign-In URL scheme
+        # Info.plist ships the placeholder REVERSED_CLIENT_ID. Derive the real scheme
+        # from the iOS client ID: 123-abc.apps.googleusercontent.com becomes
+        # com.googleusercontent.apps.123-abc
+        script: |
+          PREFIX="${VITE_GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}"
+          if [ "$PREFIX" = "$VITE_GOOGLE_IOS_CLIENT_ID" ]; then
+            echo "VITE_GOOGLE_IOS_CLIENT_ID must end in .apps.googleusercontent.com" >&2
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 com.googleusercontent.apps.$PREFIX" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" ios/App/App/Info.plist
+      - name: Apply signing
+        script: xcode-project use-profiles --project "$XCODE_PROJECT"
+      - name: Set build number
+        # Codemagic's per-workflow counter (monotonic, so every upload is accepted).
+        # VERSIONING_SYSTEM=apple-generic is set in the pbxproj so agvtool works.
+        # The marketing version (1.0.10) comes from MARKETING_VERSION in the pbxproj.
+        script: |
+          cd ios/App
+          agvtool new-version -all "$BUILD_NUMBER"
+      - name: Build ipa
+        script: |
+          xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
