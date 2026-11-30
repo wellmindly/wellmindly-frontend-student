@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useDashboard } from "../hooks/useDashboard";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
@@ -12,15 +12,13 @@ import { WriteMindlyTab } from "../components/dashboard/WriteMindlyTab";
 import { TalkMindlyTab } from "../components/dashboard/TalkMindlyTab";
 import { CounselorBookingView } from "../components/booking/CounselorBookingView";
 import { config } from "../config";
+import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function Dashboard() {
   const db = useDashboard();
   const [comingSoonFeature, setComingSoonFeature] = useState<"writemindly" | null>(null);
 
-  // Update document title for SEO
-  useEffect(() => {
-    document.title = "Student Dashboard | WellMindly";
-  }, []);
+  usePageMeta(PAGE_META.dashboard);
 
   const openFeature = (feature: "writemindly" | "talkmindly" | "sessionbooking") => {
     // WriteMindly is the only flagged surface; DashboardLayout:77 gates it the same way.
