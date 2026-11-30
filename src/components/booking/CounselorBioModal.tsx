@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { Sheet, Button, Avatar } from "../ui";
 import type { Counselor } from "./types";
+import { formatRating } from "../../lib/format";
 
 /* ============================================================================
    CounselorBioModal
@@ -58,16 +59,16 @@ export function CounselorBioModal({
               className="h-16 w-16 rounded-2xl"
             />
             <div className="min-w-0">
-              {counselor.totalReviews > 0 ? (
+              {counselor.totalReviews > 0 && formatRating(counselor.averageRating) ? (
                 <p className="flex items-center gap-1 text-xs font-bold text-gold-600">
                   <Star className="h-3.5 w-3.5 fill-gold-400" aria-hidden="true" />
-                  <span>{counselor.averageRating}</span>
+                  <span>{formatRating(counselor.averageRating)}</span>
                   <span className="font-normal text-ink-500">
                     ({counselor.totalReviews} {counselor.totalReviews === 1 ? "review" : "reviews"})
                   </span>
                 </p>
               ) : (
-                <p className="text-xs font-medium text-ink-500">No reviews yet</p>
+                <p className="text-xs font-medium text-sage-700">New</p>
               )}
               {selected && (
                 <p className="mt-1 text-2xs font-bold uppercase tracking-wide text-plum-700">

@@ -2,7 +2,8 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { Users, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import type { CoachItem } from "./types";
-import { Button, Card, Avatar, EmptyState, ErrorState, SkeletonCard } from "../../ui";
+import { Badge, Button, Card, Avatar, EmptyState, ErrorState, SkeletonCard } from "../../ui";
+import { formatRating } from "../../../lib/format";
 import { EligibilityBanner } from "./EligibilityBanner";
 
 export interface CoachingSectionProps {
@@ -199,15 +200,19 @@ function CoachCard({
         </div>
 
         {/* Counselor Rating & Reviews */}
-        <div className="flex items-center gap-1.5 mb-3.5 bg-gold-50/80 border border-gold-200/60 rounded-full px-2.5 py-0.5 w-fit">
-          <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-500" aria-hidden="true" />
-          <span className="text-xs font-bold text-ink-900">
-            {coach.rating ? coach.rating.toFixed(1) : "4.9"}
-          </span>
-          <span className="text-2xs text-ink-500 font-medium">
-            ({coach.totalReviews && coach.totalReviews > 0 ? `${coach.totalReviews} reviews` : "Verified Coach"})
-          </span>
-        </div>
+        {formatRating(coach.rating) ? (
+          <div className="flex items-center gap-1.5 mb-3.5 bg-gold-50/80 border border-gold-200/60 rounded-full px-2.5 py-0.5 w-fit">
+            <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-500" aria-hidden="true" />
+            <span className="text-xs font-bold text-ink-900">{formatRating(coach.rating)}</span>
+            {coach.totalReviews && coach.totalReviews > 0 ? (
+              <span className="text-2xs text-ink-500 font-medium">({coach.totalReviews} reviews)</span>
+            ) : null}
+          </div>
+        ) : (
+          <div className="mb-3.5 w-fit">
+            <Badge tone="sage" size="sm">New</Badge>
+          </div>
+        )}
 
         {coach.specs && coach.specs.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-6">

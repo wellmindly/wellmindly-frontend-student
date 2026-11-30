@@ -69,3 +69,13 @@ export function dayKey(value: string | number | Date | null | undefined) {
   const day = `${d.getDate()}`.padStart(2, "0");
   return `${d.getFullYear()}-${m}-${day}`;
 }
+
+/**
+ * "4.8" for a real average rating, or null when the counselor has no reviews
+ * yet (the API sends `rating: null`). Callers show a "New" badge for null and
+ * never substitute a made-up number.
+ */
+export function formatRating(value: number | null | undefined): string | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
+  return value.toFixed(1);
+}
