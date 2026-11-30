@@ -1,8 +1,10 @@
-import { Info, Lightbulb, Sparkles } from "lucide-react";
+import { Info, LifeBuoy, Lightbulb, Sparkles } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { TimelinePoint } from "../../../types/student";
 import { ReportBreakdown } from "./ReportBreakdown";
 import { ReportNarrative } from "./ReportNarrative";
 import { checkinCopy } from "../../../lib/checkinCopy";
+import { isWellbeingCheckin } from "../../../lib/wellbeing";
 
 export function ReportInsights({ report }: { report: TimelinePoint }) {
   // Check-ins use the same fixed, band-based copy as the result screen, so an
@@ -73,9 +75,29 @@ export function ReportInsights({ report }: { report: TimelinePoint }) {
                 </span>
               </p>
             )}
+            {copy?.supportFirst && (
+              <div className="flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
+                <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <p className="text-xs font-semibold leading-relaxed">
+                  If you need someone right now,{" "}
+                  <Link to="/crisis" className="font-bold underline hover:text-rose-900">
+                    free helplines are here
+                  </Link>
+                  .
+                </p>
+              </div>
+            )}
           </div>
-        ) : (
+        ) : isWellbeingCheckin(report.quizTitle) ? (
+          // The band ladder and its crisis text are written for the wellbeing
+          // check-in only. Any other test (Strength & shadow, Mood snapshot...)
+          // used to fall through to it and read "Your score of 100 sits in a
+          // heavy couple of weeks".
           <ReportNarrative classification={report.classification} score={report.score} />
+        ) : (
+          <p className="text-xs sm:text-sm text-ink-600 leading-relaxed font-medium">
+            This one is a snapshot of how you answered, not a score to measure yourself by.
+          </p>
         )}
       </div>
     </div>

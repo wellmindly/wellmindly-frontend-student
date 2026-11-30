@@ -11,6 +11,7 @@ import {
   displayQuizTitle,
   displayClassification,
   hasRealScore,
+  displayMaxScore,
 } from "../../../lib/wellbeing";
 import type { DailyCheckinRow, LatestResult } from "../../../types/student";
 
@@ -183,10 +184,10 @@ export function TodayCard({
                   {hasRealScore(
                     latestResult.quizTitle,
                     latestResult.score,
-                    latestResult.maxScore
+                    displayMaxScore(latestResult.quizTitle, latestResult.maxScore)
                   ) && (
                     <span className="font-semibold text-ink-700">
-                      {latestResult.score}/{latestResult.maxScore}
+                      {latestResult.score}/{displayMaxScore(latestResult.quizTitle, latestResult.maxScore)}
                     </span>
                   )}
                   <Badge tone="primary">

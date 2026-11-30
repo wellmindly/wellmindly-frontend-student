@@ -129,3 +129,17 @@ describe("display helpers", () => {
     );
   });
 });
+
+import { displayMaxScore } from "../lib/wellbeing";
+
+describe("displayMaxScore", () => {
+  it("shows 30 for the six-item Emotional check-in whatever the stored row says", () => {
+    expect(displayMaxScore("Emotional check-in", 35)).toBe(30);
+    expect(displayMaxScore(" emotional check-in ", 100)).toBe(30);
+  });
+  it("keeps the stored max for other instruments", () => {
+    expect(displayMaxScore("Wellbeing check-in", 15)).toBe(15);
+    expect(displayMaxScore("Mental load", 20)).toBe(20);
+    expect(displayMaxScore(undefined, 40)).toBe(40);
+  });
+});

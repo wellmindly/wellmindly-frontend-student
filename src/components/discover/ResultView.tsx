@@ -6,6 +6,7 @@ import {
   isWellbeingCheckin,
   displayClassification,
   frequencyLabel,
+  displayMaxScore,
 } from "../../lib/wellbeing";
 import type { TestDef, PictureOption, TestTone } from "./types";
 import { FeedbackForm } from "./FeedbackForm";
@@ -503,9 +504,9 @@ export function ResultView({
                         {d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                       </p>
                     </div>
-                    {instrumentIsScored && typeof att.score === 'number' && att.maxScore > 0 && att.score <= att.maxScore && (
+                    {instrumentIsScored && typeof att.score === 'number' && displayMaxScore(att.quizTitle, att.maxScore) > 0 && att.score <= displayMaxScore(att.quizTitle, att.maxScore) && (
                       <span className="flex items-center gap-1.5 rounded-lg border border-line bg-paper-2 px-2.5 py-0.5 text-xs font-bold text-ink-600">
-                        Score: {att.score} / {att.maxScore}
+                        Score: {att.score} / {displayMaxScore(att.quizTitle, att.maxScore)}
                         {diff !== null && diff !== 0 && (
                           <span className={`rounded px-1.5 py-0.5 text-2xs font-bold ${
                             isImprovement ? 'border border-sage-200 bg-sage-50 text-sage-700' :

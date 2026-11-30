@@ -1,11 +1,12 @@
-import { displayClassification, hasRealScore } from "../../../lib/wellbeing";
+import { displayClassification, displayMaxScore, hasRealScore } from "../../../lib/wellbeing";
 import type { TimelinePoint } from "../../../types/student";
 
 export function ReportScorePanels({ report }: { report: TimelinePoint }) {
   // The five unscored Discover quizzes store a placeholder 100 against a
   // denominator taken from their Quiz row, so this panel read "100 / 40" with a
   // bar at 250%. See hasRealScore in lib/wellbeing.ts.
-  const showScore = hasRealScore(report.quizTitle, report.score, report.maxScore);
+  const maxScore = displayMaxScore(report.quizTitle, report.maxScore);
+  const showScore = hasRealScore(report.quizTitle, report.score, maxScore);
 
   return (
     <div className={`grid grid-cols-1 gap-6 mb-8 ${showScore ? "md:grid-cols-2" : ""}`}>
@@ -19,7 +20,7 @@ export function ReportScorePanels({ report }: { report: TimelinePoint }) {
             <span className="text-6xl font-black text-ink-900 tracking-tighter">
               {report.score}
             </span>
-            <span className="text-xl font-bold text-ink-400">/ {report.maxScore}</span>
+            <span className="text-xl font-bold text-ink-400">/ {maxScore}</span>
           </div>
           <p className="text-xs text-ink-500 font-medium mt-4 leading-relaxed">
             Your total across the questions you answered. It is one number,

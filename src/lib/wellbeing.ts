@@ -210,6 +210,29 @@ const UNSCORED_TITLES: readonly string[] = [
   "strength & shadow",
 ];
 
+/** Six items x 1-5 agree scale. */
+export const EMOTIONAL_CHECKIN_MAX_SCORE = 30;
+
+/**
+ * The denominator to *show* for a stored result.
+ *
+ * The Emotional check-in asks six questions scored 1-5, so the most anyone can
+ * score is 30, and the result screen has always said "/ 30". The `Quiz` row the
+ * backend seed creates for it says 35 (seven questions), and every report
+ * surface printed that stored number, so the same result read "6 / 30" on the
+ * result screen and "6 / 35" on My results. The questions the app asks decide
+ * the maximum, not the seeded row. Other instruments keep their stored value.
+ */
+export function displayMaxScore(
+  quizTitle: string | null | undefined,
+  maxScore: number,
+): number {
+  if ((quizTitle ?? "").trim().toLowerCase() === "emotional check-in") {
+    return EMOTIONAL_CHECKIN_MAX_SCORE;
+  }
+  return maxScore;
+}
+
 /**
  * Whether a stored result carries a number that can honestly be shown to the
  * student as a score.
