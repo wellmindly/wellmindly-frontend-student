@@ -37,9 +37,42 @@ android {
         release {
             minifyEnabled true
             shrinkResources true
-            signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
+            // Always the release key. There is no fallback to the debug key: a release
+            // build without keystore.properties fails (see the check below).
+            signingConfig signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+// Release builds must be signed with the real upload key. If keystore.properties is
+// missing or incomplete, stop before anything is built instead of quietly producing
+// an APK/AAB signed with the debug key (which Play rejects and which anyone can forge).
+// Debug builds and other tasks (sync, lint, tasks) are unaffected.
+def releaseSigningTasks = [
+    'assembleRelease', 'bundleRelease', 'packageRelease',
+    'packageReleaseBundle', 'validateSigningRelease', 'signReleaseBundle', 'installRelease'
+]
+gradle.taskGraph.whenReady { graph ->
+    def releaseRequested = graph.allTasks.any { it.project == project && releaseSigningTasks.contains(it.name) }
+    if (!releaseRequested) return
+
+    def problems = []
+    if (!hasKeystore) {
+        problems << "android/keystore.properties not found."
+    } else {
+        ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].each { key ->
+            if (!keystoreProperties[key]?.trim()) problems << "'${key}' is missing or empty in keystore.properties."
+        }
+        if (keystoreProperties['storeFile']?.trim() && !file(keystoreProperties['storeFile']).exists()) {
+            problems << "storeFile '${keystoreProperties['storeFile']}' does not exist (path is relative to android/app)."
+        }
+    }
+    if (!problems.isEmpty()) {
+        throw new GradleException(
+            "Release build blocked: cannot sign with the release key.\n  - " + problems.join("\n  - ") +
+            "\nCreate android/keystore.properties (git-ignored) with storeFile, storePassword, keyAlias, keyPassword." +
+            "\nSee docs/ANDROID_RELEASE.md. Debug builds (assembleDebug) do not need it.")
     }
 }
 
