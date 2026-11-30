@@ -96,8 +96,8 @@ const ERRORS = [
       const allowed = new Set([
         "@capacitor/android", "@capacitor/cli", "@capacitor/core",
         "@capacitor/app", "@capacitor/filesystem", "@capacitor/haptics",
-        "@capacitor/keyboard", "@capacitor/share", "@capacitor/splash-screen",
-        "@capacitor/status-bar",
+        "@capacitor/ios", "@capacitor/keyboard", "@capacitor/share",
+        "@capacitor/splash-screen",
         "@capgo/capacitor-social-login", "@react-oauth/google",
         "@tailwindcss/vite", "axios", "clsx", "framer-motion", "jspdf",
         "jwt-decode", "lucide-react", "react", "react-dom",
