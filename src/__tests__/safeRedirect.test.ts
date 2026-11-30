@@ -15,6 +15,8 @@ describe("safeRedirectPath", () => {
 
   it.each([
     "//evil.com",
+    "/..//evil.com",
+    "/.//evil.com",
     "///evil.com",
     "/\\evil.com",
     "/\\/evil.com",

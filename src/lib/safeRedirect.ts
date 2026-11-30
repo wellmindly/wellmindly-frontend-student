@@ -18,7 +18,11 @@ export function safeRedirectPath(
   try {
     const url = new URL(raw, origin);
     if (url.origin !== origin) return null;
-    return url.pathname + url.search + url.hash;
+    const out = url.pathname + url.search + url.hash;
+    // "/..//evil.com" normalises to "//evil.com": never hand back a
+    // protocol-relative path, even though the router treats it as in-app today.
+    if (out.startsWith("//")) return null;
+    return out;
   } catch {
     return null;
   }
