@@ -5,7 +5,7 @@ import {
   getConsent,
   saveConsent,
   acceptAllConsent,
-  ensureNativeDefaultConsent,
+  allowNativeAnalytics,
   rejectAllConsent,
   type ConsentRecord,
 } from '../lib/analytics';
@@ -45,9 +45,11 @@ export function CookieConsentBanner() {
 
   useEffect(() => {
     if (isNativeApp()) {
-      // Analytics only - see ensureNativeDefaultConsent in lib/analytics.ts.
-      ensureNativeDefaultConsent();
-      return;
+      // Opt-in, same as the web: nothing is collected until the student answers.
+      setShowBanner(!getConsent());
+      const reopen = () => setShowBanner(true);
+      window.addEventListener('wellmindly_open_consent_preferences', reopen);
+      return () => window.removeEventListener('wellmindly_open_consent_preferences', reopen);
     }
 
     const existing = getConsent();
@@ -121,7 +123,44 @@ export function CookieConsentBanner() {
   };
 
   if (isNativeApp()) {
-    return null;
+    if (!showBanner) return null;
+    const answer = (allow: boolean) => {
+      setConsent(allow ? allowNativeAnalytics() : rejectAllConsent());
+      setShowBanner(false);
+    };
+    // Fixed to the bottom and non-blocking, so /crisis stays reachable; the
+    // padding effect above keeps the last helpline clear of it.
+    return (
+      <aside
+        ref={bannerRef}
+        role="region"
+        aria-label="Usage analytics choice"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-md"
+      >
+        <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-4 shadow-xl backdrop-blur-md">
+          <h2 className="text-sm font-semibold text-ink-900">Help improve WellMindly?</h2>
+          <p className="mt-1 text-xs leading-relaxed text-ink-600">
+            We use anonymous usage analytics. You can change this any time in Settings.
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => answer(false)}
+              className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-sm font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
+            >
+              No thanks
+            </button>
+            <button
+              type="button"
+              onClick={() => answer(true)}
+              className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-sm font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
+            >
+              Allow
+            </button>
+          </div>
+        </div>
+      </aside>
+    );
   }
 
   return (

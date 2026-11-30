@@ -20,7 +20,8 @@ import { cn } from "../../lib/cn";
 import { spring, tween } from "../../lib/motion";
 import { useScrollTopOnChange } from "../../lib/a11y";
 import { Avatar, CrisisBanner, IconButton, PresenceSwap, useToast } from "../ui";
-import { hapticTap, setStatusBarTheme, registerBackHandler } from "../../lib/native";
+import { hapticTap, setStatusBarTheme, registerBackHandler, isNativeApp } from "../../lib/native";
+import { openConsentPreferences } from "../../lib/analytics";
 import logoPng from "../../assets/logo.png";
 import { DeleteAccountFlow } from "./DeleteAccountFlow";
 
@@ -171,6 +172,15 @@ export function DashboardLayout(props: DashboardLayoutProps) {
               <p className="truncate text-xs text-ink-500">{props.email}</p>
             </div>
           </div>
+          {isNativeApp() && (
+            <button
+              type="button"
+              onClick={openConsentPreferences}
+              className="mt-1 flex min-h-11 w-full items-center justify-center py-1 text-2xs font-medium text-ink-600 hover:text-plum-600 transition-colors"
+            >
+              Analytics choice
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setShowDeleteConfirm(true)}
@@ -251,6 +261,18 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                 >
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
+                {isNativeApp() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      props.setMobileMenuOpen(false);
+                      openConsentPreferences();
+                    }}
+                    className="mt-2 flex min-h-11 w-full items-center justify-center py-1 text-xs font-medium text-ink-600 hover:text-plum-600 transition-colors"
+                  >
+                    Analytics choice
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
