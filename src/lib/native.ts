@@ -22,6 +22,9 @@ const native = Capacitor.isNativePlatform();
 
 export const isNativeApp = (): boolean => native;
 
+/** 'ios' | 'android' | 'web', straight from Capacitor. */
+export const getNativePlatform = (): string => Capacitor.getPlatform();
+
 /** Run a native call, swallowing rejection. No-op on web. */
 function run(fn: () => Promise<unknown> | void): void {
   if (!native) return;

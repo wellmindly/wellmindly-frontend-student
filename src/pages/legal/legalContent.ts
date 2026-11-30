@@ -126,7 +126,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         p("If you choose Google Sign-In, Google authenticates you and shares the profile details described in Section 1 with us. Your use of Google Sign-In is also governed by Google's own privacy policy."),
         p("If you use Sign in with Apple (iOS app), Apple authenticates you and shares only the details described in Section 1. Apple's own privacy policy also applies."),
-        p("The web app loads fonts from Google Fonts, which may receive your IP address when the page loads them. We use Google Analytics with IP anonymization and Microsoft Clarity to understand aggregate usage trends and improve usability. We do not use Google advertising or remarketing services."),
+        p("The web app loads fonts from Google Fonts, which may receive your IP address when the page loads them. We use Google Analytics with IP anonymization and Microsoft Clarity to understand aggregate usage trends and improve usability. We do not use Google advertising or remarketing services. On the web, analytics only starts if you accept it in the cookie banner. In the Android and iOS apps, analytics is opt-in too: the app asks on first launch, collects nothing until you choose Allow, and you can change your choice any time from the menu (Analytics choice)."),
       ],
     },
 

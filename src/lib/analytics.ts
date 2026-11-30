@@ -11,12 +11,12 @@
  */
 
 import { config as appConfig } from "../config";
-import { isNativeApp } from "./native";
+import { isNativeApp, getNativePlatform } from "./native";
 
 /* ----------------------------------------------------------------------------
    Type Definitions
 ----------------------------------------------------------------------------- */
-export type PlatformId = 'student' | 'counselor' | 'admin' | 'university' | 'android';
+export type PlatformId = 'student' | 'counselor' | 'admin' | 'university' | 'android' | 'ios';
 export type Environment = 'development' | 'staging' | 'production';
 
 export interface ConsentCategories {
@@ -36,6 +36,8 @@ export interface ConsentRecord {
   updatedAt: string;
   decision: ConsentDecision;
   categories: ConsentCategories;
+  /** Native app only: set when the student answered the in-app prompt. */
+  userChoice?: boolean;
 }
 
 export type ConsentListener = (consent: ConsentRecord | null) => void;
@@ -275,6 +277,9 @@ export function isValidConsentRecord(data: unknown): data is ConsentRecord {
   if (typeof c.timestamp !== 'string' || typeof c.updatedAt !== 'string') return false;
   if (!['accepted_all', 'rejected_all', 'customized'].includes(c.decision as string)) return false;
   if (!c.categories || typeof c.categories !== 'object') return false;
+  // Native: only a record the student made by answering the in-app prompt
+  // counts. Older records came from a silent default and are ignored.
+  if (isNativeApp() && c.userChoice !== true) return false;
 
   const cats = c.categories as Record<string, unknown>;
   return (
@@ -367,7 +372,6 @@ export function getConsent(): ConsentRecord | null {
 }
 
 export function hasAnalyticsConsent(): boolean {
-  if (isNativeApp()) return true;
   const record = getConsent();
   return Boolean(record && record.categories.analytics === true);
 }
@@ -389,6 +393,7 @@ export function saveConsent(
       analytics: Boolean(categories.analytics),
       marketing: Boolean(categories.marketing),
     },
+    ...(isNativeApp() ? { userChoice: true } : {}),
   };
 
   const serialized = JSON.stringify(record);
@@ -418,18 +423,10 @@ export function acceptAllConsent(): ConsentRecord {
 }
 
 /**
- * The Android app shows no cookie banner, so whatever it records is a default
- * the student never chose. That default used to be acceptAllConsent(), which
- * also granted marketing (GA4 ad_storage / ad_user_data) - advertising signals
- * from a student wellbeing app, with no choice offered. The native default is
- * product analytics only.
- *
- * Every native record so far was written by that silent default, so one that
- * still grants marketing is downgraded here rather than honoured.
+ * The native app asks the same question as the web, in its own wording. The
+ * answer is analytics only: the app never grants marketing signals.
  */
-export function ensureNativeDefaultConsent(): ConsentRecord {
-  const existing = getConsent();
-  if (existing && !existing.categories.marketing) return existing;
+export function allowNativeAnalytics(): ConsentRecord {
   return saveConsent('customized', { analytics: true, marketing: false });
 }
 
@@ -635,6 +632,10 @@ export function loadGa4(measurementId: string, debug = false): void {
   }
 }
 
+function nativePlatformTag(): PlatformId {
+  return getNativePlatform() === 'ios' ? 'ios' : 'android';
+}
+
 export function updateGa4Consent(analyticsGranted: boolean, adsGranted: boolean = false): void {
   if (typeof window === 'undefined' || !window.gtag) return;
 
@@ -664,7 +665,7 @@ export function sendGa4PageView(
     page_location: isNative
       ? `https://www.wellmindly.com${cleanPath}`
       : `${window.location.origin}${cleanPath}`,
-    platform: isNative ? 'android' : platform,
+    platform: isNative ? nativePlatformTag() : platform,
     environment,
   });
 }
@@ -680,7 +681,7 @@ export function sendGa4Event(
   const isNative = isNativeApp();
   const cleanParams = sanitizeEventParams(
     params,
-    isNative ? 'android' : platform,
+    isNative ? nativePlatformTag() : platform,
     environment
   );
   window.gtag('event', eventName, cleanParams);
@@ -819,10 +820,6 @@ export function initAnalytics(overrideConfig?: Partial<AnalyticsConfig>): void {
       captureAttributionSnapshot();
     }
   });
-
-  if (isNativeApp()) {
-    ensureNativeDefaultConsent();
-  }
 
   if (hasAnalyticsConsent()) {
     const record = getConsent();
