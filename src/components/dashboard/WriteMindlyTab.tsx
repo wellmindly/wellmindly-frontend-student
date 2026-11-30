@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
   Send,
   Mic,
@@ -18,6 +19,8 @@ interface Message {
   sender: "user" | "model";
   text: string;
   timestamp: Date;
+  /** Set when the backend matched crisis phrasing in the student's message. */
+  crisis?: boolean;
 }
 
 const WELLNESS_STARTERS = [
@@ -85,6 +88,32 @@ function QuotaRing({ percent, className }: { percent: number; className?: string
         {percent}%
       </span>
     </div>
+  );
+}
+
+/**
+ * Shown under a reply when the backend flags crisis phrasing. Static (no
+ * animation), so it is reduced-motion safe, and it sits below the bot's reply
+ * rather than replacing it.
+ */
+export function CrisisHelplineCard() {
+  return (
+    <section
+      role="region"
+      aria-label="Helpline support"
+      className="mt-3 rounded-xl border border-plum-200 bg-plum-50 p-3.5 text-ink-800"
+    >
+      <p className="text-sm font-semibold text-ink-900">You don't have to go through this alone.</p>
+      <Link
+        to="/crisis"
+        className="mt-2.5 inline-flex min-h-11 items-center justify-center rounded-xl bg-plum-600 px-4 text-sm font-semibold text-plum-50 transition-colors hover:bg-plum-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-600"
+      >
+        See helplines near you
+      </Link>
+      <p className="mt-2.5 text-xs leading-relaxed text-ink-700">
+        If you are in immediate danger, call your local emergency number.
+      </p>
+    </section>
   );
 }
 
@@ -258,7 +287,8 @@ export function WriteMindlyTab() {
           {
             sender: "model",
             text: response.data.response,
-            timestamp: new Date()
+            timestamp: new Date(),
+            crisis: response.data.crisis === true
           }
         ]);
         setRemainingPercent(response.data.remainingPercent);
@@ -440,6 +470,7 @@ export function WriteMindlyTab() {
                       </div>
                       <div className="bg-card text-ink-800 rounded-2xl rounded-tl-sm border border-ink-200/80 p-3.5 sm:p-4 shadow-sm">
                         <p className="whitespace-pre-wrap leading-relaxed text-sm text-ink-800 font-normal">{msg.text}</p>
+                        {msg.crisis && <CrisisHelplineCard />}
                       </div>
                     </div>
                   )}
