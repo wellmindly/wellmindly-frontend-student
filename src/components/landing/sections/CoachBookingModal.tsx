@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Sparkles, Star } from "lucide-react";
 import type { CoachItem } from "./types";
 import { Sheet, Button, Badge } from "../../ui";
+import { formatRating } from "../../../lib/format";
 
 export interface CoachBookingModalProps {
   selectedCoach: CoachItem | null;
@@ -36,15 +37,18 @@ export function CoachBookingModal({
       description={coach?.role}
       size="sm"
     >
-      {coach && (
+      {coach && formatRating(coach.rating) && (
         <div className="flex items-center gap-2 mb-3.5 bg-gold-50/80 border border-gold-200/60 rounded-full px-3 py-1 w-fit">
           <Star className="w-3.5 h-3.5 fill-gold-400 text-gold-500" aria-hidden="true" />
-          <span className="text-xs font-bold text-ink-900">
-            {coach.rating ? coach.rating.toFixed(1) : "4.9"} / 5.0
-          </span>
-          <span className="text-2xs text-ink-500 font-medium">
-            ({coach.totalReviews && coach.totalReviews > 0 ? `${coach.totalReviews} reviews` : "Verified Coach"})
-          </span>
+          <span className="text-xs font-bold text-ink-900">{formatRating(coach.rating)} / 5.0</span>
+          {coach.totalReviews && coach.totalReviews > 0 ? (
+            <span className="text-2xs text-ink-500 font-medium">({coach.totalReviews} reviews)</span>
+          ) : null}
+        </div>
+      )}
+      {coach && !formatRating(coach.rating) && (
+        <div className="mb-3.5 w-fit">
+          <Badge tone="sage" size="sm">New</Badge>
         </div>
       )}
 
