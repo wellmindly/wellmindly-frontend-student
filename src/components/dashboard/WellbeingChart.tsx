@@ -71,6 +71,26 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
     areaPath = `${linePath} L ${points[points.length - 1].x} 256 L ${points[0].x} 256 Z`;
   }
 
+  // Several snapshots can land on one day, which used to print "30 Nov 30 Nov"
+  // side by side. Keep a label only when its text differs from the last one
+  // shown; the first and last points always compete for a label, and the last
+  // one yields to an identical earlier label rather than repeating it.
+  const xLabels: string[] = [];
+  {
+    const step = Math.max(1, Math.round(N / 4));
+    let prev = "";
+    points.forEach((report, idx) => {
+      const wanted = idx === 0 || idx === N - 1 || idx % step === 0;
+      const text = wanted ? formatDayMonth(report.date) : "";
+      if (text && text !== prev) {
+        xLabels.push(text);
+        prev = text;
+      } else {
+        xLabels.push("");
+      }
+    });
+  }
+
   const uniqueTitles = Array.from(
     new Set(scored.map((t) => displayQuizTitle(t.quizTitle)).filter(Boolean))
   ).sort();
@@ -215,18 +235,9 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
 
               {/* X-Axis Labels */}
               <div className="absolute bottom-0 left-8 right-4 flex justify-between text-2xs font-bold text-ink-500">
-                {points.map((report, idx) => {
-                  const step = Math.max(1, Math.round(N / 4));
-                  const isLabel =
-                    idx === 0 ||
-                    idx === N - 1 ||
-                    (idx % step === 0 && idx !== 0 && idx !== N - 1);
-                  return (
-                    <span key={report.id || idx}>
-                      {isLabel ? formatDayMonth(report.date) : ""}
-                    </span>
-                  );
-                })}
+                {xLabels.map((label, idx) => (
+                  <span key={points[idx].id || idx}>{label}</span>
+                ))}
               </div>
             </div>
 
@@ -238,7 +249,8 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
             )}
 
             {/* Accessible sr-only Table representation */}
-            <table className="sr-only">
+            <div className="sr-only">
+            <table>
               <caption>Wellbeing snapshots, oldest first</caption>
               <thead>
                 <tr>
@@ -257,6 +269,7 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
                 ))}
               </tbody>
             </table>
+            </div>
           </>
         )}
       </Card>
