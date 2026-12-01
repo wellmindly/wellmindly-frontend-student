@@ -1,69 +1,46 @@
 import { cn } from "../../lib/cn";
-import { dayKey } from "../../lib/format";
 
 export interface DateStripProps {
-  next7Days: Array<{ iso: string; dayName: string; monthDay: string; fullLabel?: string }>;
+  days: Array<{ iso: string; dayName: string; dayNum: string; fullLabel?: string }>;
   selectedDate: string;
   onSelectDate: (dateIso: string) => void;
 }
 
 /**
- * Seven days as a snap rail plus a date input for anything further out. The
- * buttons are a fixed width rather than content-width so the rail scrolls in
- * even steps and never leaves half a day showing at the edge.
+ * Two weeks as a single snap rail. Each day is a fixed 56px-wide pill so the
+ * rail scrolls in even steps. There is no separate date field: it repeated the
+ * rail and cost a whole row on a phone.
  */
-export function DateStrip({ next7Days, selectedDate, onSelectDate }: DateStripProps) {
+export function DateStrip({ days, selectedDate, onSelectDate }: DateStripProps) {
   return (
-    <div className="space-y-2">
-      <span className="block text-xs font-semibold text-ink-700" id="date-strip-label">
-        Date
-      </span>
-
-      <div
-        role="group"
-        aria-labelledby="date-strip-label"
-        className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar snap-rail"
-      >
-        {next7Days.map((day) => {
-          const isSelected = selectedDate === day.iso;
-          return (
-            <button
-              key={day.iso}
-              type="button"
-              onClick={() => onSelectDate(day.iso)}
-              aria-pressed={isSelected}
-              aria-label={day.fullLabel || `${day.dayName}, ${day.monthDay}`}
-              className={cn(
-                "flex min-h-14 w-[4.75rem] shrink-0 flex-col items-center justify-center rounded-2xl border",
-                "text-center transition-colors cursor-pointer",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
-                isSelected
-                  ? "border-ink-900 bg-ink-900 text-ink-50 shadow-sm"
-                  : "border-ink-200/80 bg-card text-ink-700 hover:border-ink-300 hover:bg-paper",
-              )}
-            >
-              <span className="text-2xs font-medium opacity-80">{day.dayName}</span>
-              <span className="text-xs font-bold">{day.monthDay}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <label className="block">
-        <span className="sr-only">Or pick another date</span>
-        <input
-          type="date"
-          value={selectedDate}
-          min={dayKey(new Date())}
-          onChange={(e) => {
-            if (e.target.value) onSelectDate(e.target.value);
-          }}
-          className={cn(
-            "min-h-11 w-full rounded-xl border border-ink-200 bg-paper px-3.5 text-xs font-medium text-ink-700",
-            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
-          )}
-        />
-      </label>
+    <div
+      role="group"
+      aria-label="Date"
+      className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5 no-scrollbar snap-rail"
+    >
+      {days.map((day) => {
+        const isSelected = selectedDate === day.iso;
+        return (
+          <button
+            key={day.iso}
+            type="button"
+            onClick={() => onSelectDate(day.iso)}
+            aria-pressed={isSelected}
+            aria-label={day.fullLabel || `${day.dayName} ${day.dayNum}`}
+            className={cn(
+              "flex min-h-[3.25rem] w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border",
+              "text-center transition-colors",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
+              isSelected
+                ? "border-ink-900 bg-ink-900 text-ink-50"
+                : "border-ink-200/80 bg-card text-ink-700 hover:border-ink-300 hover:bg-paper",
+            )}
+          >
+            <span className="text-xs font-medium opacity-80">{day.dayName}</span>
+            <span className="text-base font-bold leading-tight">{day.dayNum}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

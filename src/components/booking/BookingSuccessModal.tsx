@@ -1,60 +1,76 @@
-import { CheckCircle2 } from 'lucide-react';
-import { Sheet } from '../ui/Sheet';
-import type { Counselor } from './types';
+import { CheckCircle2, Video } from "lucide-react";
+import { Button, Sheet, buttonClasses } from "../ui";
+import { formatClockRange, formatDay, zoneLabel } from "./time";
+import type { Counselor } from "./types";
 
 export interface BookingSuccessModalProps {
   bookingSuccess: any | null;
   counselors: Counselor[];
   selectedCounselor: Counselor | null;
   onClose: () => void;
-  formatSessionDateTime: (isoString: string) => string;
 }
+
+/** The room opens 10 minutes before the start; this is where My sessions flips to Join. */
+const JOIN_LEAD_MS = 10 * 60 * 1000;
 
 export function BookingSuccessModal({
   bookingSuccess,
   counselors,
   selectedCounselor,
   onClose,
-  formatSessionDateTime,
 }: BookingSuccessModalProps) {
+  const counselorName =
+    counselors.find((c) => c.id === bookingSuccess?.counselorId)?.name || selectedCounselor?.name;
+  const startsSoon =
+    bookingSuccess && new Date(bookingSuccess.startTime).getTime() - Date.now() <= JOIN_LEAD_MS;
+
   return (
     <Sheet
       open={bookingSuccess !== null}
       onClose={onClose}
-      title="Session Confirmed!"
-      description="Your private consultation has been booked. A confirmation email with meeting details has been sent to your inbox."
+      title="Session confirmed"
+      description="A confirmation email is on its way to your inbox."
       size="sm"
+      footer={
+        <div className="flex flex-col gap-2">
+          {startsSoon && bookingSuccess?.meetingLink && (
+            <a
+              href={bookingSuccess.meetingLink}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonClasses("primary", "md", "w-full")}
+            >
+              <Video className="h-4 w-4" aria-hidden="true" />
+              Join
+            </a>
+          )}
+          <Button variant={startsSoon ? "ghost" : "primary"} fullWidth onClick={onClose} data-autofocus>
+            View my sessions
+          </Button>
+        </div>
+      }
     >
       {bookingSuccess && (
-        <div className="text-center space-y-6 pt-2">
-          <div className="w-16 h-16 bg-sage-100 text-sage-600 rounded-full flex items-center justify-center mx-auto shadow-inner">
-            <CheckCircle2 className="w-10 h-10" />
+        <div className="space-y-4 pt-1">
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sage-100 text-sage-600">
+              <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 text-sm">
+              <p className="font-bold text-ink-900">{formatDay(bookingSuccess.startTime)}</p>
+              <p className="text-ink-800">
+                {formatClockRange(bookingSuccess.startTime, bookingSuccess.endTime ?? bookingSuccess.startTime)}{" "}
+                <span className="text-xs text-ink-600">({zoneLabel()})</span>
+              </p>
+              {counselorName && <p className="text-ink-600">with {counselorName}</p>}
+            </div>
           </div>
 
-          <div className="bg-paper p-4 rounded-2xl border border-ink-200/80 text-left text-xs space-y-2">
-            <p>
-              <strong>Counselor:</strong>{' '}
-              {counselors.find((c) => c.id === bookingSuccess.counselorId)?.name || selectedCounselor?.name}
-            </p>
-            <p><strong>Scheduled Time:</strong> {formatSessionDateTime(bookingSuccess.startTime)}</p>
-            {/* `truncate` cut the link off mid-UUID ("...d994dc86-e45b-4055…"),
-                which on the one screen that hands the student their video room
-                is the wrong place to save a line. It wraps instead. */}
-            <p className="break-all">
-              <strong>Meeting Link:</strong>{' '}
-              <a href={bookingSuccess.meetingLink} target="_blank" rel="noreferrer" className="text-plum-600 underline">
-                {bookingSuccess.meetingLink}
-              </a>
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full py-3.5 bg-ink-900 hover:bg-ink-800 text-ink-50 font-bold rounded-2xl shadow-lg text-xs"
-          >
-            Go to My Sessions
-          </button>
+          <p className="rounded-2xl border border-ink-200/80 bg-paper p-3 text-xs text-ink-700">
+            {startsSoon
+              ? "Your session is about to start. Join below, or any time from My sessions."
+              : "Your join link will be in My sessions. It opens 10 minutes before the start."}
+          </p>
         </div>
       )}
     </Sheet>
