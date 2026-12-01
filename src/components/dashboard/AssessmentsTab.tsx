@@ -64,7 +64,7 @@ export function AssessmentsTab({
     <div className="space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="font-display text-2xl font-semibold text-ink-900 sm:text-3xl">My results</h1>
+          <h2 className="font-display text-2xl font-semibold text-ink-900 sm:text-3xl">My results</h2>
           <p className="mt-1 text-sm text-ink-500">Your recent check-ins and quizzes.</p>
         </div>
         <Button

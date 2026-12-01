@@ -112,13 +112,14 @@ export function CountrySelect({ countries, value, onChange }: CountrySelectProps
                 {searchQuery && (
                   <button
                     type="button"
+                    aria-label="Clear search"
                     onClick={(e) => {
                       e.stopPropagation();
                       setSearchQuery("");
                     }}
                     className="text-ink-600 hover:text-ink-900 cursor-pointer border-none bg-transparent p-1"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
               </div>
