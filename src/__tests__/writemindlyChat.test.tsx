@@ -168,6 +168,17 @@ describe("WriteMindlyTab", () => {
     expect(await screen.findByText(/used all of today/)).toBeInTheDocument();
   });
 
+  it("keeps an always-visible crisis helplines link in the top bar, before and after consent", () => {
+    const { unmount } = renderTab();
+    const link = screen.getByRole("link", { name: "Crisis helplines" });
+    expect(link).toHaveAttribute("href", "/crisis");
+    expect(link).toHaveTextContent("Help");
+    unmount();
+    localStorage.clear();
+    renderTab();
+    expect(screen.getByRole("link", { name: "Crisis helplines" })).toHaveAttribute("href", "/crisis");
+  });
+
   it("has a back button only when the dashboard supplies one", () => {
     const onBack = vi.fn();
     renderTab({ onBack });

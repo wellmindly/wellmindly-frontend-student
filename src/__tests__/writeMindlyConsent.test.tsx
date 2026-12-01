@@ -34,7 +34,7 @@ describe("WriteMindly AI consent", () => {
 
   it("links to the crisis page from the consent card before consent is given", () => {
     render(<MemoryRouter><WriteMindlyTab /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: /helplines/i })).toHaveAttribute("href", "/crisis");
+    expect(screen.getByRole("link", { name: "See helplines near you" })).toHaveAttribute("href", "/crisis");
   });
 
   it("does not send anything when the student says not now", () => {
