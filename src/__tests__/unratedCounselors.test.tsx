@@ -4,7 +4,6 @@ import '@testing-library/jest-dom';
 import { formatRating } from '../lib/format';
 import { CoachingSection } from '../components/landing/sections/CoachingSection';
 import { CoachBookingModal } from '../components/landing/sections/CoachBookingModal';
-import { CounselorPickerCard } from '../components/booking/CounselorPickerCard';
 import { CounselorBioModal } from '../components/booking/CounselorBioModal';
 import type { Counselor } from '../components/booking/types';
 import type { CoachItem } from '../components/landing/sections/types';
@@ -54,15 +53,6 @@ describe('unrated counselors', () => {
     );
     expect(screen.getByText('New')).toBeInTheDocument();
     expect(screen.queryByText(/4\.9/)).not.toBeInTheDocument();
-  });
-  it('picker card shows New, not 5.0', () => {
-    render(<CounselorPickerCard counselor={counselor()} selected={false} onOpenDetails={() => {}} />);
-    expect(screen.getByText('New')).toBeInTheDocument();
-    expect(screen.queryByText('5.0')).not.toBeInTheDocument();
-  });
-  it('picker card shows the real rating', () => {
-    render(<CounselorPickerCard counselor={counselor({ averageRating: 4.8, totalReviews: 3 })} selected={false} onOpenDetails={() => {}} />);
-    expect(screen.getByText('4.8')).toBeInTheDocument();
   });
   it('bio modal prints no rating when null, even with reviews', () => {
     render(

@@ -33,7 +33,7 @@ function renderList(s: ReturnType<typeof sessionAt>) {
       onOpenFeedback={() => {}}
       onOpenCancel={() => {}}
       cancelStatusMessage={null}
-      formatSessionDateTime={(iso) => iso}
+      onBook={() => {}}
     />,
   );
 }
@@ -41,20 +41,20 @@ function renderList(s: ReturnType<typeof sessionAt>) {
 describe('MySessionsList follows the clock', () => {
   it('opens the join link without a re-render from elsewhere', () => {
     renderList(sessionAt(15));
-    expect(screen.queryByText('Join Meeting')).not.toBeInTheDocument();
-    expect(screen.getByText(/join link opens 10 minutes before/i)).toBeInTheDocument();
+    expect(screen.queryByText('Join')).not.toBeInTheDocument();
+    expect(screen.getByText(/join opens 10 minutes before/i)).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(6 * min); });
-    expect(screen.getByText('Join Meeting')).toBeInTheDocument();
+    expect(screen.getByText('Join')).toBeInTheDocument();
   });
 
-  it('swaps Join for Give Feedback once the session is over', () => {
+  it('swaps Join for Feedback once the session is over', () => {
     renderList(sessionAt(-20));
-    expect(screen.getByText('Join Meeting')).toBeInTheDocument();
-    expect(screen.queryByText('Give Feedback')).not.toBeInTheDocument();
+    expect(screen.getByText('Join')).toBeInTheDocument();
+    expect(screen.queryByText('Feedback')).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(40 * min); });
-    expect(screen.getByText('Give Feedback')).toBeInTheDocument();
+    expect(screen.getByText('Feedback')).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(30 * min); });
-    expect(screen.queryByText('Join Meeting')).not.toBeInTheDocument();
+    expect(screen.queryByText('Join')).not.toBeInTheDocument();
   });
 });
 
