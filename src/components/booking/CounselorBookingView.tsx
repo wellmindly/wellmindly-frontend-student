@@ -416,7 +416,7 @@ export function CounselorBookingView() {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-xl font-semibold text-ink-900 sm:text-2xl">Book a session</h1>
+        <h1 className="font-display text-xl font-semibold text-ink-900 sm:text-2xl">Sessions</h1>
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-sage-200 bg-sage-50 px-3 py-1.5 text-2xs font-bold text-sage-700">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="whitespace-nowrap">Private</span>

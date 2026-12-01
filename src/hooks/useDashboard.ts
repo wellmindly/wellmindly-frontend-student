@@ -44,6 +44,7 @@ export const TABS = new Set([
   "writemindly",
   "talkmindly",
   "sessionbooking",
+  "profile",
 ]);
 
 /**

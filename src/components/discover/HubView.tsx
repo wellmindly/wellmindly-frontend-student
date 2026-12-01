@@ -10,7 +10,7 @@ interface HubViewProps {
   /**
    * Heading level for the hub's own title. `h1` on /discover, where this is
    * the page's only heading; `h2` inside the dashboard, which renders its own
-   * <h1> ("Explore tests") above this component (DiscoverTab.tsx), so the hub
+   * <h1> ("Quizzes") above this component (DiscoverTab.tsx), so the hub
    * leaves its title and intro to that page header and starts with the list.
    */
   as?: "h1" | "h2";
