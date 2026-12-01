@@ -317,6 +317,24 @@
   /* Fixed-chrome insets, so scroll containers can reserve space for the
      mobile bottom nav without hardcoding pb-28 everywhere. */
   --bottom-nav-height: 4.25rem;
+
+  /* Height of the cookie bar while it is showing on the dashboard (0 once
+     answered). Content reserves it so the bar never hides the last element. */
+  --consent-h: 0px;
+  /* Space fixed chrome takes at the bottom. Just the safe area by default;
+     DashboardLayout adds the nav via data-bottom-nav on <html>. */
+  --dock-offset: var(--safe-area-bottom);
+}
+@media (max-width: 1023.98px) {
+  :root[data-bottom-nav] {
+    --dock-offset: calc(var(--bottom-nav-height) + var(--safe-area-bottom));
+  }
+}
+/* Focused screens (WriteMindly chat, tests) hide the nav on phones only. */
+@media (max-width: 767.98px) {
+  :root[data-bottom-nav="hidden-phone"] {
+    --dock-offset: var(--safe-area-bottom);
+  }
 }
 
 /* ==================================================================== BASE */
@@ -413,7 +431,7 @@
 .pl-safe { padding-left: var(--safe-area-left); }
 .pr-safe { padding-right: var(--safe-area-right); }
 /* Reserve room for the fixed mobile bottom nav inside a scroll container. */
-.pb-nav { padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + 1rem); }
+.pb-nav { padding-bottom: calc(var(--bottom-nav-height) + var(--safe-area-bottom) + 1rem + var(--consent-h)); }
 
 /* --- Touch behaviour ----------------------------------------------------- */
 button, a, [role="button"], summary {
