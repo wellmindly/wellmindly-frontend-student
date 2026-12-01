@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, Button, ErrorState, Skeleton } from "../../ui";
 import type { LoadStatus } from "../../../lib/loadStatus";
+import { MoodReflection } from "./MoodReflection";
 import { MoodFace } from "../../ui/MoodFace";
 import { MOODS, moodByRating } from "../../../lib/mood";
 import { spring } from "../../../lib/motion";
@@ -63,34 +64,35 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
     <section aria-labelledby="today-heading">
       <Card padding="sm" className="sm:p-6">
         {showSummary && currentMood ? (
-          <div className="flex items-center gap-3.5">
-            <span
-              className={cn(
-                "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl",
-                currentMood.soft,
-                currentMood.text,
-              )}
-            >
-              <MoodFace rating={currentMood.rating} className="h-8 w-8" />
-            </span>
+          <div>
+            <div className="flex items-center gap-3.5">
+              <span
+                className={cn(
+                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl",
+                  currentMood.soft,
+                  currentMood.text,
+                )}
+              >
+                <MoodFace rating={currentMood.rating} className="h-8 w-8" />
+              </span>
 
-            <div className="min-w-0 flex-1">
-              <h2 id="today-heading" className="text-base font-bold text-ink-900">
+              <h2 id="today-heading" className="min-w-0 flex-1 text-base font-bold text-ink-900">
                 Today: {currentMood.label}
               </h2>
-              <p className="text-sm text-ink-600">{currentMood.summary}</p>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  hapticTap();
+                  setEditing(true);
+                }}
+              >
+                Change
+              </Button>
             </div>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                hapticTap();
-                setEditing(true);
-              }}
-            >
-              Change
-            </Button>
+            <MoodReflection rating={currentMood.rating} className="mt-3" />
           </div>
         ) : (
           <div>

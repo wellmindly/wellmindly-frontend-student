@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { WellbeingChart } from "./WellbeingChart";
-import { TodayCard, NextStep, MoodMosaic, WeekStrip } from "./overview";
+import { TodayCard, NextStep, MoodMosaic, WeekStrip, MoodReflection } from "./overview";
 import { formatFullDate } from "../../lib/format";
 import { scrollToElement } from "../../lib/a11y";
 import type { LoadStatus } from "../../lib/loadStatus";
@@ -49,6 +49,9 @@ export function OverviewTab({
 }: OverviewTabProps) {
   const [showTrends, setShowTrends] = useState(false);
   const opened = useRef(false);
+  /* A pick made from the trends grid's popup is acknowledged right there, with
+     the same reflection the Today card shows, instead of only a toast. */
+  const [pickedFromTrends, setPickedFromTrends] = useState(false);
 
   /* `latestResult` is already the server's own screening filter (students.ts
      `screeningResults`: the title contains "check-in" or "phq-9", or the category
@@ -118,9 +121,20 @@ export function OverviewTab({
             status={resultsStatus}
             onRetry={onRetry}
           />
+          {pickedFromTrends && dailyMood !== null && (
+            <section
+              aria-label="Today's reflection"
+              className="rounded-2xl border border-ink-100 bg-card p-4 lg:col-span-2"
+            >
+              <MoodReflection rating={dailyMood} />
+            </section>
+          )}
           <MoodMosaic
             historicalCheckins={historicalCheckins}
-            onRequestCheckin={onRequestCheckin}
+            onRequestCheckin={() => {
+              setPickedFromTrends(true);
+              onRequestCheckin();
+            }}
             status={checkinsStatus}
             onRetry={onRetry}
           />

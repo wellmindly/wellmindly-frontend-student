@@ -1,5 +1,6 @@
 export { TodayCard } from "./TodayCard";
 export { NextStep, pickNextAction } from "./NextStep";
+export { MoodReflection } from "./MoodReflection";
 export { MoodMosaic } from "./MoodMosaic";
 export { WeekStrip, lastSevenDays } from "./WeekStrip";
 
