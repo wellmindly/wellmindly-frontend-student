@@ -1,0 +1,218 @@
+import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { Ref } from "react";
+import { motion } from "framer-motion";
+import { ArrowDown, RotateCw } from "lucide-react";
+import { cn } from "../../lib/cn";
+import { CrisisHelplineCard } from "./CrisisHelplineCard";
+import { isNearBottom, scrollToBottom } from "./scroll";
+import { STARTERS, type ChatMessage } from "./types";
+
+interface MessageListProps {
+  messages: ChatMessage[];
+  isLoading: boolean;
+  returning: boolean;
+  onStarter: (prompt: string) => void;
+  onRetry: (id: string) => void;
+}
+
+const timeFormat: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
+
+export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function MessageList(
+  { messages, isLoading, returning, onStarter, onRetry },
+  forwardedRef,
+) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const nearBottom = useRef(true);
+  const seenCount = useRef(0);
+  const [showJump, setShowJump] = useState(false);
+
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      scrollRef.current = node;
+      if (typeof forwardedRef === "function") forwardedRef(node);
+      else if (forwardedRef) (forwardedRef as { current: HTMLDivElement | null }).current = node;
+    },
+    [forwardedRef],
+  );
+
+  // Follow the conversation only while the reader is already at the bottom.
+  // Their own message always scrolls into view; a reply that arrives while they
+  // are reading older text gets a jump button instead of yanking them down.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const grew = messages.length > seenCount.current;
+    seenCount.current = messages.length;
+    if (!grew && !isLoading) return;
+    const last = messages[messages.length - 1];
+    if (last?.sender === "user" || nearBottom.current) {
+      scrollToBottom(el, true);
+      nearBottom.current = true;
+      setShowJump(false);
+    } else if (grew && last?.sender === "model") {
+      setShowJump(true);
+    }
+  }, [messages, isLoading]);
+
+  // The visible area changes when the keyboard opens or the field grows. Stay
+  // pinned to the newest message if that is where the reader was.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (nearBottom.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const onScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    nearBottom.current = isNearBottom(el);
+    if (nearBottom.current) setShowJump(false);
+  };
+
+  const jump = () => {
+    if (scrollRef.current) scrollToBottom(scrollRef.current, true);
+    nearBottom.current = true;
+    setShowJump(false);
+  };
+
+  const empty = messages.length === 0;
+
+  return (
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={setRefs as Ref<HTMLDivElement>}
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Conversation"
+        tabIndex={0}
+        onScroll={onScroll}
+        className="h-full overflow-y-auto overscroll-contain px-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-plum-400"
+      >
+        <div
+          className={cn(
+            "mx-auto flex min-h-full w-full max-w-[45rem] flex-col gap-6 py-4",
+            empty && "justify-center",
+          )}
+        >
+          {empty && (
+            <div className="text-center">
+              <p className="font-display text-2xl font-semibold text-ink-900">What&rsquo;s on your mind?</p>
+              <p className="mx-auto mt-2 max-w-xs text-base text-ink-600">
+                {returning
+                  ? "Even “I don’t know” is a fine place to start."
+                  : "A quiet space to unpack what you’re feeling."}
+              </p>
+              <p className="mt-1 text-sm text-ink-500">Private and judgment-free</p>
+              <div className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2">
+                {STARTERS.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => onStarter(s.prompt)}
+                    className="min-h-12 cursor-pointer rounded-2xl border border-ink-200 bg-card px-3 py-2 text-left text-sm font-medium leading-snug text-ink-800 transition-colors hover:border-plum-300 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-50"
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {messages.map((m, i) => {
+            const time = m.timestamp.toLocaleTimeString([], timeFormat);
+            if (m.sender === "user") {
+              return (
+                <motion.div
+                  key={m.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.15 }}
+                  className="group flex flex-col items-end"
+                >
+                  <span className="sr-only">You said:</span>
+                  <p
+                    className={cn(
+                      "max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg px-4 py-2.5 text-base leading-6 text-ink-900 [overflow-wrap:anywhere]",
+                      m.status === "failed" ? "border border-coral-300 bg-coral-50" : "bg-plum-100",
+                    )}
+                  >
+                    {m.text}
+                  </p>
+                  {m.status === "failed" ? (
+                    <div className="mt-1 flex max-w-[85%] flex-col items-end gap-1">
+                      <p role="alert" className="text-right text-sm text-danger">
+                        {m.error}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => onRetry(m.id)}
+                        disabled={isLoading}
+                        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-plum-700 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-50"
+                      >
+                        <RotateCw className="h-4 w-4" aria-hidden="true" />
+                        Retry
+                      </button>
+                    </div>
+                  ) : (
+                    <time
+                      dateTime={m.timestamp.toISOString()}
+                      className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
+                    >
+                      {time}
+                    </time>
+                  )}
+                </motion.div>
+              );
+            }
+            return (
+              <motion.div
+                key={m.id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
+                className="group"
+                data-index={i}
+              >
+                <span className="sr-only">WriteMindly said:</span>
+                <p className="whitespace-pre-wrap text-base leading-7 text-ink-800 [overflow-wrap:anywhere]">{m.text}</p>
+                {m.crisis && <CrisisHelplineCard />}
+                <time
+                  dateTime={m.timestamp.toISOString()}
+                  className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
+                >
+                  {time}
+                </time>
+              </motion.div>
+            );
+          })}
+
+          {isLoading && (
+            <div role="status" className="flex items-center gap-1.5 py-1" data-testid="typing">
+              <span className="sr-only">WriteMindly is writing</span>
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none" />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {showJump && (
+        <button
+          type="button"
+          onClick={jump}
+          className="absolute bottom-3 left-1/2 inline-flex min-h-11 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-ink-200 bg-card px-4 text-sm font-semibold text-ink-800 shadow-md hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+        >
+          <ArrowDown className="h-4 w-4" aria-hidden="true" />
+          New message
+        </button>
+      )}
+    </div>
+  );
+});

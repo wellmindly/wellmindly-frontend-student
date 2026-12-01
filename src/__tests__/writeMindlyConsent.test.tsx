@@ -34,7 +34,7 @@ describe("WriteMindly AI consent", () => {
 
   it("links to the crisis page from the consent card before consent is given", () => {
     render(<MemoryRouter><WriteMindlyTab /></MemoryRouter>);
-    expect(screen.getByRole("link", { name: /helplines/i })).toHaveAttribute("href", "/crisis");
+    expect(screen.getByRole("link", { name: "See helplines near you" })).toHaveAttribute("href", "/crisis");
   });
 
   it("does not send anything when the student says not now", () => {
@@ -59,11 +59,11 @@ describe("WriteMindly AI consent", () => {
     expect(screen.getByLabelText("Your message")).toBeInTheDocument();
   });
 
-  it("sends a starter tapped before consent only after the student allows it", async () => {
+  it("shows the starters after allowing and sends the one the student taps", async () => {
     render(<MemoryRouter><WriteMindlyTab /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: /Overwhelmed with coursework/ }));
-    expect(post).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Overwhelmed with coursework/ })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Allow and continue" }));
+    fireEvent.click(screen.getByRole("button", { name: /Overwhelmed with coursework/ }));
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith(
         "/chat/message",

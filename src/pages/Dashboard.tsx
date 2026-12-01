@@ -101,7 +101,7 @@ export function Dashboard() {
 
         {/* ---------- WRITEMINDLY VIEW ---------- */}
         {db.activeTab === "writemindly" && (
-          <WriteMindlyTab />
+          <WriteMindlyTab onBack={() => db.setActiveTab("overview")} />
         )}
 
         {/* ---------- TALKMINDLY VIEW ---------- */}
