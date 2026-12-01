@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
@@ -23,6 +23,13 @@ import { Button, IconButton } from "./Button";
      · a real <button> close control with an accessible name
      · safe-area padding at the bottom on notched devices
    ========================================================================= */
+
+/**
+ * How long after opening a Sheet ignores scrim and close-button clicks. A
+ * double-tap on the control that opens a sheet lands its second tap on the
+ * scrim that has just appeared under the finger, and closed the sheet again.
+ */
+export const SHEET_OPEN_GUARD_MS = 300;
 
 export interface SheetProps {
   open: boolean;
@@ -82,6 +89,16 @@ export function Sheet({
     return () => mq.removeListener?.(onChange);
   }, []);
 
+  // When the sheet last opened, to ignore the tail of the tap that opened it.
+  const openedAt = useRef(0);
+  useEffect(() => {
+    if (open) openedAt.current = Date.now();
+  }, [open]);
+  const closeFromTap = () => {
+    if (Date.now() - openedAt.current < SHEET_OPEN_GUARD_MS) return;
+    onClose();
+  };
+
   const titleId = `sheet-title-${title.replace(/\W+/g, "-").toLowerCase()}`;
 
   if (typeof document === "undefined") return null;
@@ -95,7 +112,7 @@ export function Sheet({
             initial="hidden"
             animate="show"
             exit="exit"
-            onClick={dismissOnScrimClick ? onClose : undefined}
+            onClick={dismissOnScrimClick ? closeFromTap : undefined}
             className="absolute inset-0 bg-ink-900/45 backdrop-blur-[3px]"
           />
 
@@ -147,7 +164,7 @@ export function Sheet({
                   size="sm"
                   variant="ghost"
                   icon={<X />}
-                  onClick={onClose}
+                  onClick={closeFromTap}
                   className="-mr-2 -mt-1"
                 />
               )}
