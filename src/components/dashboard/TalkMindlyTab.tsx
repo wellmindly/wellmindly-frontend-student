@@ -4,7 +4,7 @@ import { ErrorState } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
 import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES, containsProfanity } from "../talk/types";
-import { TalkTermsScreen, TalkProfileScreen } from "../talk/TalkOnboarding";
+import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
 import { TalkRoomList } from "../talk/TalkRoomList";
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
@@ -17,13 +17,12 @@ export function TalkMindlyTab() {
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const [activeScreen, setActiveScreen] = useState<
-    "onboarding-terms" | "onboarding-profile" | "room-list" | "room-detail"
+    "onboarding" | "room-list" | "room-detail"
   >("room-list");
 
   // Profile Form states
   const [avatarInput, setAvatarInput] = useState("panda");
   const [nicknameInput, setNicknameInput] = useState("");
-  const [bioInput, setBioInput] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState("");
 
@@ -84,17 +83,18 @@ export function TalkMindlyTab() {
       if (prof) {
         setProfile(prof);
 
-        if (!prof.talkTermsAccepted) {
-          setActiveScreen("onboarding-terms");
-        } else if (!prof.talkNickname) {
-          setActiveScreen("onboarding-profile");
-          rollRandomIdentity();
+        // One onboarding screen covers the rules and, if it is not set yet, the
+        // identity. Anyone with both already goes straight to the room list.
+        if (!prof.talkTermsAccepted || !prof.talkNickname) {
+          setActiveScreen("onboarding");
+          if (!prof.talkNickname) rollRandomIdentity();
         } else {
           setActiveScreen("room-list");
           fetchRooms();
         }
       } else {
-        setActiveScreen("onboarding-terms");
+        setActiveScreen("onboarding");
+        rollRandomIdentity();
       }
     } catch (err) {
       console.error("Failed to load talk profile:", err);
@@ -103,8 +103,10 @@ export function TalkMindlyTab() {
       // student has a profile, and dropping a returning student on the terms
       // screen made them think their nickname was gone.
       const status = (err as { response?: { status?: number } })?.response?.status;
-      if (status === 404) setActiveScreen("onboarding-terms");
-      else setProfileLoadFailed(true);
+      if (status === 404) {
+        setActiveScreen("onboarding");
+        rollRandomIdentity();
+      } else setProfileLoadFailed(true);
     } finally {
       setLoadingProfile(false);
     }
@@ -121,11 +123,6 @@ export function TalkMindlyTab() {
         ? response.data
         : response.data?.rooms || [];
       setRooms(roomList);
-      if (roomList.length > 0) {
-        // Selecting the room is enough: the [selectedRoom, sortOrder] effect below
-        // issues the notes request, so calling fetchNotes here too would double it.
-        setSelectedRoom(roomList[0]);
-      }
     } catch (err) {
       console.error("Failed to load rooms:", err);
       setRooms([]);
@@ -174,14 +171,12 @@ export function TalkMindlyTab() {
     setNicknameInput(`${adj} ${noun}`);
   };
 
-  const handleAcceptTerms = () => {
-    setActiveScreen("onboarding-profile");
-    rollRandomIdentity();
-  };
-
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nicknameInput.trim()) return;
+    // Someone who already has a nickname and avatar only owes the rules; those two
+    // are set once on the server, so the request carries the acceptance alone.
+    const needsIdentity = !profile?.talkNickname;
+    if (needsIdentity && !nicknameInput.trim()) return;
 
     try {
       setSavingProfile(true);
@@ -189,12 +184,12 @@ export function TalkMindlyTab() {
       // The route reads nickname/avatar/bio/acceptTerms. Posting talkNickname &co.
       // sent it four fields it ignores, so the save was accepted as a no-op and the
       // student never got past onboarding.
-      const response = await api.post("/talk/profile", {
-        nickname: nicknameInput.trim(),
-        avatar: avatarInput,
-        bio: bioInput.trim() || undefined,
-        acceptTerms: true,
-      });
+      const response = await api.post(
+        "/talk/profile",
+        needsIdentity
+          ? { nickname: nicknameInput.trim(), avatar: avatarInput, acceptTerms: true }
+          : { acceptTerms: true },
+      );
 
       const saved: TalkProfile | null = response.data?.profile ?? response.data ?? null;
       if (saved) {
@@ -443,22 +438,17 @@ export function TalkMindlyTab() {
     );
   }
 
-  if (activeScreen === "onboarding-terms") {
-    return <TalkTermsScreen onAcceptTerms={handleAcceptTerms} />;
-  }
-
-  if (activeScreen === "onboarding-profile") {
+  if (activeScreen === "onboarding") {
     return (
-      <TalkProfileScreen
+      <TalkOnboardingScreen
+        needsIdentity={!profile?.talkNickname}
         avatarInput={avatarInput}
         setAvatarInput={setAvatarInput}
         nicknameInput={nicknameInput}
         setNicknameInput={setNicknameInput}
-        bioInput={bioInput}
-        setBioInput={setBioInput}
         profileError={profileError}
         savingProfile={savingProfile}
-        onSaveProfile={handleSaveProfile}
+        onSubmit={handleSaveProfile}
         onRollRandomIdentity={rollRandomIdentity}
       />
     );

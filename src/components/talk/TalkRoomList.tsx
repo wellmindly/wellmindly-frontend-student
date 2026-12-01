@@ -1,5 +1,4 @@
-import { motion } from "framer-motion";
-import { BookOpen, ArrowRight, Loader2 } from "lucide-react";
+import { BookOpen, ChevronRight, Loader2 } from "lucide-react";
 import type { TalkRoom, TalkProfile } from "./types";
 import { getAvatarEmoji } from "./types";
 import { EmptyState, ErrorState } from "../ui";
@@ -23,75 +22,73 @@ export function TalkRoomList({
   onSelectRoom,
 }: TalkRoomListProps) {
   return (
-    <div className="mx-auto max-w-2xl space-y-6 text-left sm:space-y-8">
-        {/* Header Row. Wraps rather than squeezing: at 375px the identity chip and
-            the heading cannot share a line, and forcing them to broke both. */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <h2 className="font-display font-semibold text-2xl text-ink-900 sm:text-3xl">TalkRooms</h2>
-            <p className="text-ink-500 text-xs mt-1">Enter any slow, warm room below to read and drop reflections.</p>
-          </div>
-
-          {/* Short Profile summary in Room List */}
-          {profile && (
-            <div className="flex shrink-0 items-center gap-2 rounded-full border border-ink-200/70 bg-card px-3 py-2">
-              <span className="text-xl leading-none">{getAvatarEmoji(profile.talkAvatar || "panda")}</span>
-              <div className="text-left">
-                <div className="text-2xs text-ink-500 uppercase font-bold whitespace-nowrap">Posting as</div>
-                <div className="text-xs font-bold text-ink-800 whitespace-nowrap">{profile.talkNickname}</div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {loadingRooms ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 text-plum-600 animate-spin" />
-          </div>
-        ) : roomsError ? (
-          <ErrorState
-            title="We couldn't load the rooms"
-            description="This is on our side, not yours. Nothing you've written anywhere is affected."
-            onRetry={onRetryRooms}
-          />
-        ) : rooms.length === 0 ? (
-          /* A room list is opened by staff, so a student cannot fill this themselves —
-             the honest empty state says who does and offers no action that would fail. */
-          <EmptyState
-            icon={<BookOpen className="h-6 w-6" />}
-            title="No rooms are open yet"
-            description="TalkRooms open when your campus turns them on. When one does, it shows up here and you can read before you write anything."
-            tone="primary"
-          />
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {rooms.map((room) => (
-              <motion.button
-                type="button"
-                key={room.id}
-                onClick={() => onSelectRoom(room)}
-                whileHover={{ scale: 1.015, y: -2 }}
-                className="w-full text-left bg-card border border-ink-200/70 rounded-3xl p-6 shadow-md hover:shadow-lg hover:border-plum-200 transition-all duration-300 cursor-pointer flex flex-col justify-between group"
-              >
-                <div className="text-left">
-                  <div className="w-10 h-10 bg-plum-100 rounded-2xl flex items-center justify-center mb-4 text-plum-600 group-hover:bg-plum-500 group-hover:text-plum-50 transition-colors duration-300">
-                    <BookOpen className="w-5 h-5" />
-                  </div>
-                  <h3 className="font-display font-semibold text-ink-900 text-lg">{room.name}</h3>
-                  {room.description && (
-                    <p className="text-ink-500 text-xs mt-1.5 leading-relaxed">
-                      {room.description}
-                    </p>
-                  )}
-                </div>
-                <div className="flex justify-between items-center mt-6 pt-4 border-t border-ink-200/70 text-2xs font-bold text-plum-600 group-hover:text-plum-hover">
-                  <span>Enter Room</span>
-                  <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
-                </div>
-              </motion.button>
-            ))}
-          </div>
+    <div className="mx-auto max-w-2xl space-y-4 text-left animate-fade-in">
+      <header className="border-b border-ink-200/70 pb-3">
+        <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">Talk</h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink-500">Read what other students wrote, or add a note of your own.</p>
+        {profile?.talkNickname && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
+            <span aria-hidden="true" className="text-base leading-none">
+              {getAvatarEmoji(profile.talkAvatar || "panda")}
+            </span>
+            <span>
+              Posting as <span className="font-semibold text-ink-800">{profile.talkNickname}</span>
+            </span>
+          </p>
         )}
+      </header>
+
+      {loadingRooms ? (
+        <div className="flex justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-plum-600" aria-label="Loading rooms" />
+        </div>
+      ) : roomsError ? (
+        <ErrorState
+          title="We couldn't load the rooms"
+          description="This is on our side, not yours. Nothing you've written anywhere is affected."
+          onRetry={onRetryRooms}
+        />
+      ) : rooms.length === 0 ? (
+        /* A room list is opened by staff, so a student cannot fill this themselves —
+           the honest empty state says who does and offers no action that would fail. */
+        <EmptyState
+          icon={<BookOpen className="h-6 w-6" />}
+          title="No rooms are open yet"
+          description="Rooms open when your campus turns them on. When one does, it shows up here and you can read before you write anything."
+          tone="primary"
+        />
+      ) : (
+        <ul className="space-y-2">
+          {rooms.map((room) => (
+            <li key={room.id}>
+              <button
+                type="button"
+                onClick={() => onSelectRoom(room)}
+                className="group flex min-h-16 w-full cursor-pointer items-center gap-3.5 rounded-2xl border border-line bg-card px-3.5 py-2.5 text-left transition-colors hover:border-plum-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-plum-100 text-plum-600"
+                >
+                  <BookOpen className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-base font-semibold leading-snug text-ink-900">
+                    {room.name}
+                  </span>
+                  {room.description && (
+                    <span className="mt-0.5 block truncate text-xs text-ink-500">{room.description}</span>
+                  )}
+                </span>
+                <ChevronRight
+                  className="h-5 w-5 shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
