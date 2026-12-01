@@ -1,8 +1,8 @@
-import { Calendar as CalendarIcon, Video, Star } from 'lucide-react';
-import { Button } from '../ui/Button';
-import { ErrorState } from '../ui/EmptyState';
-import type { BookedSession } from './types';
-import { useNow } from '../../hooks/useNow';
+import { Calendar as CalendarIcon, Check, Star, Video } from "lucide-react";
+import { Avatar, Badge, Button, ErrorState, Skeleton, buttonClasses } from "../ui";
+import { useNow } from "../../hooks/useNow";
+import { formatWhen, zoneLabel } from "./time";
+import type { BookedSession } from "./types";
 
 export interface MySessionsListProps {
   loadingMySessions: boolean;
@@ -12,8 +12,19 @@ export interface MySessionsListProps {
   onOpenFeedback: (session: BookedSession) => void;
   onOpenCancel: (session: BookedSession) => void;
   cancelStatusMessage: string | null;
-  formatSessionDateTime: (isoString: string) => string;
+  /** Empty state action: back to the Book tab. */
+  onBook: () => void;
 }
+
+const MIN = 60 * 1000;
+
+/* ============================================================================
+   MySessionsList
+   ----------------------------------------------------------------------------
+   Two short groups of one-line rows: what is coming, and what has been. Each
+   row ends in exactly one state - Join, a note about when Join opens, Feedback,
+   or Cancelled - so a student can tell at a glance what to do next.
+   ========================================================================= */
 
 export function MySessionsList({
   loadingMySessions,
@@ -23,25 +34,122 @@ export function MySessionsList({
   onOpenFeedback,
   onOpenCancel,
   cancelStatusMessage,
-  formatSessionDateTime,
+  onBook,
 }: MySessionsListProps) {
   // Join/cancel/feedback windows depend on the clock, so tick it.
   const now = useNow(30_000);
 
+  const rows = mySessions.map((session) => {
+    const start = new Date(session.startTime).getTime();
+    const end = session.endTime ? new Date(session.endTime).getTime() : start + 60 * MIN;
+    const cancelled =
+      session.status === "CANCELLED_BY_STUDENT" || session.status === "CANCELLED_BY_COUNSELOR";
+    const completed = session.status === "COMPLETED";
+    const confirmed = session.status === "CONFIRMED";
+    const upcoming = start > now;
+    const diffMinutes = Math.floor((start - now) / MIN);
+    /* Nothing on the API moves a finished session out of CONFIRMED, so status
+       alone cannot say whether a room is worth opening. The clock decides: the
+       room opens 10 minutes early and stays open half an hour past the end, so
+       an overrunning session never loses its link. */
+    const canJoin = confirmed && !cancelled && now >= start - 10 * MIN && now <= end + 30 * MIN;
+    /* A session that has not happened yet cannot be rated: those scores feed the
+       counselor's public rating. */
+    const canGiveFeedback = !session.studentFeedback && !cancelled && now >= end;
+    return {
+      session,
+      start,
+      cancelled,
+      confirmed,
+      upcoming,
+      canJoin,
+      canGiveFeedback,
+      canCancel: !cancelled && !completed && upcoming && diffMinutes >= 30,
+      tooCloseToCancel: !cancelled && !completed && upcoming && diffMinutes < 30,
+      isCurrent: !cancelled && (upcoming || canJoin),
+    };
+  });
+
+  const upcomingRows = rows.filter((r) => r.isCurrent).sort((a, b) => a.start - b.start);
+  const pastRows = rows.filter((r) => !r.isCurrent).sort((a, b) => b.start - a.start);
+
+  const renderRow = (r: (typeof rows)[number]) => {
+    const { session } = r;
+    const first = session.counselor?.user?.firstName ?? "";
+    const last = session.counselor?.user?.lastName ?? "";
+    const name = `${first} ${last}`.trim() || "Your counselor";
+    return (
+      <li
+        key={session.id}
+        className="flex items-center gap-3 rounded-2xl border border-ink-200/80 bg-card px-3 py-2.5"
+      >
+        <Avatar name={name} size="sm" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-ink-900">{name}</p>
+          <p className="truncate text-xs text-ink-600">{formatWhen(session.startTime)}</p>
+          {r.confirmed && !r.cancelled && !r.canJoin && r.upcoming && (
+            <p className="text-2xs text-ink-500">Join opens 10 minutes before</p>
+          )}
+          {r.tooCloseToCancel && !r.canJoin && (
+            <p className="text-2xs text-ink-500">Too close to cancel online</p>
+          )}
+        </div>
+
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          {r.cancelled && <Badge tone="neutral">Cancelled</Badge>}
+
+          {r.canJoin && (
+            <a
+              href={session.meetingLink}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonClasses("primary", "sm")}
+            >
+              <Video className="h-4 w-4" aria-hidden="true" />
+              Join
+            </a>
+          )}
+
+          {r.canGiveFeedback && (
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<Star className="h-4 w-4" />}
+              onClick={() => onOpenFeedback(session)}
+            >
+              Feedback
+            </Button>
+          )}
+
+          {!r.cancelled && !r.upcoming && !r.canJoin && session.studentFeedback && (
+            <span className="inline-flex items-center gap-1 text-2xs font-semibold text-sage-700">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              Feedback sent
+            </span>
+          )}
+
+          {r.canCancel && (
+            <Button variant="ghost" size="sm" onClick={() => onOpenCancel(session)}>
+              Cancel
+            </Button>
+          )}
+        </div>
+      </li>
+    );
+  };
+
   return (
-    <div className="bg-card rounded-3xl border border-ink-200/90 p-5 sm:p-8 shadow-sm space-y-6">
-      <div className="border-b border-ink-100 pb-4 space-y-1">
-        <h2 className="text-2xl font-bold text-ink-900 font-display">My Booked Sessions</h2>
-        <p className="text-ink-500 text-xs">Join your upcoming video consultations or leave feedback for completed sessions.</p>
-        <p role="status" aria-live="polite" className="min-h-5 text-xs font-medium text-ink-600">
-          {cancelStatusMessage}
-        </p>
-      </div>
+    <div className="space-y-4">
+      <p className="text-2xs text-ink-500">Times shown in your time zone ({zoneLabel()}).</p>
+      <p role="status" aria-live="polite" className="min-h-0 text-xs font-medium text-ink-600 empty:hidden">
+        {cancelStatusMessage}
+      </p>
 
       {loadingMySessions ? (
-        <div className="py-16 text-center space-y-3">
-          <div className="w-8 h-8 border-3 border-plum-600 border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="text-ink-500 text-sm">Loading your booked sessions...</p>
+        <div className="space-y-2" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-[4.25rem] rounded-2xl" />
+          ))}
         </div>
       ) : loadError ? (
         <ErrorState
@@ -50,118 +158,31 @@ export function MySessionsList({
           onRetry={onRetry}
         />
       ) : mySessions.length === 0 ? (
-        <div className="py-16 text-center space-y-3">
-          <CalendarIcon className="w-12 h-12 text-ink-300 mx-auto" />
-          <h3 className="text-base font-bold text-ink-800">No session bookings found</h3>
-          <p className="text-ink-500 text-xs max-w-sm mx-auto">
-            You haven't scheduled any counselor sessions yet. Use the "Book" tab to pick a date and time.
+        <div className="space-y-3 py-10 text-center">
+          <CalendarIcon className="mx-auto h-9 w-9 text-ink-300" aria-hidden="true" />
+          <h3 className="text-sm font-bold text-ink-800">No sessions yet</h3>
+          <p className="mx-auto max-w-xs text-xs text-ink-500">
+            When you book a time with a counselor, it will show up here.
           </p>
+          <Button size="sm" onClick={onBook}>
+            Book a time
+          </Button>
         </div>
       ) : (
-        <div className="space-y-4">
-          {mySessions.map((session) => {
-            const isConfirmed = session.status === 'CONFIRMED';
-            const isCancelled = session.status === 'CANCELLED_BY_STUDENT' || session.status === 'CANCELLED_BY_COUNSELOR';
-            const isCompleted = session.status === 'COMPLETED';
-            const sessionTime = new Date(session.startTime).getTime();
-            const isUpcoming = sessionTime > now;
-            const diffMinutes = Math.floor((sessionTime - now) / (1000 * 60));
-            const canCancel = !isCancelled && !isCompleted && isUpcoming && diffMinutes >= 30;
-            const tooCloseToCancel = !isCancelled && !isCompleted && isUpcoming && diffMinutes < 30;
-
-            /* Nothing on the API moves a finished session out of CONFIRMED, so
-               status alone cannot say whether a room is worth opening: a booking
-               from last week was still offering a green "Join Meeting" that led
-               to an empty Jitsi room. The clock decides instead - the room opens
-               10 minutes early and stays open half an hour past the end, so an
-               overrunning session never loses its link. */
-            const endTime = session.endTime
-              ? new Date(session.endTime).getTime()
-              : sessionTime + 60 * 60 * 1000;
-            const canJoin =
-              isConfirmed && !isCancelled && now >= sessionTime - 10 * 60 * 1000 && now <= endTime + 30 * 60 * 1000;
-            /* And a session that has not happened yet cannot be rated. This used
-               to appear the moment a booking was made, which asks the student to
-               score a conversation they have not had and feeds those scores into
-               the counselor's public rating. */
-            const canGiveFeedback = !session.studentFeedback && !isCancelled && now >= endTime;
-
-            return (
-              <div
-                key={session.id}
-                className="p-4 sm:p-6 rounded-2xl border border-ink-200/90 bg-paper/50 hover:bg-card transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm"
-              >
-                <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-plum-500 to-plum-600 text-plum-50 font-bold flex items-center justify-center text-lg shadow-md shrink-0">
-                    {session.counselor?.user?.firstName?.[0]}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-ink-900 text-base">
-                      Session with {session.counselor?.user?.firstName} {session.counselor?.user?.lastName}
-                    </h4>
-                    <p className="text-ink-500 text-xs mt-0.5">
-                      Scheduled: <strong>{formatSessionDateTime(session.startTime)}</strong>
-                    </p>
-                    {isCancelled && (
-                      <span className="inline-block mt-1 px-2.5 py-0.5 bg-ink-100 text-ink-600 rounded-lg text-xs font-semibold">
-                        Cancelled
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-3 self-end sm:self-auto">
-                  {canCancel && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onOpenCancel(session)}
-                    >
-                      Cancel session
-                    </Button>
-                  )}
-
-                  {tooCloseToCancel && (
-                    <span className="text-xs text-ink-400 font-medium">
-                      Too close to start time to cancel online
-                    </span>
-                  )}
-
-                  {canJoin && (
-                    <a
-                      href={session.meetingLink}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-5 py-2.5 bg-sage-600 hover:bg-sage-700 text-sage-50 font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-2"
-                    >
-                      <Video className="w-4 h-4" />
-                      <span>Join Meeting</span>
-                    </a>
-                  )}
-
-                  {/* Says where the link went, so a booking made for next week
-                      does not look like one that failed to get a room. */}
-                  {isConfirmed && !isCancelled && !canJoin && isUpcoming && (
-                    <span className="text-xs text-ink-400 font-medium">
-                      Join link opens 10 minutes before
-                    </span>
-                  )}
-
-                  {canGiveFeedback && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenFeedback(session)}
-                      className="px-4 py-2.5 bg-gold-50 hover:bg-gold-100 text-gold-900 border border-gold-200/80 font-bold text-xs rounded-xl transition-all flex items-center space-x-1.5"
-                    >
-                      <Star className="w-4 h-4 text-gold-500 fill-gold-400" />
-                      <span>Give Feedback</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <>
+          {upcomingRows.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="text-2xs font-bold uppercase tracking-wide text-ink-500">Upcoming</h2>
+              <ul className="space-y-2">{upcomingRows.map(renderRow)}</ul>
+            </section>
+          )}
+          {pastRows.length > 0 && (
+            <section className="space-y-2">
+              <h2 className="text-2xs font-bold uppercase tracking-wide text-ink-500">Past and cancelled</h2>
+              <ul className="space-y-2">{pastRows.map(renderRow)}</ul>
+            </section>
+          )}
+        </>
       )}
     </div>
   );
