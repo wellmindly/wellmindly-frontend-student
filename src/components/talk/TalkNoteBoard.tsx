@@ -6,9 +6,6 @@ import {
   AlertCircle,
   Trash2,
   Flag,
-  Pin,
-  Heart,
-  Smile,
   PenLine,
 } from "lucide-react";
 import { SegmentedControl, ErrorState } from "../ui";
@@ -70,7 +67,9 @@ export function TalkNoteBoard({
           </div>
         </div>
 
-        {/* Sorting Toggles - full width on its own row on mobile, inline from sm up. */}
+        {/* Sorting Toggles - full width on its own row on mobile, inline from sm up.
+            With zero or one note there is nothing to reorder, so it stays out of the way. */}
+        {notes.length > 1 && (
         <div className="mt-3 sm:mt-0 sm:shrink-0">
           <SegmentedControl<"recent" | "interactive">
             label="Sort notes"
@@ -78,10 +77,11 @@ export function TalkNoteBoard({
             onChange={setSortOrder}
             options={[
               { value: "recent", label: "Recent" },
-              { value: "interactive", label: "Interactive" },
+              { value: "interactive", label: "Popular" },
             ]}
           />
         </div>
+        )}
       </div>
 
       {/* Notes area. The tail padding clears the extended FAB, which floats over the
@@ -100,21 +100,21 @@ export function TalkNoteBoard({
               onRetry={onRetryNotes}
             />
           ) : notes.length === 0 ? (
-            <div className="bg-card border border-ink-200/70 p-8 text-center rounded-3xl shadow-sm sm:p-12">
-              <MessageSquare className="w-12 h-12 text-ink-400 mx-auto mb-4" aria-hidden="true" />
-              <h4 className="font-display font-semibold text-ink-900 text-lg">Quiet in here right now</h4>
-              <p className="text-ink-500 text-xs mt-2 max-w-sm mx-auto leading-relaxed">
-                No notes dropped yet. Write something out to warm up the wall for classmates.
+            <div className="px-4 py-14 text-center">
+              <MessageSquare className="mx-auto mb-3 h-10 w-10 text-ink-300" aria-hidden="true" />
+              <h4 className="font-display text-lg font-semibold text-ink-900">Quiet in here right now</h4>
+              <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-ink-500">
+                No notes yet. Yours could be the first one other students read.
               </p>
-              {/* An empty board with only a floating icon gave no clue that writing was
-                  possible. This is the same action, spelled out where the eye already is. */}
+              {/* The only write action on an empty board: the floating button is hidden
+                  until there is a first note, so there is one thing to tap. */}
               <button
                 type="button"
                 onClick={onOpenDropNote}
-                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-plum-500 px-5 text-sm font-bold text-plum-50 transition-colors hover:bg-plum-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 cursor-pointer border-none"
+                className="mt-5 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-none bg-plum-500 px-5 text-sm font-bold text-plum-50 transition-colors hover:bg-plum-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
               >
                 <PenLine className="h-4 w-4" aria-hidden="true" />
-                Drop the first note
+                Write the first note
               </button>
             </div>
           ) : (
@@ -211,48 +211,32 @@ export function TalkNoteBoard({
                     </div>
 
                     {/* Footer */}
-                    <div className="flex items-center justify-between border-t border-ink-200/70 pt-4 mt-auto">
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          aria-pressed={meTooReacted}
-                          aria-label="Me too"
-                          onClick={() => !isFlagged && onReact(note.id, "METOO")}
+                    <div className="mt-auto border-t border-ink-200/70 pt-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        <ReactionButton
+                          label="Me too"
+                          count={note.meTooCount}
+                          pressed={meTooReacted}
                           disabled={isFlagged}
-                          className={`min-h-11 min-w-11 flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 border-none cursor-pointer ${
-                            meTooReacted
-                              ? "bg-plum-100 text-plum-600 font-extrabold"
-                              : "bg-paper-2 text-ink-500 hover:text-ink-800"
-                          } ${isFlagged ? "opacity-35 cursor-not-allowed" : ""}`}
-                        >
-                          <Pin className="w-3.5 h-3.5" aria-hidden="true" /> {note.meTooCount}
-                        </button>
-
-                        <button
-                          type="button"
-                          aria-pressed={supportReacted}
-                          aria-label="Sending support"
-                          onClick={() => !isFlagged && onReact(note.id, "SUPPORT")}
+                          activeClass="bg-plum-100 text-plum-700"
+                          onClick={() => onReact(note.id, "METOO")}
+                        />
+                        <ReactionButton
+                          label="Support"
+                          count={note.reactions.filter((r) => r.type === "SUPPORT").length}
+                          pressed={supportReacted}
                           disabled={isFlagged}
-                          className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl transition-all duration-200 border-none cursor-pointer ${
-                            supportReacted ? "bg-coral-50 text-coral-600" : "bg-paper-2 text-ink-500 hover:text-ink-800"
-                          } ${isFlagged ? "opacity-35 cursor-not-allowed" : ""}`}
-                        >
-                          <Heart className="w-3.5 h-3.5" aria-hidden="true" fill={supportReacted ? "currentColor" : "none"} />
-                        </button>
-
-                        <button
-                          type="button"
-                          aria-pressed={hugReacted}
-                          aria-label="Been there"
-                          onClick={() => !isFlagged && onReact(note.id, "HUG")}
+                          activeClass="bg-coral-50 text-coral-700"
+                          onClick={() => onReact(note.id, "SUPPORT")}
+                        />
+                        <ReactionButton
+                          label="Been there"
+                          count={note.reactions.filter((r) => r.type === "HUG").length}
+                          pressed={hugReacted}
                           disabled={isFlagged}
-                          className={`min-h-11 min-w-11 flex items-center justify-center p-1.5 rounded-xl transition-all duration-200 border-none cursor-pointer ${
-                            hugReacted ? "bg-gold-100 text-gold-600" : "bg-paper-2 text-ink-500 hover:text-ink-800"
-                          } ${isFlagged ? "opacity-35 cursor-not-allowed" : ""}`}
-                        >
-                          <Smile className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                          activeClass="bg-gold-100 text-gold-700"
+                          onClick={() => onReact(note.id, "HUG")}
+                        />
                       </div>
 
                       <button
@@ -261,10 +245,10 @@ export function TalkNoteBoard({
                         // The reaction buttons beside this are already min-h-11;
                         // this one was 20px tall, which made the replies drawer
                         // the hardest thing on the card to open on a phone.
-                        className="min-h-11 text-xs font-bold text-plum-600 hover:text-plum-hover flex items-center gap-1 cursor-pointer border-none bg-transparent"
+                        className="mt-1 flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap border-none bg-transparent text-xs font-bold text-plum-600 hover:text-plum-hover"
                       >
                         <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{note.replies.length} replies</span>
+                        <span>{note.replies.length === 1 ? "1 reply" : `${note.replies.length} replies`}</span>
                       </button>
                     </div>
                   </motion.div>
@@ -279,6 +263,7 @@ export function TalkNoteBoard({
           on it said "you can write here". The label is always visible. It floats above
           the mobile bottom nav (and the home-indicator inset), and drops to the normal
           corner on desktop where there is no bottom nav. */}
+      {(notes.length > 0 || loadingNotes || notesError) && (
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+1rem+var(--safe-area-bottom))] z-[var(--z-nav)] flex justify-end px-4 sm:px-6 lg:bottom-[calc(1.5rem+var(--safe-area-bottom))]">
         <motion.button
           type="button"
@@ -288,9 +273,43 @@ export function TalkNoteBoard({
           className="pointer-events-auto inline-flex min-h-14 items-center gap-2.5 rounded-full bg-plum-500 pl-5 pr-6 text-sm font-bold text-plum-50 shadow-lg transition-colors hover:bg-plum-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 cursor-pointer border-none"
         >
           <PenLine className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Drop a note
+          Write a note
         </motion.button>
       </div>
+      )}
     </div>
+  );
+}
+
+/** A labelled reaction: icon, words and (when anyone has reacted) the count. */
+function ReactionButton({
+  label,
+  count,
+  pressed,
+  disabled,
+  activeClass,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  pressed: boolean;
+  disabled: boolean;
+  activeClass: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      aria-label={count > 0 ? `${label}, ${count}` : label}
+      onClick={() => !disabled && onClick()}
+      disabled={disabled}
+      className={`flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-none px-3 text-xs font-semibold transition-colors ${
+        pressed ? activeClass : "bg-paper-2 text-ink-600 hover:text-ink-900"
+      } ${disabled ? "cursor-not-allowed opacity-35" : ""}`}
+    >
+      <span>{label}</span>
+      {count > 0 && <span className="tabular-nums">{count}</span>}
+    </button>
   );
 }

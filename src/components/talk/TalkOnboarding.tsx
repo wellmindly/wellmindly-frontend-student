@@ -1,162 +1,152 @@
 import React, { useId } from "react";
-import { motion } from "framer-motion";
-import { ShieldCheck, ArrowRight, RefreshCw, Sparkles } from "lucide-react";
-import { Button, IconButton, Input, Textarea } from "../ui";
+import { ChevronDown, RefreshCw } from "lucide-react";
+import { Button, IconButton, Input } from "../ui";
 import { AVATARS } from "./types";
 
-interface TalkTermsScreenProps {
-  onAcceptTerms: () => void;
-}
-
-export function TalkTermsScreen({ onAcceptTerms }: TalkTermsScreenProps) {
-  return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-paper p-2 sm:p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full bg-card rounded-3xl p-8 border border-ink-200/70 shadow-lg text-center"
-      >
-        <div className="w-14 h-14 bg-plum-100 rounded-2xl flex items-center justify-center mx-auto mb-6 text-plum-600">
-          <ShieldCheck className="w-8 h-8" />
-        </div>
-        <h2 className="font-display font-semibold text-2xl text-ink-900 mb-2">Welcome to TalkMindly</h2>
-        <p className="text-xs text-ink-500 font-bold uppercase tracking-wider mb-6">How this space actually works</p>
-        
-        <div
-          tabIndex={0}
-          aria-label="Community guidelines"
-          className="text-left space-y-4 mb-8 text-sm text-ink-700 leading-relaxed max-h-[min(60vh,420px)] overflow-y-auto pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-xl"
-        >
-          <div className="p-3.5 bg-paper-2 rounded-xl border border-ink-200/70">
-            <h3 className="font-bold text-ink-900">What other students see</h3>
-            <p className="mt-1 text-ink-700">Your nickname and avatar are shown, and nothing else. Your real name is never visible. Your nickname stays the same across every note you write so people recognise you.</p>
-          </div>
-          <div className="p-3.5 bg-paper-2 rounded-xl border border-ink-200/70">
-            <h3 className="font-bold text-ink-900">What our team sees</h3>
-            <p className="mt-1 text-ink-700">Your notes are linked to your account, so staff can see who wrote what. If our safety check thinks a note describes a crisis, the note is hidden from the board and added to a queue for our team to review. That review is not instant, and this is not an emergency service.</p>
-          </div>
-          <div className="p-3.5 bg-paper-2 rounded-xl border border-ink-200/70">
-            <h3 className="font-bold text-ink-900">How we keep it kind</h3>
-            <p className="mt-1 text-ink-700">Strong language is blocked before a note posts. If someone reports a note it disappears from the board straight away, while our team looks at it.</p>
-          </div>
-        </div>
-
-        <Button
-          fullWidth
-          size="lg"
-          onClick={onAcceptTerms}
-          trailingIcon={<ArrowRight className="w-4 h-4" />}
-        >
-          I understand and agree
-        </Button>
-      </motion.div>
-    </div>
-  );
-}
-
-interface TalkProfileScreenProps {
+interface TalkOnboardingScreenProps {
+  /**
+   * False when the student already has a nickname and avatar (they only still
+   * owe the rules). Those are set once on the server, so the picker is hidden
+   * and the save sends the acceptance alone.
+   */
+  needsIdentity: boolean;
   avatarInput: string;
   setAvatarInput: (av: string) => void;
   nicknameInput: string;
   setNicknameInput: (nick: string) => void;
-  bioInput: string;
-  setBioInput: (bio: string) => void;
   profileError: string;
   savingProfile: boolean;
-  onSaveProfile: (e: React.FormEvent) => void;
+  onSubmit: (e: React.FormEvent) => void;
   onRollRandomIdentity: () => void;
 }
 
-export function TalkProfileScreen({
+/**
+ * The one screen a new student sees before TalkMindly: what others see, what
+ * the team sees, the house rules in three lines, and (when it is not set yet)
+ * the nickname and avatar. "I understand" records the acceptance and the
+ * identity in a single request.
+ */
+export function TalkOnboardingScreen({
+  needsIdentity,
   avatarInput,
   setAvatarInput,
   nicknameInput,
   setNicknameInput,
-  bioInput,
-  setBioInput,
   profileError,
   savingProfile,
-  onSaveProfile,
+  onSubmit,
   onRollRandomIdentity,
-}: TalkProfileScreenProps) {
+}: TalkOnboardingScreenProps) {
   const avatarGroupId = useId();
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-paper p-2 sm:p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="max-w-md w-full bg-card rounded-3xl p-8 border border-ink-200/70 shadow-lg text-left"
-      >
-        <h2 className="font-display font-semibold text-2xl text-ink-900 mb-2">Create Your Identity</h2>
-        <p className="text-ink-500 text-xs mb-6">Choose an avatar and a nickname. Neither can be changed later.</p>
-        
-        <form onSubmit={onSaveProfile} className="space-y-6">
-          <p role="status" aria-live="polite" className="min-h-5 text-2xs font-medium text-danger">
-            {profileError}
-          </p>
+    <div className="mx-auto max-w-md pb-6 text-left animate-fade-in">
+      <h2 className="font-display text-2xl font-semibold leading-tight text-ink-900">Before you join</h2>
 
-          {/* Avatar Selector Grid */}
+      <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-700">
+        <li className="flex gap-2.5">
+          <Dot />
+          <span>
+            <strong className="font-semibold text-ink-900">Other students see</strong> your nickname and avatar. Never your real name.
+          </span>
+        </li>
+        <li className="flex gap-2.5">
+          <Dot />
+          <span>
+            <strong className="font-semibold text-ink-900">Our team sees</strong> who wrote what. Notes that sound like a crisis are hidden for review. This is not an emergency service.
+          </span>
+        </li>
+        <li className="flex gap-2.5">
+          <Dot />
+          <span>
+            <strong className="font-semibold text-ink-900">Keep it kind.</strong> Strong language is blocked. Reported notes come down while we look.
+          </span>
+        </li>
+      </ul>
+
+      <details className="group mt-2 rounded-xl border border-line bg-card">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3.5 text-sm font-semibold text-plum-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 [&::-webkit-details-marker]:hidden">
+          Read the full rules
+          <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="space-y-3 px-3.5 pb-3.5 text-sm leading-relaxed text-ink-700">
           <div>
-            <h3 id={avatarGroupId} className="text-sm font-semibold text-ink-800 mb-3">Pick an avatar</h3>
-            <div role="group" aria-labelledby={avatarGroupId} className="grid grid-cols-5 gap-2">
-              {AVATARS.map((av) => (
-                <button
-                  key={av.id}
-                  type="button"
-                  aria-pressed={avatarInput === av.id}
-                  aria-label={av.name}
-                  onClick={() => setAvatarInput(av.id)}
-                  className={`min-w-11 min-h-11 h-12 w-full flex items-center justify-center text-3xl rounded-2xl hover:bg-ink-100 transition-all duration-200 border-2 cursor-pointer ${
-                    avatarInput === av.id ? "border-plum-500 bg-plum-100" : "border-transparent bg-transparent"
-                  }`}
-                >
-                  <span aria-hidden="true">{av.emoji}</span>
-                </button>
-              ))}
-            </div>
+            <h3 className="font-semibold text-ink-900">What other students see</h3>
+            <p className="mt-0.5">Your nickname and avatar are shown, and nothing else. Your real name is never visible. Your nickname stays the same across every note you write so people recognise you.</p>
           </div>
+          <div>
+            <h3 className="font-semibold text-ink-900">What our team sees</h3>
+            <p className="mt-0.5">Your notes are linked to your account, so staff can see who wrote what. If our safety check thinks a note describes a crisis, the note is hidden from the board and added to a queue for our team to review. That review is not instant, and this is not an emergency service.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold text-ink-900">How we keep it kind</h3>
+            <p className="mt-0.5">Strong language is blocked before a note posts. If someone reports a note it disappears from the board straight away, while our team looks at it.</p>
+          </div>
+        </div>
+      </details>
 
-          {/* Nickname Selector */}
-          <Input
-            label="Your nickname"
-            value={nicknameInput}
-            onChange={(e) => setNicknameInput(e.target.value)}
-            placeholder="e.g. Quiet Panda"
-            maxLength={25}
-            required
-            trailing={
-              <IconButton
-                icon={<RefreshCw className="w-4 h-4" />}
-                label="Roll a random nickname"
-                onClick={onRollRandomIdentity}
-                size="sm"
-              />
-            }
-          />
+      <form onSubmit={onSubmit} className="mt-4 space-y-3">
+        {needsIdentity && (
+          <>
+            <div>
+              <h3 id={avatarGroupId} className="mb-2 text-sm font-semibold text-ink-800">Pick an avatar</h3>
+              <div role="group" aria-labelledby={avatarGroupId} className="grid grid-cols-5 gap-1.5">
+                {AVATARS.map((av) => (
+                  <button
+                    key={av.id}
+                    type="button"
+                    aria-pressed={avatarInput === av.id}
+                    aria-label={av.name}
+                    onClick={() => setAvatarInput(av.id)}
+                    className={`flex h-11 w-full min-w-11 cursor-pointer items-center justify-center rounded-2xl border-2 text-2xl transition-colors hover:bg-ink-100 ${
+                      avatarInput === av.id ? "border-plum-500 bg-plum-100" : "border-transparent bg-transparent"
+                    }`}
+                  >
+                    <span aria-hidden="true">{av.emoji}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          {/* Bio / About */}
-          <Textarea
-            label="A small bio"
-            value={bioInput}
-            onChange={(e) => setBioInput(e.target.value)}
-            placeholder="A tiny line about you... e.g. Just a junior studying CS, trying to pace myself."
-            maxLength={160}
-          />
+            <Input
+              label="Your nickname"
+              hint="We picked one for you. You can't change your nickname or avatar later."
+              value={nicknameInput}
+              onChange={(e) => setNicknameInput(e.target.value)}
+              placeholder="e.g. Quiet Panda"
+              maxLength={25}
+              required
+              trailing={
+                <IconButton
+                  icon={<RefreshCw className="h-4 w-4" />}
+                  label="Roll a random nickname"
+                  onClick={onRollRandomIdentity}
+                  size="sm"
+                />
+              }
+            />
+          </>
+        )}
 
-          <Button
-            type="submit"
-            fullWidth
-            size="lg"
-            loading={savingProfile}
-            loadingLabel="Saving your profile…"
-            disabled={!nicknameInput.trim()}
-            leadingIcon={<Sparkles className="w-4 h-4" />}
-          >
-            Save and enter the board
-          </Button>
-        </form>
-      </motion.div>
+        <p role="status" aria-live="polite" className="empty:hidden text-xs font-medium text-danger">
+          {profileError}
+        </p>
+
+        <Button
+          type="submit"
+          fullWidth
+          size="lg"
+          loading={savingProfile}
+          loadingLabel="Saving…"
+          disabled={needsIdentity && !nicknameInput.trim()}
+        >
+          I understand
+        </Button>
+      </form>
     </div>
   );
+}
+
+function Dot() {
+  return <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-plum-400" />;
 }
