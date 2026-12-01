@@ -105,9 +105,9 @@ export function DiscoverTab({
       )}
     >
       <header className={cn("border-b border-ink-200/70 pb-3", (inTest || discoverView === "result") && "max-md:hidden")}>
-        <h1 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">
+        <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">
           {isCheckinMode ? "Emotional check-in" : "Quizzes"}
-        </h1>
+        </h2>
         <p className="mt-1 text-sm leading-relaxed text-ink-500">
           {isCheckinMode ? "A two-minute wellbeing snapshot." : "Five short tests, private to you. Never a diagnosis."}
         </p>
