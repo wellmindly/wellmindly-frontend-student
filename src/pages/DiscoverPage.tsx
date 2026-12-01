@@ -7,7 +7,7 @@ import { Logo, PresenceSwap, SkipLink, useToast } from '../components/ui';
 import { fadeUp } from '../lib/motion';
 
 import { HubView } from '../components/discover/HubView';
-import { TestView } from '../components/discover/TestView';
+import { TestView, isComplete } from '../components/discover/TestView';
 import { ResultView } from '../components/discover/ResultView';
 import { CollectionView } from '../components/discover/CollectionView';
 import { GatedResultView } from '../components/discover/GatedResultView';
@@ -213,7 +213,7 @@ export function DiscoverPage() {
                   onNextQuestion={() => {
                     if (resp[qi] === undefined) return;
                     if (qi < total - 1) setQi(qi + 1);
-                    else finishTest(curId!, cur, resp);
+                    else if (isComplete(total, resp)) finishTest(curId!, cur, resp);
                   }}
                   onPickPicture={answerPicture}
                   onPickPair={answerPair}

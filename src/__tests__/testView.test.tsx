@@ -89,3 +89,60 @@ describe("TestView", () => {
     expect(p.onBackClick).toHaveBeenCalledTimes(1);
   });
 });
+
+import { useState } from "react";
+import { isComplete } from "../components/discover/TestView";
+
+/** Same wiring as DiscoverTab: the parent owns qi / resp and TestView drives it. */
+function Harness({ onFinish }: { onFinish: (r: (number | string)[]) => void }) {
+  const [qi, setQi] = useState(0);
+  const [resp, setResp] = useState<(number | string)[]>([]);
+  return (
+    <MemoryRouter>
+      <TestView
+        cur={test3}
+        qi={qi}
+        resp={resp}
+        total={3}
+        progress={0}
+        onBackClick={() => {}}
+        onPrevQuestion={() => setQi((q) => Math.max(0, q - 1))}
+        onNextQuestion={() => {
+          if (qi < 2) setQi(qi + 1);
+          else if (isComplete(3, resp)) onFinish(resp);
+        }}
+        onPickPicture={() => {}}
+        onPickPair={() => {}}
+        onPickLikert={(v) => {
+          const next = [...resp];
+          next[qi] = v;
+          setResp(next);
+        }}
+      />
+    </MemoryRouter>
+  );
+}
+
+describe("TestView double taps", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("a second tap while the answered question is fading out never skips a question", () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<Harness onFinish={onFinish} />);
+    const q1Agree = screen.getByRole("button", { name: "Agree" }); // Q1's own button
+    fireEvent.click(q1Agree);
+    act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS)); // now on Q2, Q1 may still be mounted
+    fireEvent.click(q1Agree); // tap lands on the exiting Q1 (stale handlers)
+    act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS * 3));
+    expect(screen.getAllByText("Two").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Three")).toBeNull();
+    expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it("never finishes with a gap in the answers", () => {
+    expect(isComplete(3, [4, undefined as unknown as number, 3])).toBe(false);
+    expect(isComplete(3, [4, 3])).toBe(false);
+    expect(isComplete(3, [4, 3, 1])).toBe(true);
+  });
+});

@@ -12,6 +12,12 @@ import { LikertMode } from "./LikertMode";
 /** Pause after choosing an answer, long enough to see it register. */
 export const ANSWER_ADVANCE_MS = 250;
 
+/** Every question has an answer. A result is never scored from a gap. */
+export function isComplete(total: number, resp: (number | string)[]): boolean {
+  for (let i = 0; i < total; i++) if (resp[i] === undefined || resp[i] === null) return false;
+  return true;
+}
+
 interface TestViewProps {
   cur: TestDef;
   qi: number;
@@ -61,6 +67,12 @@ export function TestView({
   useEffect(() => {
     nextRef.current = onNextQuestion;
   });
+  // The question that is on screen now. The one fading out is still mounted for
+  // a moment with the handlers of its own render, so a tap on it is ignored.
+  const currentQi = useRef(qi);
+  useEffect(() => {
+    currentQi.current = qi;
+  });
   const timer = useRef<number | undefined>(undefined);
   const clearTimer = () => window.clearTimeout(timer.current);
   useEffect(() => clearTimer, []);
@@ -70,17 +82,23 @@ export function TestView({
   const isPairs = cur.kind === "pairs";
   const isLast = qi >= total - 1;
   const answered = resp[qi] !== undefined;
+  const canFinish = isComplete(total, resp);
 
   const advanceSoon = () => {
     clearTimer();
     if (isLast) return; // the last question waits for "See results"
-    timer.current = window.setTimeout(() => nextRef.current(), ANSWER_ADVANCE_MS);
+    const from = qi;
+    timer.current = window.setTimeout(() => {
+      if (currentQi.current === from) nextRef.current();
+    }, ANSWER_ADVANCE_MS);
   };
   const pickLikert = (v: number) => {
+    if (qi !== currentQi.current) return;
     onPickLikert(v);
     advanceSoon();
   };
   const pickPair = (v: string) => {
+    if (qi !== currentQi.current) return;
     onPickPair(v);
     advanceSoon();
   };
@@ -237,9 +255,10 @@ export function TestView({
               variant="primary"
               onClick={() => {
                 clearTimer();
+                if (isLast && !canFinish) return;
                 onNextQuestion();
               }}
-              disabled={!answered}
+              disabled={!answered || (isLast && !canFinish)}
               className={cn("ml-auto", focusChrome && "max-md:flex-[2]")}
             >
               {isLast ? "See results" : "Next"}

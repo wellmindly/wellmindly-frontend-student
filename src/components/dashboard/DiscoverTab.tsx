@@ -1,5 +1,5 @@
 import { HubView } from "../discover/HubView";
-import { TestView } from "../discover/TestView";
+import { TestView, isComplete } from "../discover/TestView";
 import { ResultView } from "../discover/ResultView";
 import { TESTS } from "../discover/types";
 import type { PictureOption } from "../discover/types";
@@ -139,7 +139,7 @@ export function DiscoverTab({
                 if (discoverQi < total - 1) {
                   setDiscoverQi(discoverQi + 1);
                 } else {
-                  finishDiscoverTest(curDiscoverId, cur, discoverResp);
+                  if (isComplete(total, discoverResp)) finishDiscoverTest(curDiscoverId, cur, discoverResp);
                 }
               }}
               onPickPicture={answerDiscoverPicture}
