@@ -59,6 +59,9 @@ export function DropNoteSheet({
           required
           error={profanityWarning ? "Please keep words friendly" : null}
         />
+        <p className="text-xs text-ink-500">
+          Posts are checked automatically, including by an AI service, to keep this space safe.
+        </p>
 
         <div className="flex items-center gap-3 bg-paper-2 p-3.5 border border-ink-200/70 rounded-2xl">
           <span className="text-2xl">{getAvatarEmoji(profile?.talkAvatar || "panda")}</span>
