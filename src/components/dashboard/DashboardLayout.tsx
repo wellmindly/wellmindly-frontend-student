@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { startTransition, useEffect, useState } from "react";
+import { startTransition, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
@@ -7,12 +7,12 @@ import {
   Menu,
   X,
   LogOut,
-  Trash2,
   Heart,
   ClipboardList,
   Sparkles,
   MessageSquare,
   Calendar,
+  UserRound,
   LifeBuoy,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -22,10 +22,11 @@ import { spring, tween } from "../../lib/motion";
 import { useKeyboardState } from "../../hooks/useKeyboardInset";
 import { useScrollTopOnChange } from "../../lib/a11y";
 import { Avatar, CrisisBanner, IconButton, PresenceSwap, useToast } from "../ui";
-import { hapticTap, setStatusBarTheme, registerBackHandler, isNativeApp } from "../../lib/native";
-import { openConsentPreferences } from "../../lib/analytics";
+import { hapticTap, setStatusBarTheme, registerBackHandler } from "../../lib/native";
 import logoPng from "../../assets/logo.png";
 import { DeleteAccountFlow } from "./DeleteAccountFlow";
+import { TAB_LABELS } from "./navLabels";
+import { DashboardAccountContext } from "./AccountContext";
 
 /* ============================================================================
    DashboardLayout
@@ -42,20 +43,19 @@ type FeatureId = "writemindly" | "talkmindly" | "sessionbooking";
 interface MenuItem {
   id: string;
   label: string;
-  /** Bottom-bar label. Five items share 375px, so the full name does not fit. */
-  shortLabel?: string;
   icon: typeof LayoutDashboard;
 }
 
 // Full navigation - desktop sidebar + mobile drawer. Order is the IA priority.
 const menuItems: MenuItem[] = [
-  { id: "overview", label: "Home", icon: LayoutDashboard },
-  { id: "checkin", label: "Check-in", icon: Heart },
-  { id: "assessments", label: "My results", icon: ClipboardList },
-  { id: "discover", label: "Explore quizzes", shortLabel: "Quizzes", icon: BrainCircuit },
-  { id: "writemindly", label: "WriteMindly AI", shortLabel: "AI Bot", icon: Sparkles },
-  { id: "talkmindly", label: "TalkMindly", shortLabel: "Talk", icon: MessageSquare },
-  { id: "sessionbooking", label: "Book a session", shortLabel: "Sessions", icon: Calendar },
+  { id: "overview", label: TAB_LABELS.overview, icon: LayoutDashboard },
+  { id: "checkin", label: TAB_LABELS.checkin, icon: Heart },
+  { id: "assessments", label: TAB_LABELS.assessments, icon: ClipboardList },
+  { id: "discover", label: TAB_LABELS.discover, icon: BrainCircuit },
+  { id: "writemindly", label: TAB_LABELS.writemindly, icon: Sparkles },
+  { id: "talkmindly", label: TAB_LABELS.talkmindly, icon: MessageSquare },
+  { id: "sessionbooking", label: TAB_LABELS.sessionbooking, icon: Calendar },
+  { id: "profile", label: TAB_LABELS.profile, icon: UserRound },
 ];
 
 // The five that live on the mobile bottom bar; the rest live in the drawer.
@@ -156,6 +156,8 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
   const isComingSoon = (id: string) => id === "writemindly" && !config.enableWriteMindly;
 
+  const accountActions = useMemo(() => ({ requestDeleteAccount: () => setShowDeleteConfirm(true) }), []);
+
   const handleNav = (id: string, alsoCloseDrawer = false) => {
     hapticTap();
     if (isComingSoon(id)) {
@@ -193,7 +195,12 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         </nav>
 
         <div className="shrink-0 border-t border-ink-100 p-4">
-          <div className="flex items-center gap-3 rounded-2xl p-2">
+          <button
+            type="button"
+            onClick={() => handleNav("profile")}
+            aria-label="Profile"
+            className="flex w-full cursor-pointer items-center gap-3 rounded-2xl border-none bg-transparent p-2 text-left transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+          >
             <Avatar name={`${props.firstName} ${props.lastName}`} initials={props.initials} size="md" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-ink-900">
@@ -201,22 +208,6 @@ export function DashboardLayout(props: DashboardLayoutProps) {
               </p>
               <p className="truncate text-xs text-ink-500">{props.email}</p>
             </div>
-          </div>
-          {isNativeApp() && (
-            <button
-              type="button"
-              onClick={openConsentPreferences}
-              className="mt-1 flex min-h-11 w-full items-center justify-center py-1 text-2xs font-medium text-ink-600 hover:text-plum-600 transition-colors"
-            >
-              Analytics choice
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setShowDeleteConfirm(true)}
-            className="mt-1 flex w-full items-center justify-center gap-1.5 py-1 text-2xs font-medium text-coral hover:text-coral/80 transition-colors"
-          >
-            <Trash2 className="h-3 w-3" /> Delete account & data
           </button>
         </div>
       </aside>
@@ -275,43 +266,12 @@ export function DashboardLayout(props: DashboardLayoutProps) {
               </nav>
 
               <div className="shrink-0 border-t border-ink-100 px-5 pt-4 pb-[calc(1rem+var(--safe-area-bottom))]">
-                <div className="mb-3 flex items-center gap-3">
-                  <Avatar name={`${props.firstName} ${props.lastName}`} initials={props.initials} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-ink-900">
-                      {props.firstName} {props.lastName}
-                    </p>
-                    <p className="truncate text-xs text-ink-500">{props.email}</p>
-                  </div>
-                </div>
                 <button
                   type="button"
                   onClick={props.logout}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-ink-200 py-2.5 text-sm font-semibold text-ink-700 transition-colors hover:bg-ink-50"
                 >
                   <LogOut className="h-4 w-4" /> Sign out
-                </button>
-                {isNativeApp() && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      props.setMobileMenuOpen(false);
-                      openConsentPreferences();
-                    }}
-                    className="mt-2 flex min-h-11 w-full items-center justify-center py-1 text-xs font-medium text-ink-600 hover:text-plum-600 transition-colors"
-                  >
-                    Analytics choice
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    props.setMobileMenuOpen(false);
-                    setShowDeleteConfirm(true);
-                  }}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 py-1 text-2xs font-medium text-coral hover:text-coral/80 transition-colors"
-                >
-                  <Trash2 className="h-3 w-3" /> Delete account & data
                 </button>
               </div>
             </motion.aside>
@@ -367,13 +327,24 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             </button>
           </div>
 
+          {/* Phones: Profile sits next to Help (Help stays the one coloured control). */}
+          <button
+            type="button"
+            onClick={() => handleNav("profile")}
+            aria-label="Profile"
+            aria-current={activeTab === "profile" ? "page" : undefined}
+            className="ml-auto flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 md:hidden"
+          >
+            <Avatar name={`${props.firstName} ${props.lastName}`} initials={props.initials} size="sm" />
+          </button>
+
           {/* Always-visible one-tap route to helplines on phones. */}
           <Link
             to="/crisis"
             onClick={() => hapticTap()}
             aria-label="Help: crisis helplines"
             className={cn(
-              "ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 md:hidden",
+              "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 md:hidden",
               "border border-coral-200 bg-coral-50 text-sm font-semibold text-coral-800",
               "transition-colors hover:bg-coral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500",
             )}
@@ -413,7 +384,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
           style={chatMode && keyboard.inset > 0 ? { paddingBottom: keyboard.inset } : undefined}
         >
           <h1 className="sr-only">
-            {menuItems.find((m) => m.id === activeTab)?.label ?? "Dashboard"}
+            {TAB_LABELS[activeTab] ?? "Dashboard"}
           </h1>
           <div
             className={cn(
@@ -431,7 +402,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                 transition={tween.base}
                 className={chatMode ? "flex min-h-0 flex-1 flex-col" : testMode ? "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col" : undefined}
               >
-                {children}
+                <DashboardAccountContext.Provider value={accountActions}>{children}</DashboardAccountContext.Provider>
               </motion.div>
             </PresenceSwap>
           </div>
@@ -477,7 +448,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                 {/* One line, always: a wrapping label made the bar uneven and pushed
                     the icons out of alignment across the five items. */}
                 <span className="w-full truncate text-center text-2xs font-semibold leading-none">
-                  {item.shortLabel ?? item.label}
+                  {item.label}
                 </span>
               </button>
             );

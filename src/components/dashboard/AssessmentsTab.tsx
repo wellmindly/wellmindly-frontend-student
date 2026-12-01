@@ -264,14 +264,14 @@ export function AssessmentsTab({
           )}
         </div>
 
-        {/* Recommended Actions Sidebar - Explore Discover */}
+        {/* Recommended Actions Sidebar - more quizzes */}
         <div className="space-y-6">
           <div className="bg-gradient-to-br from-plum to-plum-400 rounded-3xl p-8 shadow-md text-plum-50 relative overflow-hidden border border-plum-50/10">
             {/* Ambient glow */}
             <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-plum-50/10 blur-xl pointer-events-none" />
             <div className="relative z-10">
               <h3 className="text-xl font-black mb-4 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-gold-300" /> Discover More
+                <Sparkles className="h-5 w-5 text-gold-300" /> More quizzes
               </h3>
               <p className="text-plum-50/90 text-sm font-medium mb-6 leading-relaxed">
                 Deepen your insights! Explore interactive tests on signature strengths, core values,
@@ -283,7 +283,7 @@ export function AssessmentsTab({
                 trailingIcon={<ChevronRight className="h-4 w-4" />}
                 onClick={onExploreDiscover}
               >
-                Explore Discover
+                Browse quizzes
               </Button>
             </div>
           </div>

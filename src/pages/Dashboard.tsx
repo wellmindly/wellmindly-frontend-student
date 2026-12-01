@@ -3,6 +3,8 @@ import { loadTabs, prefetchTabs } from "../lib/prefetch";
 import { useDashboard } from "../hooks/useDashboard";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
+import { ProfileTab } from "../components/dashboard/ProfileTab";
+import { TAB_LABELS } from "../components/dashboard/navLabels";
 
 
 
@@ -31,7 +33,8 @@ export function Dashboard() {
   const db = useDashboard();
   const [comingSoonFeature, setComingSoonFeature] = useState<"writemindly" | null>(null);
 
-  usePageMeta(PAGE_META.dashboard);
+  // The tab name is the page title ("Quizzes - WellMindly"), the same word the nav uses.
+  usePageMeta({ title: TAB_LABELS[db.activeTab] ?? PAGE_META.dashboard.title });
   useEffect(prefetchTabs, []);
 
   const openFeature = (feature: "writemindly" | "talkmindly" | "sessionbooking") => {
@@ -127,6 +130,18 @@ export function Dashboard() {
         {/* ---------- TALKMINDLY VIEW ---------- */}
         {db.activeTab === "talkmindly" && (
           <LazyBoundary><TalkMindlyTab /></LazyBoundary>
+        )}
+
+        {/* ---------- PROFILE ---------- */}
+        {db.activeTab === "profile" && (
+          <ProfileTab
+            firstName={db.firstName}
+            lastName={db.lastName}
+            email={db.email}
+            initials={db.initials}
+            onOpenResults={() => db.setActiveTab("assessments")}
+            onSignOut={db.logout}
+          />
         )}
 
         {/* ---------- COUNSELOR BOOKING VIEW ---------- */}
