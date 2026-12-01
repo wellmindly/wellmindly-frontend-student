@@ -27,7 +27,7 @@ describe("TodayCard reflection", () => {
           <TodayCard dailyMood={rating} onDailyCheckin={noop} />
         </MemoryRouter>,
       );
-      const link = screen.queryByRole("link", { name: "Talk to someone now" });
+      const link = screen.queryByRole("link", { name: "See helplines" });
       if (rating <= 2) expect(link).toHaveAttribute("href", "/crisis");
       else expect(link).toBeNull();
       unmount();

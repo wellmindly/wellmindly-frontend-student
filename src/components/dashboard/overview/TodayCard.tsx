@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Card, Button, ErrorState, Skeleton } from "../../ui";
 import type { LoadStatus } from "../../../lib/loadStatus";
+import { MoodReflection } from "./MoodReflection";
 import { MoodFace } from "../../ui/MoodFace";
 import { MOODS, moodByRating } from "../../../lib/mood";
 import { spring } from "../../../lib/motion";
@@ -92,15 +92,7 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
               </Button>
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-ink-600">{currentMood.affirmation.message}</p>
-            {currentMood.rating <= 2 && (
-              <Link
-                to="/crisis"
-                className="mt-2 inline-block text-sm font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum"
-              >
-                Talk to someone now
-              </Link>
-            )}
+            <MoodReflection rating={currentMood.rating} className="mt-3" />
           </div>
         ) : (
           <div>
