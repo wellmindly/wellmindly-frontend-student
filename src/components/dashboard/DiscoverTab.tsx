@@ -5,7 +5,6 @@ import { TESTS } from "../discover/types";
 import type { PictureOption } from "../discover/types";
 import type { DiscoverResultData } from "../../hooks/useDashboard";
 import type { RefObject } from "react";
-import { SectionHeader } from "../ui";
 import { cn } from "../../lib/cn";
 import { InteractiveQuizLoader } from "../discover/InteractiveQuizLoader";
 
@@ -70,6 +69,19 @@ export function DiscoverTab({
     (resultsData?.timeline ?? []).map((r: { quizTitle?: string }) => r.quizTitle),
   );
   const doneIds = new Set(Object.keys(TESTS).filter((id) => doneTitles.has(TESTS[id].title)));
+  // Latest result per test, from the same history (the timeline is newest-last
+  // or newest-first depending on the caller, so compare dates rather than assume).
+  const lastResults: Record<string, string> = {};
+  const lastDates: Record<string, number> = {};
+  for (const r of (resultsData?.timeline ?? []) as Array<{ quizTitle?: string; classification?: string; date?: string }>) {
+    const id = Object.keys(TESTS).find((k) => TESTS[k].title === r.quizTitle);
+    if (!id || !r.classification) continue;
+    const at = r.date ? new Date(r.date).getTime() : 0;
+    if (at >= (lastDates[id] ?? -1)) {
+      lastDates[id] = at;
+      lastResults[id] = r.classification;
+    }
+  }
 
   if (discoverLoading) {
     const curTitle = curDiscoverId && TESTS[curDiscoverId] ? TESTS[curDiscoverId].title : "your assessment";
@@ -88,31 +100,22 @@ export function DiscoverTab({
     <div
       className={cn(
         "animate-fade-in",
-        isCheckinMode ? "space-y-4 pb-8" : "space-y-8 pb-12",
+        isCheckinMode ? "space-y-4 pb-8" : "space-y-4 pb-8",
         inTest && "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:space-y-0 max-md:pb-0",
       )}
     >
-      {isCheckinMode ? (
-        <header className={cn("border-b border-ink-200/70 pb-3", inTest && "max-md:hidden")}>
-          <h1 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">
-            Emotional check-in
-          </h1>
-          <p className="mt-1 text-sm leading-relaxed text-ink-500">
-            A two-minute wellbeing snapshot.
-          </p>
-        </header>
-      ) : (
-        <SectionHeader
-          as="h1"
-          title="Explore tests"
-          description="Discover insights about your strengths, personality, and values"
-          className={cn("border-b border-ink-200/70 pb-5", inTest && "max-md:hidden")}
-        />
-      )}
+      <header className={cn("border-b border-ink-200/70 pb-3", inTest && "max-md:hidden")}>
+        <h1 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">
+          {isCheckinMode ? "Emotional check-in" : "Explore tests"}
+        </h1>
+        <p className="mt-1 text-sm leading-relaxed text-ink-500">
+          {isCheckinMode ? "A two-minute wellbeing snapshot." : "Five short tests, private to you. Never a diagnosis."}
+        </p>
+      </header>
 
       <div className={cn("max-w-4xl mx-auto", inTest && "max-md:flex max-md:min-h-0 max-md:w-full max-md:flex-1 max-md:flex-col")}>
         {discoverView === "hub" && (
-          <HubView startTest={startDiscoverTest} goTo={goTo} as="h2" doneIds={doneIds} />
+          <HubView startTest={startDiscoverTest} goTo={goTo} as="h2" doneIds={doneIds} lastResults={lastResults} />
         )}
 
         {discoverView === "test" && curDiscoverId && TESTS[curDiscoverId] && (() => {
