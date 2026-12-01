@@ -1,0 +1,116 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import '@testing-library/jest-dom';
+import { ResultView } from '../components/discover/ResultView';
+import { TESTS } from '../components/discover/types';
+import { THUMB_RATING } from '../components/discover/FeedbackForm';
+
+const post = vi.fn();
+vi.mock('../services/api', () => ({
+  default: { post: (...a: unknown[]) => post(...a), get: vi.fn() },
+  apiErrorMessage: vi.fn(),
+}));
+vi.mock('../lib/analytics', () => ({ trackEvent: vi.fn() }));
+
+const emotional = Object.values(TESTS).find((t) => t.title === 'Emotional check-in')!;
+const strengths = TESTS.strengths;
+
+function view(opts: { low?: boolean; resultId?: string | null } = {}) {
+  const scores = Object.fromEntries((emotional.items ?? []).map((i) => [i.d, opts.low ? 5 : 80]));
+  const onOpen = vi.fn();
+  const goTo = vi.fn();
+  render(
+    <MemoryRouter>
+      <ResultView
+        cur={emotional}
+        data={{ resultId: opts.resultId === undefined ? 'r-1' : opts.resultId, kind: 'checkin', scores, total: opts.low ? 6 : 26 }}
+        accent="red" cardRef={{ current: null }} onRetake={() => {}} goTo={goTo} onComingSoonClick={onOpen}
+      />
+    </MemoryRouter>,
+  );
+  return { onOpen, goTo };
+}
+
+beforeEach(() => post.mockReset().mockResolvedValue({ data: {} }));
+
+describe('result screen', () => {
+  it('puts Save PDF and Done above everything but the headline, with no survey', () => {
+    view();
+    const save = screen.getByRole('button', { name: /save pdf/i });
+    const done = screen.getByRole('button', { name: 'Done' });
+    const sections = screen.getByRole('button', { name: 'Your dimensions' });
+    // DOCUMENT_POSITION_FOLLOWING (4): the second node comes after the first.
+    expect(save.compareDocumentPosition(sections) & 4).toBeTruthy();
+    expect(done.compareDocumentPosition(sections) & 4).toBeTruthy();
+    expect(screen.queryByText(/tell us the truth/i)).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+  });
+
+  it('keeps explanations collapsed until opened', () => {
+    view();
+    const btn = screen.getByRole('button', { name: 'Your dimensions' });
+    expect(btn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(btn);
+    expect(btn).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('offers exactly one next step', () => {
+    const { onOpen } = view();
+    expect(screen.queryByText('TalkMindly')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /WriteMindly/ }));
+    expect(onOpen).toHaveBeenCalledWith('writemindly');
+  });
+
+  it('leads with a counselor, and still links to helplines, on a lowest-band result', () => {
+    const { onOpen } = view({ low: true });
+    expect(screen.getByRole('link', { name: /free helplines are here/i })).toHaveAttribute('href', '/crisis');
+    fireEvent.click(screen.getByRole('button', { name: /talk to a counselor/i }));
+    expect(onOpen).toHaveBeenCalledWith('sessionbooking');
+  });
+
+  it('shows strengths-style results with the ranking behind a section', () => {
+    render(
+      <MemoryRouter>
+        <ResultView cur={strengths} data={{ kind: 'strengths', top: ['Curiosity'], scores: { Curiosity: 90, Humour: 40 } }}
+          accent="red" cardRef={{ current: null }} onRetake={() => {}} goTo={() => {}} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Full ranking' })).toBeInTheDocument();
+  });
+});
+
+describe('Was this helpful?', () => {
+  it('thumbs up sends the top rating and nothing else', async () => {
+    view();
+    fireEvent.click(screen.getByRole('button', { name: /yes, helpful/i }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post).toHaveBeenCalledWith('/quizzes/r-1/feedback', { rating: THUMB_RATING.up });
+    expect(THUMB_RATING.up).toBe(5);
+  });
+
+  it('thumbs down sends the lowest rating; an optional comment re-sends it with the text', async () => {
+    view();
+    fireEvent.click(screen.getByRole('button', { name: /not helpful/i }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/quizzes/r-1/feedback', { rating: 1 }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Too generic' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
+    expect(post).toHaveBeenLastCalledWith('/quizzes/r-1/feedback', { rating: 1, comments: 'Too generic' });
+    expect(await screen.findByText(/thank you/i)).toBeInTheDocument();
+  });
+
+  it('rolls the thumb back and says so when sending fails', async () => {
+    post.mockRejectedValueOnce(new Error('offline'));
+    view();
+    const up = screen.getByRole('button', { name: /yes, helpful/i });
+    fireEvent.click(up);
+    await waitFor(() => expect(screen.getByText(/couldn.t send that/i)).toBeInTheDocument());
+    expect(up).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('is absent when the result was not saved', () => {
+    view({ resultId: null });
+    expect(screen.queryByText('Was this helpful?')).not.toBeInTheDocument();
+  });
+});

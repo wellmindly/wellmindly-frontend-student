@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, LifeBuoy, Printer, Sparkle } from "lucide-react";
+import { ChevronDown, LifeBuoy, Printer, Sparkle } from "lucide-react";
 import { rankDims, toneWord, VALUE_DESC } from "./types";
 import {
   isWellbeingCheckin,
@@ -51,7 +51,6 @@ export function ResultView({
   resultsData,
   onComingSoonClick,
 }: ResultViewProps) {
-  const [showFeedback, setShowFeedback] = useState(true);
   const [showAllAttempts, setShowAllAttempts] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const ranked = data.scores ? rankDims(data.scores) : [];
@@ -132,11 +131,39 @@ export function ResultView({
     ? copy.tip
     : data.aiFeedback?.tip || cur.types?.[data.top?.[0] || ""]?.tip;
 
-  // 1. Picture results layout
-  const renderContent = () => {
+  const savePdf = async () => {
+              const { downloadAssessmentPdf } = await import("./assessmentPdf");
+              await downloadAssessmentPdf({
+                title: cur.title,
+                category: cur.tag?.split(" · ")[0],
+                // Only the two check-ins have a real total; the rest post a
+                // placeholder 100, so no score is printed for them.
+                score: copy && typeof checkinTotal === "number" ? checkinTotal : undefined,
+                maxScore: copy ? checkinMax : undefined,
+                lowerIsBetter: isWellbeing,
+                classification: copy?.label,
+                headline: copy?.headline ?? data.aiFeedback?.headline,
+                narrative: copy?.narrative ?? data.aiFeedback?.narrative,
+                tip: tipText,
+                insights,
+                dimensions: ranked.length ? ranked : undefined,
+                dimensionWord: (v: number) =>
+                  isWellbeing ? frequencyLabel(v) : data.kind === "checkin" ? checkinDimWord(v) : toneWord(v),
+              });
+              trackEvent("report_downloaded");
+              // downloadAssessmentPdf already produces the file (browser download on
+              // web, OS share sheet on native). The old window.print() ran a second,
+              // redundant browser print dialog on top of it - and did nothing useful
+              // in the Android WebView. Removed so one tap = one clear action.
+            };
+
+  // Each layout answers with a lead (the headline, always visible) and sections
+  // (everything else, one line each until opened).
+  type Section = { id: string; title: string; node: React.ReactNode };
+  const renderContent = (): { lead: React.ReactNode; notice?: React.ReactNode; sections: Section[] } | null => {
     if (data.kind === 'picture' && data.pictureOption) {
       const opt = data.pictureOption;
-      return (
+      return { sections: [], lead: (
         <div className="space-y-5">
           <div
             className="mx-auto mb-6 h-20 w-20 rounded-full shadow-md"
@@ -156,13 +183,12 @@ export function ResultView({
             }
           />
         </div>
-      );
+      ) };
     }
 
     // 2. Values results layout
     if (data.kind === 'values' && data.top) {
-      return (
-        <div className="space-y-5">
+      return { lead: (
           <ResultHeadline
             headline={
               data.aiFeedback ? (
@@ -175,8 +201,8 @@ export function ResultView({
             }
             narrative={data.aiFeedback ? data.aiFeedback.narrative : (VALUE_DESC[data.top[0]] || '')}
           />
-
-          {!data.aiFeedback && data.top[1] && (
+      ), sections: [
+        ...(!data.aiFeedback && data.top[1] ? [{ id: 'second', title: 'Your second value', node: (
             <InsightBlock
               borderColor="var(--color-plum-500)"
               label="Your second value"
@@ -186,8 +212,8 @@ export function ResultView({
                 </>
               }
             />
-          )}
-
+        ) }] : []),
+        { id: 'card', title: 'Your card', node: (
           <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
             <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
               What matters most
@@ -206,14 +232,13 @@ export function ResultView({
               WellMindly · Discover
             </p>
           </ShareCard>
-        </div>
-      );
+        ) },
+      ] };
     }
 
     // 3. Signature strengths layout
     if (data.kind === 'strengths' && data.top && data.scores) {
-      return (
-        <div className="space-y-5">
+      return { lead: (
           <ResultHeadline
             headline={
               data.aiFeedback ? (
@@ -230,7 +255,9 @@ export function ResultView({
                 : "These are the qualities you lead with. Leaning into your signature strengths, on purpose this week, is one of the most reliable ways to feel more like yourself."
             }
           />
-
+      ), sections: [
+        { id: 'ranking', title: 'Full ranking', node: <RankingPanel bare title="Full ranking" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
+        { id: 'card', title: 'Your card', node: (
           <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
             <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
               My signature strengths
@@ -249,18 +276,15 @@ export function ResultView({
               WellMindly · Discover
             </p>
           </ShareCard>
-
-          <RankingPanel title="Full ranking" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} />
-        </div>
-      );
+        ) },
+      ] };
     }
 
     // 4. Character archetype / Type layout
     if (data.kind === 'type' && data.top && data.scores) {
       const topType = data.top[0];
       const typeInfo = cur.types?.[topType];
-      return (
-        <div className="space-y-5">
+      return { lead: (
           <ResultHeadline
             headline={
               data.aiFeedback ? (
@@ -273,8 +297,15 @@ export function ResultView({
             }
             narrative={data.aiFeedback ? data.aiFeedback.narrative : (typeInfo?.desc || '')}
           />
-
-          {cur.card && (
+      ), sections: [
+        ...(!data.aiFeedback && (typeInfo?.a || typeInfo?.b) ? [{ id: 'more', title: 'More about this', node: (
+          <div className="space-y-3">
+            {typeInfo?.a && <InsightBlock borderColor="var(--color-teal-700)" label={typeInfo.a.label} text={typeInfo.a.text} />}
+            {typeInfo?.b && <InsightBlock borderColor="var(--color-coral-700)" label={typeInfo.b.label} text={typeInfo.b.text} />}
+          </div>
+        ) }] : []),
+        { id: 'ranking', title: 'How it broke down', node: <RankingPanel bare title="How it broke down" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
+        ...(cur.card ? [{ id: 'card', title: 'Your card', node: (
             <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
               <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
                 {cur.cardLabel || 'My result'}
@@ -284,25 +315,14 @@ export function ResultView({
                 {typeInfo?.tag || cur.title} · WellMindly
               </p>
             </ShareCard>
-          )}
-
-          {!data.aiFeedback && typeInfo?.a && (
-            <InsightBlock borderColor="var(--color-teal-700)" label={typeInfo.a.label} text={typeInfo.a.text} />
-          )}
-          {!data.aiFeedback && typeInfo?.b && (
-            <InsightBlock borderColor="var(--color-coral-700)" label={typeInfo.b.label} text={typeInfo.b.text} />
-          )}
-
-          <RankingPanel title="How it broke down" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} />
-        </div>
-      );
+        ) }] : []),
+      ] };
     }
 
     // 5. Big Five personality layout
     if (data.kind === 'bigfive' && data.archetype && data.scores) {
       const arch = data.archetype;
-      return (
-        <div className="space-y-5">
+      return { lead: (
           <ResultHeadline
             headline={
               data.aiFeedback ? (
@@ -315,7 +335,9 @@ export function ResultView({
             }
             narrative={data.aiFeedback ? data.aiFeedback.narrative : arch.desc}
           />
-
+      ), sections: [
+        { id: 'ranking', title: 'Your five traits', node: <RankingPanel bare title="Your five traits" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
+        { id: 'card', title: 'Your card', node: (
           <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
             <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
               My personality archetype
@@ -325,10 +347,8 @@ export function ResultView({
               WellMindly · Discover
             </p>
           </ShareCard>
-
-          <RankingPanel title="Your five traits" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} />
-        </div>
-      );
+        ) },
+      ] };
     }
 
     // 6/7. The two check-ins (kind "phq9" = Wellbeing check-in, kept as a
@@ -340,9 +360,9 @@ export function ResultView({
         : copy.band === 'okay' ? 'text-gold-700 bg-gold-50 border-gold-200'
         : copy.band === 'low' ? 'text-coral-700 bg-coral-50 border-coral-200'
         : 'text-rose-700 bg-rose-50 border-rose-200';
-      return (
+      return { lead: (
         <div className="space-y-5">
-          <div className="flex items-end justify-between gap-4 rounded-2xl border border-ink-200/70 bg-ink-50 p-5">
+          <div className="flex items-end justify-between gap-4 rounded-2xl border border-ink-200/70 bg-ink-50 p-4">
             <div>
               <span className="mb-1.5 block text-2xs font-bold uppercase tracking-widest text-ink-400">
                 Where this sits
@@ -354,10 +374,10 @@ export function ResultView({
             {typeof checkinTotal === 'number' && checkinMax ? (
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-4xl font-black tracking-tighter text-ink-900">{checkinTotal}</span>
+                  <span className="text-3xl font-black tracking-tighter text-ink-900">{checkinTotal}</span>
                   <span className="text-sm font-bold text-ink-400">/ {checkinMax}</span>
                 </div>
-                <span className="text-2xs font-semibold text-ink-400">
+                <span className="whitespace-nowrap text-2xs font-semibold text-ink-400">
                   {isWellbeing ? 'lower is lighter' : 'higher is better'}
                 </span>
               </div>
@@ -366,35 +386,59 @@ export function ResultView({
 
           <ResultHeadline headline={copy.headline} narrative={copy.narrative} />
 
-          {copy.supportFirst && (
+        </div>
+      ), notice: copy.supportFirst ? (
             <div className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
               <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <p className="text-sm leading-relaxed">
-                You don't have to wait until it gets worse to talk to someone. A counselor or
-                a peer on TalkMindly is a tap away below, and if you need someone right now,{" "}
+                You don't have to wait until it gets worse to talk to someone. A counselor is
+                a tap away below, and if you need someone right now,{" "}
                 <Link to="/crisis" className="font-semibold underline hover:text-rose-900">
                   free helplines are here
                 </Link>
                 .
               </p>
             </div>
-          )}
-
-          <RankingPanel title="Your dimensions" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} emotional={data.kind === 'checkin'} />
-        </div>
-      );
+           ) : null,
+      sections: [
+        { id: 'ranking', title: 'Your dimensions', node: <RankingPanel bare title="Your dimensions" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} emotional={data.kind === 'checkin'} /> },
+      ] };
     }
 
     return null;
   };
 
+  const content = renderContent();
+  const allSections: Array<{ id: string; title: string; node: React.ReactNode }> = [
+    ...(content?.sections ?? []),
+    ...(insights.length > 0
+      ? [{
+          id: 'stood-out',
+          title: 'What stood out',
+          node: (
+            <ul className="space-y-3 text-sm font-medium text-ink-600">
+              {insights.map((ins, idx) => (
+                <li key={idx} className="flex items-start gap-3 leading-relaxed">
+                  <Sparkle className="mt-0.5 h-4 w-4 shrink-0 text-plum-500" aria-hidden="true" />
+                  <span>{ins}</span>
+                </li>
+              ))}
+            </ul>
+          ),
+        }]
+      : []),
+    ...(tipText
+      ? [{ id: 'try-next', title: 'Try this next', node: <InsightBlock borderColor={accent} label="Try this next" text={tipText} /> }]
+      : []),
+  ];
+
   return (
     <Card
       ref={reportRef}
       id="printable-report-card"
-      padding="lg"
+      padding="md"
       elevation="floating"
-      className="space-y-6 overflow-hidden"
+      className="space-y-4 overflow-hidden"
     >
       {/* Printable page header */}
       <div className="mb-6 hidden border-b border-ink-200 pb-4 print:block">
@@ -408,43 +452,43 @@ export function ResultView({
           <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
           <span className="text-xs font-bold uppercase tracking-wider text-ink-500">{cur.title}</span>
         </div>
-        <span className="rounded-full border border-line bg-paper-2 px-3 py-1 text-2xs font-bold text-ink-500">
+        <span className="hidden rounded-full border border-line bg-paper-2 px-3 py-1 text-2xs font-bold text-ink-500 sm:inline">
           {cur.tag || '~2 min'}
         </span>
       </div>
 
-      {/* Main Layout Content */}
-      {renderContent()}
+      {/* The answer comes first: headline, then the two things a student does with it. */}
+      {content?.lead}
 
-      {/* What stood out */}
-      {insights.length > 0 && (
-        <Card elevation="sunken" padding="md">
-          <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-plum-600">What stood out</h4>
-          <ul className="space-y-3 text-sm font-medium text-ink-600">
-            {insights.map((ins, idx) => (
-              <li key={idx} className="flex items-start gap-3 leading-relaxed">
-                <Sparkle className="mt-0.5 h-4 w-4 shrink-0 text-plum-500" aria-hidden="true" />
-                <span>{ins}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+      <div className="no-print flex gap-2.5">
+        <Button variant="outline" className="flex-1" onClick={savePdf} leadingIcon={<Printer className="h-4 w-4" />}>
+          Save PDF
+        </Button>
+        <Button className="flex-1" onClick={() => goTo('hub')}>
+          Done
+        </Button>
+      </div>
 
-      {/* Action Tip */}
-      {tipText && <InsightBlock borderColor={accent} label="Try this next" text={tipText} />}
+      {content?.notice}
 
-      {/* Post-Assessment Feedback Questionnaire */}
-      {data.resultId && showFeedback && (
-        <div className="no-print">
-          <FeedbackForm resultId={data.resultId} onComplete={() => setShowFeedback(false)} />
+      {/* Everything else, one line each until opened. */}
+      {allSections.length > 0 && (
+        <div className="divide-y divide-ink-200/70 rounded-2xl border border-ink-200/70 bg-card">
+          {allSections.map((sec) => (
+            <ResultSection key={sec.id} id={sec.id} title={sec.title}>
+              {sec.node}
+            </ResultSection>
+          ))}
         </div>
       )}
 
-      {/* What you can do next: the three services */}
+      {/* One next step */}
       {onComingSoonClick && (
         <NextSteps supportFirst={!!copy?.supportFirst} onOpen={onComingSoonClick} />
       )}
+
+      {/* Was this helpful? */}
+      {data.resultId && <FeedbackForm resultId={data.resultId} />}
 
       {/* Trajectory History Timeline */}
       {historyAttempts.length > 0 && (
@@ -535,45 +579,8 @@ export function ResultView({
         </Card>
       )}
 
-      {/* Nav row */}
-      <div className="no-print mt-8 flex flex-wrap items-center justify-between gap-3.5 border-t border-line/40 pt-4">
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={onRetake}>Take again</Button>
-          <Button
-            variant="outline"
-            onClick={async () => {
-              const { downloadAssessmentPdf } = await import("./assessmentPdf");
-              await downloadAssessmentPdf({
-                title: cur.title,
-                category: cur.tag?.split(" · ")[0],
-                // Only the two check-ins have a real total; the rest post a
-                // placeholder 100, so no score is printed for them.
-                score: copy && typeof checkinTotal === "number" ? checkinTotal : undefined,
-                maxScore: copy ? checkinMax : undefined,
-                lowerIsBetter: isWellbeing,
-                classification: copy?.label,
-                headline: copy?.headline ?? data.aiFeedback?.headline,
-                narrative: copy?.narrative ?? data.aiFeedback?.narrative,
-                tip: tipText,
-                insights,
-                dimensions: ranked.length ? ranked : undefined,
-                dimensionWord: (v: number) =>
-                  isWellbeing ? frequencyLabel(v) : data.kind === "checkin" ? checkinDimWord(v) : toneWord(v),
-              });
-              trackEvent("report_downloaded");
-              // downloadAssessmentPdf already produces the file (browser download on
-              // web, OS share sheet on native). The old window.print() ran a second,
-              // redundant browser print dialog on top of it - and did nothing useful
-              // in the Android WebView. Removed so one tap = one clear action.
-            }}
-            leadingIcon={<Printer className="h-4 w-4" />}
-          >
-            Save PDF
-          </Button>
-        </div>
-        <Button variant="ghost" onClick={() => goTo('hub')} trailingIcon={<ArrowRight />}>
-          Explore more tests
-        </Button>
+      <div className="no-print flex justify-center border-t border-line/40 pt-3">
+        <Button variant="ghost" onClick={onRetake}>Take again</Button>
       </div>
     </Card>
   );
@@ -610,18 +617,16 @@ function RankingPanel({
   tone,
   isWellbeing,
   emotional,
+  bare = false,
 }: {
+  bare?: boolean;
   title: string;
   ranked: [string, number][];
   tone: TestTone;
   isWellbeing?: boolean;
   emotional?: boolean;
 }) {
-  return (
-    <Card elevation="sunken" padding="md">
-      <p className="mb-4 border-b border-line/45 pb-2 text-xs font-bold uppercase tracking-widest text-ink-600">
-        {title}
-      </p>
+  const bars = (
       <div className="flex flex-col gap-4">
         {ranked.map(([label, value]) => (
           <ProgressBar
@@ -634,7 +639,41 @@ function RankingPanel({
           />
         ))}
       </div>
+  );
+  if (bare) return bars;
+  return (
+    <Card elevation="sunken" padding="md">
+      <p className="mb-4 border-b border-line/45 pb-2 text-xs font-bold uppercase tracking-widest text-ink-600">
+        {title}
+      </p>
+      {bars}
     </Card>
+  );
+}
+
+// ─── Layout Helper: one expandable line ────────────────────────────
+function ResultSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section>
+      <h3>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={`result-sec-${id}`}
+          className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left text-sm font-semibold text-ink-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-plum-400"
+        >
+          {title}
+          <ChevronDown className={`h-4 w-4 shrink-0 text-ink-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      </h3>
+      {open && (
+        <div id={`result-sec-${id}`} className="px-4 pb-4">
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 
