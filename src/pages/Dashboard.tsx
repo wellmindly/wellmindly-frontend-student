@@ -57,6 +57,7 @@ export function Dashboard() {
         logout={db.logout}
         onLogoClick={() => db.navigate("/")}
         onComingSoonClick={openFeature}
+        testMode={(db.activeTab === "discover" || db.activeTab === "checkin") && db.discoverView === "test"}
       >
         {/* ---------- DASHBOARD HOME VIEW ---------- */}
         {db.activeTab === "overview" && (
@@ -68,10 +69,9 @@ export function Dashboard() {
             resultsData={db.resultsData}
             onDailyCheckin={db.handleDailyCheckin}
             onRequestCheckin={() => db.setShowCheckinPopup(true)}
-            onExploreDiscover={() => db.setActiveTab("discover")}
             onViewAssessments={() => db.setActiveTab("assessments")}
             onStartScreening={() => db.setActiveTab("checkin")}
-            onComingSoonClick={openFeature}
+            onBookSession={() => openFeature("sessionbooking")}
           />
         )}
 

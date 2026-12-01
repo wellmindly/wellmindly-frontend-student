@@ -1,11 +1,22 @@
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { Button, Card, PresenceSwap, ProgressBar } from "../ui";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, LifeBuoy, X } from "lucide-react";
+import { Button, Card, ConfirmSheet, IconButton, PresenceSwap, ProgressBar } from "../ui";
+import { cn } from "../../lib/cn";
 import type { TestDef, PictureOption } from "./types";
 import { PictureMode } from "./PictureMode";
 import { PairMode } from "./PairMode";
 import { LikertMode } from "./LikertMode";
+
+/** Pause after choosing an answer, long enough to see it register. */
+export const ANSWER_ADVANCE_MS = 250;
+
+/** Every question has an answer. A result is never scored from a gap. */
+export function isComplete(total: number, resp: (number | string)[]): boolean {
+  for (let i = 0; i < total; i++) if (resp[i] === undefined || resp[i] === null) return false;
+  return true;
+}
 
 interface TestViewProps {
   cur: TestDef;
@@ -13,6 +24,12 @@ interface TestViewProps {
   resp: (number | string)[];
   total: number;
   progress: number;
+  /**
+   * Dashboard only. On phones the page chrome is hidden around the test, so the
+   * view draws its own slim top bar (close, "3 of 10", Help) and a bottom action
+   * bar. Off, it renders as a card like the public /discover page.
+   */
+  focusChrome?: boolean;
   onBackClick: () => void;
   onPrevQuestion: () => void;
   onNextQuestion: () => void;
@@ -27,6 +44,7 @@ export function TestView({
   resp,
   total,
   progress,
+  focusChrome = false,
   onBackClick,
   onPrevQuestion,
   onNextQuestion,
@@ -34,79 +52,234 @@ export function TestView({
   onPickPair,
   onPickLikert,
 }: TestViewProps) {
+  const reduceMotion = useReducedMotion();
   const questionRef = useRef<HTMLDivElement>(null);
+  const [confirmLeave, setConfirmLeave] = useState(false);
+
   useEffect(() => {
-    questionRef.current?.focus();
+    questionRef.current?.focus({ preventScroll: true });
   }, [qi]);
 
+  // Single-choice answers move on by themselves. The timer is cleared if the
+  // student goes Back, changes question or leaves, and calls the latest
+  // onNextQuestion so it sees the answer that was just recorded.
+  const nextRef = useRef(onNextQuestion);
+  useEffect(() => {
+    nextRef.current = onNextQuestion;
+  });
+  // The question that is on screen now. The one fading out is still mounted for
+  // a moment with the handlers of its own render, so a tap on it is ignored.
+  const currentQi = useRef(qi);
+  useEffect(() => {
+    currentQi.current = qi;
+  });
+  const timer = useRef<number | undefined>(undefined);
+  const clearTimer = () => window.clearTimeout(timer.current);
+  useEffect(() => clearTimer, []);
+  useEffect(clearTimer, [qi]);
+
+  const isPicture = cur.kind === "picture";
+  const isPairs = cur.kind === "pairs";
+  const isLast = qi >= total - 1;
+  const answered = resp[qi] !== undefined;
+  const canFinish = isComplete(total, resp);
+
+  const advanceSoon = () => {
+    clearTimer();
+    if (isLast) return; // the last question waits for "See results"
+    const from = qi;
+    timer.current = window.setTimeout(() => {
+      if (currentQi.current === from) nextRef.current();
+    }, ANSWER_ADVANCE_MS);
+  };
+  const pickLikert = (v: number) => {
+    if (qi !== currentQi.current) return;
+    onPickLikert(v);
+    advanceSoon();
+  };
+  const pickPair = (v: string) => {
+    if (qi !== currentQi.current) return;
+    onPickPair(v);
+    advanceSoon();
+  };
+  const goBack = () => {
+    clearTimer();
+    onPrevQuestion();
+  };
+
+  const hasAnswers = resp.some((v) => v !== undefined);
+  const requestClose = () => {
+    clearTimer();
+    if (hasAnswers) setConfirmLeave(true);
+    else onBackClick();
+  };
+
+  const doneCount = Math.min(total, qi + (answered ? 1 : 0));
+  const pct = total > 0 ? (doneCount / total) * 100 : 0;
+
   return (
-    <div className="mx-auto max-w-[640px] pt-7">
-      <Button variant="ghost" size="sm" onClick={onBackClick} leadingIcon={<ArrowLeft />} className="mb-5">
+    <div
+      className={cn(
+        "mx-auto max-w-[640px] pt-7",
+        focusChrome && "max-md:flex max-md:min-h-0 max-md:w-full max-md:flex-1 max-md:flex-col max-md:pt-0",
+      )}
+    >
+      {focusChrome && (
+        <div className="shrink-0 border-b border-ink-200/60 bg-card pt-safe md:hidden">
+          <div className="flex h-12 items-center gap-1 px-2">
+            <IconButton label="Close test" size="sm" variant="ghost" icon={<X />} onClick={requestClose} />
+            <div className="min-w-0 flex-1 text-center">
+              <p className="truncate text-2xs font-bold uppercase leading-tight tracking-[0.12em] text-ink-600">
+                {cur.title}
+              </p>
+              {total > 1 && (
+                <p className="text-sm font-semibold leading-tight text-ink-900">
+                  {qi + 1} of {total}
+                </p>
+              )}
+            </div>
+            {/* A visible way to helplines stays on every screen, tests included. */}
+            <Link
+              to="/crisis"
+              aria-label="Help: crisis helplines"
+              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-coral-200 bg-coral-50 px-3 text-sm font-semibold text-coral-800 transition-colors hover:bg-coral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500"
+            >
+              <LifeBuoy className="h-4 w-4" aria-hidden="true" />
+              Help
+            </Link>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Quiz progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(pct)}
+            aria-valuetext={`Question ${qi + 1} of ${total}`}
+            className="h-1 bg-ink-100"
+          >
+            <div
+              className={cn("h-full bg-plum-500", !reduceMotion && "transition-[width] duration-300")}
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={onBackClick}
+        leadingIcon={<ArrowLeft />}
+        className={cn("mb-5", focusChrome && "max-md:hidden")}
+      >
         All tests
       </Button>
-      
-      <Card padding="lg" elevation="floating">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-600">{cur.title}</p>
-        <ProgressBar
-          className="mt-4"
-          tone={cur.tone}
-          value={progress}
-          label="Quiz progress"
-          valueText={`Question ${qi + 1} of ${total}`}
-        />
 
-        {/* Question body */}
-        <PresenceSwap>
-          <motion.div
-            key={qi}
-            ref={questionRef}
-            tabIndex={-1}
-            role="group"
-            aria-label={`Question ${qi + 1} of ${total}`}
-            initial={{ opacity: 0, y: 10 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            exit={{ opacity: 0, y: -8 }} 
-            transition={{ duration: 0.3 }}
-            className="mt-6"
+      <Card
+        padding="lg"
+        elevation="floating"
+        className={cn(
+          focusChrome &&
+            "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:shadow-none",
+        )}
+      >
+        <div
+          className={cn(
+            "flex min-h-0 flex-col",
+            focusChrome && "max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-contain max-md:px-4 max-md:pb-4 max-md:pt-5",
+          )}
+        >
+          <div className={cn(focusChrome && "max-md:hidden")}>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-600">{cur.title}</p>
+            <ProgressBar
+              className="mt-4"
+              tone={cur.tone}
+              value={progress}
+              label="Quiz progress"
+              valueText={`Question ${qi + 1} of ${total}`}
+            />
+          </div>
+
+          {/* Question body */}
+          <PresenceSwap>
+            <motion.div
+              key={qi}
+              ref={questionRef}
+              tabIndex={-1}
+              role="group"
+              aria-label={`Question ${qi + 1} of ${total}`}
+              initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: reduceMotion ? 0 : 0.3 }}
+              className={cn("mt-6 outline-none", focusChrome && "max-md:mt-0")}
+            >
+              {isPicture && cur.options && <PictureMode options={cur.options} onPick={onPickPicture} />}
+              {isPairs && cur.pairs && (
+                <PairMode pair={cur.pairs[qi]} selected={resp[qi] as string | undefined} onPick={pickPair} />
+              )}
+              {!isPicture && !isPairs && cur.items && (
+                <LikertMode
+                  intro={cur.intro || ""}
+                  question={cur.items[qi].q}
+                  selected={resp[qi] as number | undefined}
+                  onPick={pickLikert}
+                  scale={cur.scale}
+                />
+              )}
+            </motion.div>
+          </PresenceSwap>
+        </div>
+
+        {/* Back / Next. On phones this is a bar pinned to the bottom of the
+            screen (the page nav is hidden during a test), clear of the home
+            indicator. A single picture question submits on tap, so it has none. */}
+        {!isPicture && (
+          <div
+            className={cn(
+              "mt-8 flex gap-3 border-t border-line/40 pt-4",
+              focusChrome &&
+                "max-md:mt-0 max-md:shrink-0 max-md:border-ink-200/60 max-md:bg-card max-md:px-4 max-md:pt-3 max-md:pb-[calc(0.75rem+var(--safe-area-bottom))]",
+            )}
           >
-            {cur.kind === 'picture' && cur.options && (
-              <PictureMode options={cur.options} onPick={onPickPicture} />
-            )}
-            {cur.kind === 'pairs' && cur.pairs && (
-              <PairMode pair={cur.pairs[qi]} onPick={onPickPair} />
-            )}
-            {(cur.kind !== 'picture' && cur.kind !== 'pairs') && cur.items && (
-              <LikertMode 
-                intro={cur.intro || ''} 
-                question={cur.items[qi].q} 
-                selected={resp[qi] as number | undefined} 
-                onPick={onPickLikert} 
-                scale={cur.scale}
-              />
-            )}
-          </motion.div>
-        </PresenceSwap>
-
-        {/* Nav buttons */}
-        {cur.kind !== 'picture' && cur.kind !== 'pairs' && (
-          <div className="mt-8 flex justify-between border-t border-line/40 pt-4">
-            <Button 
+            <Button
               variant="outline"
-              onClick={onPrevQuestion}
-              className={qi === 0 ? "invisible" : undefined}
+              onClick={goBack}
+              className={cn(qi === 0 && "invisible", focusChrome && "max-md:flex-1")}
+              aria-hidden={qi === 0 ? true : undefined}
+              tabIndex={qi === 0 ? -1 : undefined}
             >
               Back
             </Button>
-            <Button 
+            <Button
               variant="primary"
-              onClick={onNextQuestion}
-              disabled={resp[qi] === undefined}
+              onClick={() => {
+                clearTimer();
+                if (isLast && !canFinish) return;
+                onNextQuestion();
+              }}
+              disabled={!answered || (isLast && !canFinish)}
+              className={cn("ml-auto", focusChrome && "max-md:flex-[2]")}
             >
-              Next
+              {isLast ? "See results" : "Next"}
             </Button>
           </div>
         )}
       </Card>
+
+      <ConfirmSheet
+        open={confirmLeave}
+        onClose={() => setConfirmLeave(false)}
+        onConfirm={() => {
+          setConfirmLeave(false);
+          onBackClick();
+        }}
+        title="Leave this test?"
+        description="Your answers so far won't be kept."
+        confirmLabel="Leave"
+        cancelLabel="Keep going"
+        destructive
+      />
     </div>
   );
 }

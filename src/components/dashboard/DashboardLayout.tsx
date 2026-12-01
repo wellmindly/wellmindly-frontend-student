@@ -75,11 +75,14 @@ interface DashboardLayoutProps {
   logout: () => void;
   onLogoClick: () => void;
   onComingSoonClick?: (feature: FeatureId) => void;
+  /** A test or check-in question flow is open: on phones it takes the whole screen (no header, helpline strip or tab bar - the flow has its own bar, with Help). */
+  testMode?: boolean;
   children: ReactNode;
 }
 
 export function DashboardLayout(props: DashboardLayoutProps) {
   const { activeTab, setActiveTab, onComingSoonClick, children } = props;
+  const testMode = !!props.testMode;
   const navigate = useNavigate();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { toast } = useToast();
@@ -112,14 +115,24 @@ export function DashboardLayout(props: DashboardLayoutProps) {
   // starts at the top like one.
   useScrollTopOnChange(activeTab);
 
+  // Let the cookie bar step aside (phones only) while a test is open; it comes
+  // back when the student leaves, and never covers the Next / See results bar.
+  useEffect(() => {
+    if (!testMode) return;
+    const root = document.documentElement;
+    root.dataset.testMode = "true";
+    return () => {
+      delete root.dataset.testMode;
+    };
+  }, [testMode]);
   // Tell the rest of the app (cookie bar) where the bottom nav is.
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.bottomNav = chatMode ? "hidden-phone" : "shown";
+    root.dataset.bottomNav = chatMode || testMode ? "hidden-phone" : "shown";
     return () => {
       delete root.dataset.bottomNav;
     };
-  }, [chatMode]);
+  }, [chatMode, testMode]);
 
   // Keep the native status bar icons dark to match the light app shell. No-op
   // on web.
@@ -155,7 +168,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
   /* ------------------------------------------------------------- normal shell */
   return (
-    <div className={cn("flex bg-paper text-ink-800", chatMode ? "h-dvh overflow-hidden" : "min-h-dvh")}>
+    <div className={cn("flex bg-paper text-ink-800", chatMode ? "h-dvh overflow-hidden" : "min-h-dvh", testMode && "max-md:h-dvh max-md:overflow-hidden")}>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 z-[var(--z-raised)] hidden h-dvh w-72 shrink-0 flex-col border-r border-ink-200/60 bg-card lg:flex">
         <button
@@ -324,7 +337,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         <header
           className={cn(
             "flex min-h-12 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-3 backdrop-blur-md max-md:pt-safe md:h-20 md:min-h-16 md:px-8",
-            chatMode && "max-md:hidden",
+            (chatMode || testMode) && "max-md:hidden",
           )}
         >
           <div className="flex items-center gap-2 lg:hidden">
@@ -391,7 +404,10 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             // pb-nav is an unlayered class, so it would beat max-md:p-0; keep it off the chat.
             chatMode
               ? "flex min-h-0 flex-col p-0 max-md:pb-[var(--consent-h)] md:px-6 md:pb-[calc(var(--bottom-nav-height)+var(--safe-area-bottom)+var(--consent-h))] md:pt-4 lg:px-10 lg:pb-[calc(1.5rem+var(--consent-h))]"
-              : "px-4 py-4 pb-nav sm:px-6 sm:py-6 lg:px-10 lg:py-8 lg:pb-[calc(2.5rem+var(--consent-h))]",
+              : testMode
+                ? // Phones: a flex column with no padding, so the flow owns the whole screen.
+                  "max-md:flex max-md:min-h-0 max-md:flex-col md:px-6 md:py-6 md:pb-[calc(var(--bottom-nav-height)+var(--safe-area-bottom)+1rem+var(--consent-h))] lg:px-10 lg:py-8 lg:pb-[calc(2.5rem+var(--consent-h))]"
+                : "px-4 py-4 pb-nav sm:px-6 sm:py-6 lg:px-10 lg:py-8 lg:pb-[calc(2.5rem+var(--consent-h))]",
           )}
           // iOS Safari draws the keyboard over the page. Lift the chat above it.
           style={chatMode && keyboard.inset > 0 ? { paddingBottom: keyboard.inset } : undefined}
@@ -399,7 +415,13 @@ export function DashboardLayout(props: DashboardLayoutProps) {
           <h1 className="sr-only">
             {menuItems.find((m) => m.id === activeTab)?.label ?? "Dashboard"}
           </h1>
-          <div className={cn("mx-auto max-w-6xl", chatMode && "flex min-h-0 w-full flex-1 flex-col")}>
+          <div
+            className={cn(
+              "mx-auto max-w-6xl",
+              chatMode && "flex min-h-0 w-full flex-1 flex-col",
+              testMode && "max-md:flex max-md:min-h-0 max-md:w-full max-md:flex-1 max-md:flex-col",
+            )}
+          >
             <PresenceSwap>
               <motion.div
                 key={activeTab}
@@ -407,7 +429,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={tween.base}
-                className={chatMode ? "flex min-h-0 flex-1 flex-col" : undefined}
+                className={chatMode ? "flex min-h-0 flex-1 flex-col" : testMode ? "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col" : undefined}
               >
                 {children}
               </motion.div>
@@ -422,6 +444,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         className={cn(
           "fixed inset-x-0 bottom-0 z-[var(--z-nav)] flex items-stretch justify-around border-t border-ink-200/70 bg-card/95 px-1 pb-[calc(0.375rem+var(--safe-area-bottom))] pt-1.5 backdrop-blur-md lg:hidden",
           chatMode && (keyboard.open ? "hidden" : "max-md:hidden"),
+          testMode && "max-md:hidden",
         )}
       >
         {menuItems

@@ -323,14 +323,9 @@ export function useDashboard() {
         if (response.data && response.data.checkin !== null) {
           setDailyMood(response.data.checkin);
           setShowCheckinPopup(false);
-        } else {
-          // Only prompt on the tab whose job is the daily pulse. A student who
-          // deep-linked (or reloaded) into Book a session, TalkMindly or a quiz
-          // asked for that thing, and a mood modal over it is an interruption,
-          // not a nudge - Home still asks, and the Check-in tab is one tap away.
-          const landedOn = normalizeTab(new URLSearchParams(window.location.search).get("tab"));
-          setShowCheckinPopup(landedOn === "overview");
         }
+        // No auto-opening sheet when there is no check-in yet: Home's first card
+        // is the same five faces inline, and a modal over it asked twice.
       } catch (err) {
         console.error("Failed to fetch daily check-in:", err);
       }
@@ -601,19 +596,14 @@ export function useDashboard() {
     }
   };
 
+  // Answering only records the choice. TestView moves to the next question after
+  // a short pause, and the last question ends with an explicit "See results".
   const answerDiscoverLikert = (val: number) => {
     const cur = curDiscoverId ? TESTS[curDiscoverId] : null;
     if (!cur || !cur.items) return;
     const newResp = [...discoverResp];
     newResp[discoverQi] = val;
     setDiscoverResp(newResp);
-    setTimeout(() => {
-      if (discoverQi < cur.items!.length - 1) {
-        setDiscoverQi(discoverQi + 1);
-      } else {
-        finishDiscoverTest(curDiscoverId!, cur, newResp);
-      }
-    }, 200);
   };
 
   const answerDiscoverPair = (val: string) => {
@@ -622,11 +612,6 @@ export function useDashboard() {
     const newResp = [...discoverResp];
     newResp[discoverQi] = val;
     setDiscoverResp(newResp);
-    if (discoverQi < cur.pairs.length - 1) {
-      setDiscoverQi(discoverQi + 1);
-    } else {
-      finishDiscoverTest(curDiscoverId!, cur, newResp);
-    }
   };
 
   const answerDiscoverPicture = async (opt: PictureOption) => {

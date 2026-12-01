@@ -22,11 +22,11 @@ export function LikertMode({ intro, question, selected, onPick, scale }: LikertM
   const options = scale || L5;
   return (
     <div>
-      <p className="text-ink-soft text-sm mb-4">{intro}</p>
-      <h2 id={groupId} className="font-display font-medium text-xl sm:text-2xl leading-snug mb-5 text-ink-900">
+      <p className="text-ink-soft text-sm mb-3 sm:mb-4">{intro}</p>
+      <h2 id={groupId} className="font-display font-medium text-xl sm:text-2xl leading-snug mb-4 text-ink-900 sm:mb-5">
         {question}
       </h2>
-      <div role="group" aria-labelledby={groupId} className="flex flex-col gap-2.5">
+      <div role="group" aria-labelledby={groupId} className="flex flex-col gap-2">
         {options.map(([label, val]) => (
           <button
             key={val}
@@ -34,7 +34,7 @@ export function LikertMode({ intro, question, selected, onPick, scale }: LikertM
             onClick={() => onPick(val)}
             aria-pressed={selected === val}
             className={cn(
-              "flex min-h-11 cursor-pointer items-center gap-3.5 rounded-xl border px-5 py-4 text-left text-sm font-semibold transition-colors",
+              "flex min-h-[52px] w-full cursor-pointer items-center gap-3.5 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
               selected === val
                 ? "border-plum-500 bg-plum-50 text-plum-700 shadow-sm"
