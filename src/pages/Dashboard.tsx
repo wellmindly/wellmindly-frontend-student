@@ -57,6 +57,7 @@ export function Dashboard() {
         logout={db.logout}
         onLogoClick={() => db.navigate("/")}
         onComingSoonClick={openFeature}
+        testMode={(db.activeTab === "discover" || db.activeTab === "checkin") && db.discoverView === "test"}
       >
         {/* ---------- DASHBOARD HOME VIEW ---------- */}
         {db.activeTab === "overview" && (

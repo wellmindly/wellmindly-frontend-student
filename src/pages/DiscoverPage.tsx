@@ -7,7 +7,7 @@ import { Logo, PresenceSwap, SkipLink, useToast } from '../components/ui';
 import { fadeUp } from '../lib/motion';
 
 import { HubView } from '../components/discover/HubView';
-import { TestView } from '../components/discover/TestView';
+import { TestView, isComplete } from '../components/discover/TestView';
 import { ResultView } from '../components/discover/ResultView';
 import { CollectionView } from '../components/discover/CollectionView';
 import { GatedResultView } from '../components/discover/GatedResultView';
@@ -113,33 +113,22 @@ export function DiscoverPage() {
     goTo('result');
   }, [goTo]);
 
-  // ─── Answer Likert ───────────────────────────────────────────
+  // ─── Answer Likert / Pair ────────────────────────────────────
+  // Answering only records the choice. TestView moves on after a short pause,
+  // and the last question ends with an explicit "See results".
   const answerLikert = useCallback((val: number) => {
     if (!cur || !cur.items) return;
-    const newResp = [...resp]; 
-    newResp[qi] = val; 
+    const newResp = [...resp];
+    newResp[qi] = val;
     setResp(newResp);
-    setTimeout(() => {
-      if (qi < cur.items!.length - 1) { 
-        setQi(qi + 1); 
-      } else { 
-        finishTest(curId!, cur, newResp); 
-      }
-    }, 200);
-  }, [cur, curId, qi, resp, finishTest]);
+  }, [cur, qi, resp]);
 
-  // ─── Answer Pair ─────────────────────────────────────────────
   const answerPair = useCallback((val: string) => {
     if (!cur || !cur.pairs) return;
-    const newResp = [...resp]; 
-    newResp[qi] = val; 
+    const newResp = [...resp];
+    newResp[qi] = val;
     setResp(newResp);
-    if (qi < cur.pairs.length - 1) { 
-      setQi(qi + 1); 
-    } else { 
-      finishTest(curId!, cur, newResp); 
-    }
-  }, [cur, curId, qi, resp, finishTest]);
+  }, [cur, qi, resp]);
 
   // ─── Answer Picture ──────────────────────────────────────────
   const answerPicture = useCallback((opt: PictureOption) => {
@@ -223,8 +212,8 @@ export function DiscoverPage() {
                   onPrevQuestion={() => qi > 0 && setQi(qi - 1)}
                   onNextQuestion={() => {
                     if (resp[qi] === undefined) return;
-                    if (qi < (cur.items?.length || 0) - 1) setQi(qi + 1);
-                    else finishTest(curId!, cur, resp);
+                    if (qi < total - 1) setQi(qi + 1);
+                    else if (isComplete(total, resp)) finishTest(curId!, cur, resp);
                   }}
                   onPickPicture={answerPicture}
                   onPickPair={answerPair}
