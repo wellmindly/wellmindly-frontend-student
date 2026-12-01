@@ -45,7 +45,7 @@ Rebuild the student experience into a modern, highly interactive, emotionally en
 ## 4. File map & components
 
 - **UI Kit (`src/components/ui/`):** Button, IconButton, Card, ActionCard, Badge, Chip, Avatar, Divider, Field, Input, Textarea, PasswordInput, Sheet, ConfirmSheet, Toast, Skeleton, EmptyState, ErrorState, Progress, SegmentedControl, Tabs, SkipLink.
-- **Feature Modules (`src/components/`):** `auth/` (AuthBrandPanel, AuthForm, GoogleAuthButtons, AuthAlerts), `dashboard/` (DashboardLayout, overview/, report/, CheckinModal, DiscoverTab, TalkMindlyTab, WriteMindlyTab, AssessmentsTab), `booking/` (10 files: CounselorBookingView, CounselorCard, DateStrip, SlotGrid, BookingSummary, MySessionsList, modals, types), `discover/` (10 files: HubView, TestView, LikertMode, PairMode, PictureMode, ResultView, GatedResultView, CollectionView, FeedbackForm), `crisis/` (BreathingExercise, CountrySelect, HotlineCard, hotlines.ts), `university/` (UniversityOnboardingForm, UniversityBenefits, SampleReportSection).
+- **Feature Modules (`src/components/`):** `auth/` (AuthBrandPanel, AuthForm, GoogleAuthButtons, AuthAlerts), `dashboard/` (DashboardLayout, overview/, report/, CheckinModal, DiscoverTab, TalkMindlyTab, WriteMindlyTab, AssessmentsTab), `booking/` (10 files: CounselorBookingView, CounselorCard, DateStrip, SlotGrid, BookingSummary, MySessionsList, modals, types), `discover/` (10 files: HubView, TestView, LikertMode, PairMode, PictureMode, ResultView, GatedResultView, CollectionView, FeedbackForm), `crisis/` (CountrySelect, HotlineCard, hotlines.ts), `university/` (UniversityOnboardingForm, UniversityBenefits, SampleReportSection).
 - **Core Libs (`src/lib/`):** `cn.ts`, `motion.ts`, `a11y.ts` (`scrollToElement`, `useRovingKeys`), `format.ts`, `mood.ts` (single source of truth for 1–5 scale), `wellbeing.ts`.
 
 ---
@@ -56,7 +56,7 @@ Rebuild the student experience into a modern, highly interactive, emotionally en
 - **A tool's own remediation advice can be wrong:** Guard suggested `text-white` → `text-rose-50` on `bg-rose-500` (4.07:1 → 3.78:1, worse and failing WCAG AA).
 - **A legacy alias that looks like a ramp step may not be one:** `text-sage` was `#E2F1E6` (1.02:1 on `bg-sage-100`, invisible icon); resolved to `text-sage-600` (5.51:1).
 - **A normaliser that closes one case can leave the general case open:** `normalizeTab` mapped `phq9`, but `?tab=hotlines` rendered a blank `<main>`. Use whitelist matching.
-- **A tool's blind spot is not evidence of absence:** `guard.mjs` missed bare `outline-none` (B-071); `deadexports.cjs` excluded `*.test.*` and reported test exports as dead.
+- **A tool's blind spot is not evidence of absence:** `guard.mjs` missed bare `outline-none` (B-071); a dead-export script that excluded `*.test.*` reported test exports as dead (the script is no longer in the repo).
 - **`tsc`'s `noUnusedLocals` gives false confidence:** Unused exports are invisible to it; 53 accumulated across refactors.
 - **A file extension can lie:** Three `.png` heroes were JPEGs at quality ~98; PNG optimisations did nothing until re-encoded to WebP.
 - **`public/` ships whether imported or not:** 812 kB unreferenced hero was bundled in every build with zero tool warnings.

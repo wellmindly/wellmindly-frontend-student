@@ -146,9 +146,3 @@ export function moodByRating(rating: number | null | undefined): MoodLevel {
   const i = Math.min(5, Math.max(1, Math.round(rating))) - 1;
   return MOODS[i];
 }
-
-/** Safe variant for rendering history, where a row may have no rating at all. */
-export function moodByRatingOrNull(rating: number | null | undefined): MoodLevel | null {
-  if (rating == null || !Number.isFinite(rating)) return null;
-  return moodByRating(rating);
-}

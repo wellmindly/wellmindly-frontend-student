@@ -792,5 +792,3 @@ export function useDashboard() {
 
   };
 }
-
-export type DashboardState = ReturnType<typeof useDashboard>;

@@ -39,10 +39,9 @@ function run(fn: () => Promise<unknown> | void): void {
 }
 
 /* ------------------------------------------------------------------ haptics */
-/* Light tap for taps/nav, a firmer impact for confirmations, and the OS
-   "success" pattern for a completed action (check-in saved, feedback sent). */
+/* Light tap for taps/nav, and the OS "success" pattern for a completed
+   action (check-in saved, feedback sent). */
 export const hapticTap = (): void => run(() => Haptics.impact({ style: ImpactStyle.Light }));
-export const hapticImpact = (): void => run(() => Haptics.impact({ style: ImpactStyle.Medium }));
 export const hapticSuccess = (): void =>
   run(() => Haptics.notification({ type: NotificationType.Success }));
 

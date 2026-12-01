@@ -55,36 +55,6 @@ export const fadeInUp: Variants = {
 /** Alias for fadeInUp. */
 export const fadeUp = fadeInUp;
 
-export const scaleIn: Variants = {
-  hidden: { opacity: 0, scale: 0.96 },
-  show: { opacity: 1, scale: 1, transition: tween.base },
-  exit: { opacity: 0, scale: 0.97, transition: tween.fast },
-};
-
-/* -------------------------------------------------------------------- Stagger */
-
-/**
- * Parent wrapper for staggered lists. 50ms is the sweet spot: perceptible
- * sequence without making the last item feel late.
- */
-export function staggerParent(stagger = 0.05, delay = 0): Variants {
-  return {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: stagger, delayChildren: delay },
-    },
-    exit: { opacity: 0, transition: { staggerChildren: 0.02, staggerDirection: -1 } },
-  };
-}
-
-/** Child of `staggerParent`. */
-export const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: tween.slow },
-  exit: { opacity: 0, y: -6, transition: tween.fast },
-};
-
 /* ------------------------------------------------------ Overlays & tab routes */
 
 /** Scrim behind sheets/dialogs. */
