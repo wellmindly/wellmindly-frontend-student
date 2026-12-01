@@ -124,6 +124,8 @@ export function CounselorBookingView() {
   // two for the rest), never per counselor: the response already carries every
   // counselor's slots, and the filter is a view over that same payload.
   useEffect(() => {
+    // Not eligible: no slots are offered, so don't fetch them.
+    if (!isUniversityStudent) return;
     let cancelled = false;
     setLoadingSlots(true);
     setSlotsError(false);
@@ -163,7 +165,7 @@ export function CounselorBookingView() {
     return () => {
       cancelled = true;
     };
-  }, [selectedDate, slotsVersion]);
+  }, [selectedDate, slotsVersion, isUniversityStudent]);
 
   const fetchMySessions = () => {
     setLoadingMySessions(true);
@@ -469,72 +471,74 @@ export function CounselorBookingView() {
             </div>
           )}
 
-          <section className="space-y-3 rounded-3xl border border-ink-200/80 bg-card p-3 shadow-sm sm:p-4">
-            <div className="space-y-1.5">
-              <CounselorRow
-                counselors={counselors}
-                selectedId={counselorFilter}
-                loading={loadingCounselors}
-                onSelect={(id) => {
-                  setCounselorFilter(id);
-                  setBookingError(null);
-                }}
-              />
-              {filteredCounselor && (
-                <p className="flex items-center justify-between gap-2 px-1 text-xs text-ink-600">
-                  <span className="min-w-0 truncate">
-                    <span className="font-semibold text-ink-800">{filteredCounselor.name}</span>
-                    {filteredCounselor.credentials ? ` · ${filteredCounselor.credentials}` : ""}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setDetailCounselor(filteredCounselor)}
-                    className="min-h-11 shrink-0 cursor-pointer border-none bg-transparent px-1 text-xs font-bold text-plum-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
-                  >
-                    About
-                  </button>
-                </p>
-              )}
-            </div>
+          {isUniversityStudent && (
+            <section className="space-y-3 rounded-3xl border border-ink-200/80 bg-card p-3 shadow-sm sm:p-4">
+              <div className="space-y-1.5">
+                <CounselorRow
+                  counselors={counselors}
+                  selectedId={counselorFilter}
+                  loading={loadingCounselors}
+                  onSelect={(id) => {
+                    setCounselorFilter(id);
+                    setBookingError(null);
+                  }}
+                />
+                {filteredCounselor && (
+                  <p className="flex items-center justify-between gap-2 px-1 text-xs text-ink-600">
+                    <span className="min-w-0 truncate">
+                      <span className="font-semibold text-ink-800">{filteredCounselor.name}</span>
+                      {filteredCounselor.credentials ? ` · ${filteredCounselor.credentials}` : ""}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDetailCounselor(filteredCounselor)}
+                      className="min-h-11 shrink-0 cursor-pointer border-none bg-transparent px-1 text-xs font-bold text-plum-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+                    >
+                      About
+                    </button>
+                  </p>
+                )}
+              </div>
 
-            <div className="space-y-1.5">
-              <p className="px-1 text-2xs font-bold uppercase tracking-wide text-ink-500">
-                {selectedMonth}
+              <div className="space-y-1.5">
+                <p className="px-1 text-2xs font-bold uppercase tracking-wide text-ink-500">
+                  {selectedMonth}
+                </p>
+                <DateStrip
+                  days={days}
+                  selectedDate={selectedDate}
+                  onSelectDate={(d) => {
+                    setSelectedDate(d);
+                    setSelectedSlot(null);
+                    setPickedCounselorId(null);
+                    setBookingError(null);
+                  }}
+                />
+              </div>
+
+              <p className="px-1 text-2xs text-ink-500">
+                Times in {tz}
+                {slotDuration ? ` · ${slotDuration} min each` : ""}
+                {!loadingSlots && !slotsError && slotOptions.length > 0
+                  ? ` · ${slotOptions.filter((s) => s.counselorIds.length > 0).length} open`
+                  : ""}
               </p>
-              <DateStrip
-                days={days}
-                selectedDate={selectedDate}
-                onSelectDate={(d) => {
-                  setSelectedDate(d);
-                  setSelectedSlot(null);
+
+              <SlotGrid
+                loading={loadingSlots}
+                error={slotsError}
+                onRetry={refreshSlots}
+                slots={slotOptions}
+                selectedSlot={selectedSlot}
+                onSelectSlot={(slot) => {
+                  setSelectedSlot(slot);
                   setPickedCounselorId(null);
                   setBookingError(null);
                 }}
+                filtered={counselorFilter !== null}
               />
-            </div>
-
-            <p className="px-1 text-2xs text-ink-500">
-              Times in {tz}
-              {slotDuration ? ` · ${slotDuration} min each` : ""}
-              {!loadingSlots && !slotsError && slotOptions.length > 0
-                ? ` · ${slotOptions.filter((s) => s.counselorIds.length > 0).length} open`
-                : ""}
-            </p>
-
-            <SlotGrid
-              loading={loadingSlots}
-              error={slotsError}
-              onRetry={refreshSlots}
-              slots={slotOptions}
-              selectedSlot={selectedSlot}
-              onSelectSlot={(slot) => {
-                setSelectedSlot(slot);
-                setPickedCounselorId(null);
-                setBookingError(null);
-              }}
-              filtered={counselorFilter !== null}
-            />
-          </section>
+            </section>
+          )}
 
           {/* A failed booking whose time has since gone sends the student back
               here; without this the reason vanished with the sheet. */}
@@ -547,7 +551,7 @@ export function CounselorBookingView() {
             </p>
           )}
 
-          {selectedSlot && (
+          {isUniversityStudent && selectedSlot && (
             <BookingBar
               slot={selectedSlot}
               counselorName={bookingCounselor?.name ?? null}

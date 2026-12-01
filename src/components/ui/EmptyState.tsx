@@ -30,6 +30,8 @@ export interface EmptyStateProps {
   /** Decorative lucide icon. */
   icon?: ReactNode;
   title: string;
+  /** Heading level for the title. Defaults to 3 (inside a page); use 1 when the empty state is the whole page. */
+  headingLevel?: 1 | 2 | 3;
   description?: ReactNode;
   /** The single primary action. */
   action?: { label: string; onClick: () => void; icon?: ReactNode };
@@ -45,6 +47,7 @@ export interface EmptyStateProps {
 export function EmptyState({
   icon,
   title,
+  headingLevel = 3,
   description,
   action,
   secondaryAction,
@@ -53,6 +56,7 @@ export function EmptyState({
   className,
   children,
 }: EmptyStateProps) {
+  const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
   return (
     <motion.div
       variants={fadeInUp}
@@ -79,14 +83,14 @@ export function EmptyState({
         </span>
       )}
 
-      <h3
+      <Heading
         className={cn(
           "font-display font-semibold text-ink-900",
           size === "sm" ? "text-base" : "text-xl",
         )}
       >
         {title}
-      </h3>
+      </Heading>
 
       {description && (
         <p className="measure-tight mt-2 text-sm leading-relaxed text-ink-600">

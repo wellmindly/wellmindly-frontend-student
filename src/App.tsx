@@ -21,6 +21,7 @@ import { CookieConsentBanner } from "./components/CookieConsentBanner";
    - loads on demand. This is what the >500kB build warning was about.
 -------------------------------------------------------------------------- */
 import { LandingPage } from "./pages/LandingPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 // Eager on purpose: /crisis is a safety surface and must render on a bad
 // connection, with no lazy chunk to fetch.
 import { CrisisPage } from "./pages/CrisisPage";
@@ -144,7 +145,7 @@ function App() {
                       </ProtectedRoute>
                     }
                   />
-                  <Route path="*" element={<Navigate to="/" replace />} />
+                  <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </LazyBoundary>
             </BrowserRouter>
