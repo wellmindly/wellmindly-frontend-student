@@ -57,6 +57,10 @@ export function RepliesDrawer({
             }
           />
 
+          <p className="text-xs text-ink-500">
+            Posts are checked automatically, including by an AI service, to keep this space safe.
+          </p>
+
           <div className="flex items-center gap-3 p-2 bg-paper-2 border border-ink-200/70 rounded-xl">
             <span className="text-xl">{getAvatarEmoji(profile?.talkAvatar || "panda")}</span>
             <div className="text-2xs text-ink-500 font-bold">
