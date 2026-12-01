@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { startTransition, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -13,6 +13,7 @@ import {
   Sparkles,
   MessageSquare,
   Calendar,
+  LifeBuoy,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { config } from "../../config";
@@ -110,6 +111,15 @@ export function DashboardLayout(props: DashboardLayoutProps) {
   // Switching tabs is a navigation even though the URL barely changes, so it
   // starts at the top like one.
   useScrollTopOnChange(activeTab);
+
+  // Tell the rest of the app (cookie bar) where the bottom nav is.
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.bottomNav = chatMode ? "hidden-phone" : "shown";
+    return () => {
+      delete root.dataset.bottomNav;
+    };
+  }, [chatMode]);
 
   // Keep the native status bar icons dark to match the light app shell. No-op
   // on web.
@@ -301,17 +311,19 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         {/* Crisis banner - always reachable, calm not alarming */}
         <CrisisBanner
           onAction={() => navigate("/crisis")}
-          className={cn("z-[var(--z-sticky)] shrink-0 pt-safe", chatMode && "max-md:hidden")}
+          // Phones get a slim Help link in the header instead (a full-width red
+          // strip cost a tenth of the screen on every tab).
+          className="z-[var(--z-sticky)] shrink-0 pt-safe max-md:hidden"
         />
 
         {/* Top bar */}
         <header
           className={cn(
-            "sticky top-0 z-[var(--z-sticky)] flex min-h-16 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-4 backdrop-blur-md sm:h-20 sm:px-8",
+            "sticky top-0 z-[var(--z-sticky)] flex min-h-12 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-3 backdrop-blur-md max-md:pt-safe md:h-20 md:min-h-16 md:px-8",
             chatMode && "max-md:hidden",
           )}
         >
-          <div className="flex items-center gap-3 lg:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <IconButton
               label="Open menu"
               size="sm"
@@ -338,11 +350,26 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             </button>
           </div>
 
+          {/* Always-visible one-tap route to helplines on phones. */}
+          <Link
+            to="/crisis"
+            onClick={() => hapticTap()}
+            aria-label="Help: crisis helplines"
+            className={cn(
+              "ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 md:hidden",
+              "border border-coral-200 bg-coral-50 text-sm font-semibold text-coral-800",
+              "transition-colors hover:bg-coral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500",
+            )}
+          >
+            <LifeBuoy className="h-4 w-4" aria-hidden="true" />
+            Help
+          </Link>
+
           <button
             type="button"
             onClick={props.logout}
             className={cn(
-              "ml-auto hidden items-center gap-2 rounded-full border border-ink-200 bg-card px-5 py-2.5",
+              "ml-2 hidden items-center gap-2 rounded-full md:ml-auto border border-ink-200 bg-card px-5 py-2.5",
               "text-sm font-semibold text-ink-700 transition-colors hover:border-ink-300 hover:bg-ink-50",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 sm:flex",
             )}
@@ -358,8 +385,8 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             "relative flex-1",
             // pb-nav is an unlayered class, so it would beat max-md:p-0; keep it off the chat.
             chatMode
-              ? "flex min-h-0 flex-col p-0 md:px-6 md:pb-[calc(var(--bottom-nav-height)+var(--safe-area-bottom))] md:pt-4 lg:px-10 lg:pb-6"
-              : "px-4 py-5 pb-nav sm:px-6 sm:py-6 lg:px-10 lg:py-8 lg:pb-10",
+              ? "flex min-h-0 flex-col p-0 max-md:pb-[var(--consent-h)] md:px-6 md:pb-[calc(var(--bottom-nav-height)+var(--safe-area-bottom)+var(--consent-h))] md:pt-4 lg:px-10 lg:pb-[calc(1.5rem+var(--consent-h))]"
+              : "px-4 py-4 pb-nav sm:px-6 sm:py-6 lg:px-10 lg:py-8 lg:pb-[calc(2.5rem+var(--consent-h))]",
           )}
           // iOS Safari draws the keyboard over the page. Lift the chat above it.
           style={chatMode && keyboard.inset > 0 ? { paddingBottom: keyboard.inset } : undefined}
