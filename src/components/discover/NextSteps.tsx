@@ -45,9 +45,9 @@ const SERVICES: Record<Feature, Service> = {
 };
 
 /**
- * The three things a student can do after a result. Replaces the old
- * "Connected Services" box (two outline buttons, one line of copy). When the
- * result is in the lowest band, the human options lead.
+ * One thing to do after a result, not three. Lowest-band results lead with a
+ * counselor; everything else with WriteMindly. The other services are one tap
+ * away in the bottom bar, so listing them here as well only made the page long.
  */
 export function NextSteps({
   supportFirst,
@@ -56,55 +56,34 @@ export function NextSteps({
   supportFirst: boolean;
   onOpen: (feature: Feature) => void;
 }) {
-  const order: Feature[] = supportFirst
-    ? ["sessionbooking", "talkmindly", "writemindly"]
-    : ["writemindly", "talkmindly", "sessionbooking"];
+  const id: Feature = supportFirst ? "sessionbooking" : "writemindly";
+  const s = SERVICES[id];
 
   return (
-    <section className="no-print space-y-4" aria-labelledby="next-steps-title">
-      <div>
-        <h4 id="next-steps-title" className="font-display text-lg font-semibold text-ink-900">
-          {supportFirst ? "You don't have to carry this alone" : "Don't stop at the result"}
-        </h4>
-        <p className="mt-1 text-sm text-ink-500">
-          {supportFirst
-            ? "Pick whichever feels easiest right now."
-            : "Three ways to actually do something with how you're feeling."}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {order.map((id, i) => {
-          const s = SERVICES[id];
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => {
-                trackEvent("result_next_step", { service: id, position: i + 1 });
-                onOpen(id);
-              }}
-              className={`group flex items-start gap-3 rounded-2xl border border-ink-200 bg-card p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-plum-500/12 sm:flex-col ${s.ring}`}
-            >
-              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${s.tile}`}>
-                {s.icon}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-ink-900">{s.title}</span>
-                  <ArrowRight
-                    className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 sm:hidden"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className="mt-1 block text-sm leading-snug text-ink-600">{s.line}</span>
-                <span className="mt-2 inline-block text-2xs font-semibold uppercase tracking-wider text-ink-400">
-                  {s.chip}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+    <section className="no-print" aria-labelledby="next-steps-title">
+      <h4 id="next-steps-title" className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-500">
+        {supportFirst ? "You don't have to carry this alone" : "A next step"}
+      </h4>
+      <button
+        type="button"
+        onClick={() => {
+          trackEvent("result_next_step", { service: id, position: 1 });
+          onOpen(id);
+        }}
+        className={`group flex w-full items-center gap-3 rounded-2xl border border-ink-200 bg-card p-3.5 text-left shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 ${s.ring}`}
+      >
+        <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${s.tile}`}>
+          {s.icon}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink-900">{s.title}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-ink-600">{s.line}</span>
+        </span>
+        <ArrowRight
+          className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      </button>
     </section>
   );
 }

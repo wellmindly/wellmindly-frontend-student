@@ -3,6 +3,7 @@ import { frequencyLabel, isWellbeingCheckin } from "../../../lib/wellbeing";
 import { checkinDimWord } from "../../../lib/checkinCopy";
 import type { TimelinePoint } from "../../../types/student";
 import { DimensionBar } from "./DimensionBar";
+import { toneWord } from "../../discover/types";
 
 export function ReportBreakdown({ report }: { report: TimelinePoint }) {
   const title = report?.quizTitle || "";
@@ -25,7 +26,7 @@ export function ReportBreakdown({ report }: { report: TimelinePoint }) {
             ? frequencyLabel(value)
             : isCheckin
               ? checkinDimWord(value)
-              : (value >= 75 ? 'Dominant Strength' : value >= 55 ? 'Strong' : value >= 35 ? 'Developing' : 'Room to grow');
+              : toneWord(value);
 
           const statusColor = isPhq9
             ? (value >= 75 ? 'text-rose-700' : value >= 55 ? 'text-coral-700' : value >= 35 ? 'text-gold-700' : 'text-sage-700')
@@ -39,7 +40,7 @@ export function ReportBreakdown({ report }: { report: TimelinePoint }) {
             <DimensionBar
               key={label}
               label={label}
-              status={`${status} (${value}%)`}
+              status={status}
               statusColor={statusColor}
               barColor={barColor}
               width={`${value}%`}
