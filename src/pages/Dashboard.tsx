@@ -1,24 +1,38 @@
-import { useState } from "react";
+import { lazy, useEffect, useState } from "react";
+import { loadTabs, prefetchTabs } from "../lib/prefetch";
 import { useDashboard } from "../hooks/useDashboard";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
-import { AssessmentsTab } from "../components/dashboard/AssessmentsTab";
-import { DiscoverTab } from "../components/dashboard/DiscoverTab";
-import { CheckinModal } from "../components/dashboard/CheckinModal";
+
+
+
 import { DailyCheckinPopup } from "../components/dashboard/DailyCheckinPopup";
-import { ReportDetailModal } from "../components/dashboard/ReportDetailModal";
-import { ComingSoonModal } from "../components/dashboard/ComingSoonModal";
-import { WriteMindlyTab } from "../components/dashboard/WriteMindlyTab";
-import { TalkMindlyTab } from "../components/dashboard/TalkMindlyTab";
-import { CounselorBookingView } from "../components/booking/CounselorBookingView";
+
+
+
+
+
 import { config } from "../config";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { LazyBoundary, MountOnFirstUse } from "../components/LazyBoundary";
+
+// The overview is what everyone lands on, so it stays in this chunk. Every other
+// tab and the report/check-in modals load the first time they are used.
+const AssessmentsTab = lazy(() => loadTabs.assessments().then((m) => ({ default: m.AssessmentsTab })));
+const DiscoverTab = lazy(() => loadTabs.discover().then((m) => ({ default: m.DiscoverTab })));
+const WriteMindlyTab = lazy(() => loadTabs.writemindly().then((m) => ({ default: m.WriteMindlyTab })));
+const TalkMindlyTab = lazy(() => loadTabs.talkmindly().then((m) => ({ default: m.TalkMindlyTab })));
+const CounselorBookingView = lazy(() => loadTabs.booking().then((m) => ({ default: m.CounselorBookingView })));
+const CheckinModal = lazy(() => import("../components/dashboard/CheckinModal").then((m) => ({ default: m.CheckinModal })));
+const ReportDetailModal = lazy(() => import("../components/dashboard/ReportDetailModal").then((m) => ({ default: m.ReportDetailModal })));
+const ComingSoonModal = lazy(() => import("../components/dashboard/ComingSoonModal").then((m) => ({ default: m.ComingSoonModal })));
 
 export function Dashboard() {
   const db = useDashboard();
   const [comingSoonFeature, setComingSoonFeature] = useState<"writemindly" | null>(null);
 
   usePageMeta(PAGE_META.dashboard);
+  useEffect(prefetchTabs, []);
 
   const openFeature = (feature: "writemindly" | "talkmindly" | "sessionbooking") => {
     // WriteMindly is the only flagged surface; DashboardLayout:77 gates it the same way.
@@ -63,19 +77,19 @@ export function Dashboard() {
 
         {/* ---------- QUIZ RESULTS VIEW ---------- */}
         {db.activeTab === "assessments" && (
-          <AssessmentsTab
+          <LazyBoundary><AssessmentsTab
             resultsData={db.resultsData}
             setSelectedReport={db.setSelectedReport}
             historyPage={db.historyPage}
             setHistoryPage={db.setHistoryPage}
             onExploreDiscover={() => db.setActiveTab("discover")}
             onStartScreening={() => db.setActiveTab("phq9")}
-          />
+          /></LazyBoundary>
         )}
 
         {/* ---------- DISCOVER / CHECKIN VIEWS ---------- */}
         {(db.activeTab === "discover" || db.activeTab === "checkin") && (
-          <DiscoverTab
+          <LazyBoundary><DiscoverTab
             discoverView={db.discoverView}
             setDiscoverView={db.setDiscoverView}
             curDiscoverId={db.curDiscoverId}
@@ -96,22 +110,22 @@ export function Dashboard() {
             onComingSoonClick={openFeature}
             isCheckinMode={db.activeTab === "checkin"}
             onBackToOverview={() => db.setActiveTab("overview")}
-          />
+          /></LazyBoundary>
         )}
 
         {/* ---------- WRITEMINDLY VIEW ---------- */}
         {db.activeTab === "writemindly" && (
-          <WriteMindlyTab onBack={() => db.setActiveTab("overview")} />
+          <LazyBoundary><WriteMindlyTab onBack={() => db.setActiveTab("overview")} /></LazyBoundary>
         )}
 
         {/* ---------- TALKMINDLY VIEW ---------- */}
         {db.activeTab === "talkmindly" && (
-          <TalkMindlyTab />
+          <LazyBoundary><TalkMindlyTab /></LazyBoundary>
         )}
 
         {/* ---------- COUNSELOR BOOKING VIEW ---------- */}
         {db.activeTab === "sessionbooking" && (
-          <CounselorBookingView />
+          <LazyBoundary><CounselorBookingView /></LazyBoundary>
         )}
       </DashboardLayout>
 
@@ -123,6 +137,7 @@ export function Dashboard() {
         onSelect={db.handleDailyCheckin}
       />
 
+      <MountOnFirstUse when={db.showCheckinModal}>
       <CheckinModal
         show={db.showCheckinModal}
         onClose={() => db.setShowCheckinModal(false)}
@@ -130,17 +145,22 @@ export function Dashboard() {
         message={db.checkinMessage}
         mood={db.dailyMood}
       />
+      </MountOnFirstUse>
 
+      <MountOnFirstUse when={db.selectedReport !== null}>
       <ReportDetailModal
         report={db.selectedReport}
         onClose={() => db.setSelectedReport(null)}
       />
+      </MountOnFirstUse>
 
+      <MountOnFirstUse when={comingSoonFeature !== null}>
       <ComingSoonModal
         show={comingSoonFeature !== null}
         onClose={() => setComingSoonFeature(null)}
         feature={comingSoonFeature}
       />
+      </MountOnFirstUse>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { prefetchDashboard } from "../lib/prefetch";
 import { useState, useEffect } from "react";
 import type { CredentialResponse } from '@react-oauth/google';
 import { motion } from "framer-motion";
@@ -71,6 +72,9 @@ export function LoginPage() {
   const { loginSuccess, user } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+
+  // Most people on this page are about to land on the dashboard; start fetching it.
+  useEffect(() => { prefetchDashboard(); }, []);
 
   // Redirect to dashboard (or custom redirect path) if user is already authenticated
   useEffect(() => {

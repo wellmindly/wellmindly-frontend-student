@@ -1,3 +1,4 @@
+import { prefetchDashboard } from "../lib/prefetch";
 import {
   createContext,
   useContext,
@@ -108,6 +109,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const loginSuccess = useCallback((newToken: string, newUser: User) => {
+    prefetchDashboard();
     localStorage.setItem(TOKEN_KEY, newToken);
     localStorage.setItem(USER_KEY, JSON.stringify(newUser));
     setToken(newToken);

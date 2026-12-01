@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./context/AuthContext";
@@ -21,19 +21,19 @@ import { CookieConsentBanner } from "./components/CookieConsentBanner";
    - loads on demand. This is what the >500kB build warning was about.
 -------------------------------------------------------------------------- */
 import { LandingPage } from "./pages/LandingPage";
+// Eager on purpose: /crisis is a safety surface and must render on a bad
+// connection, with no lazy chunk to fetch.
+import { CrisisPage } from "./pages/CrisisPage";
+import { loadDashboard } from "./lib/prefetch";
+import { LazyBoundary } from "./components/LazyBoundary";
 
 const LoginPage = lazy(() =>
   import("./pages/Login").then((m) => ({ default: m.LoginPage })),
 );
 
-const Dashboard = lazy(() =>
-  import("./pages/Dashboard").then((m) => ({ default: m.Dashboard })),
-);
+const Dashboard = lazy(() => loadDashboard().then((m) => ({ default: m.Dashboard })));
 const DiscoverPage = lazy(() =>
   import("./pages/DiscoverPage").then((m) => ({ default: m.DiscoverPage })),
-);
-const CrisisPage = lazy(() =>
-  import("./pages/CrisisPage").then((m) => ({ default: m.CrisisPage })),
 );
 const AboutPage = lazy(() =>
   import("./pages/AboutPage").then((m) => ({ default: m.AboutPage })),
@@ -121,7 +121,7 @@ function App() {
               <ScrollToTopOnNavigate />
               <AnalyticsTracker />
               <CookieConsentBanner />
-              <Suspense fallback={<AppSplash />}>
+              <LazyBoundary fullScreen>
 
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
@@ -146,7 +146,7 @@ function App() {
                   />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
-              </Suspense>
+              </LazyBoundary>
             </BrowserRouter>
           </ErrorBoundary>
         </ToastProvider>

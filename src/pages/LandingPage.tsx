@@ -1,14 +1,14 @@
-import { useState, useEffect } from "react";
+import { lazy, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { HeroSection } from "../components/landing/HeroSection";
-import { ComingSoonModal } from "../components/dashboard/ComingSoonModal";
+
 import { ExploreToolsSection } from "../components/landing/sections/ExploreToolsSection";
 import { CoachingSection } from "../components/landing/sections/CoachingSection";
 import { CampusSupportSection } from "../components/landing/sections/CampusSupportSection";
-import { CoachBookingModal } from "../components/landing/sections/CoachBookingModal";
-import { EligibilityModal } from "../components/booking/EligibilityModal";
+
+
 import type { CoachItem } from "../components/landing/sections/types";
 import { config } from "../config";
 import { useAuth } from "../context/AuthContext";
@@ -16,7 +16,19 @@ import api from "../services/api";
 import { scrollToElement } from "../lib/a11y";
 import { trackEvent } from "../lib/analytics";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { prefetchDashboard } from "../lib/prefetch";
+import { MountOnFirstUse } from "../components/LazyBoundary";
 
+// Modals are opened on demand, so their code is fetched on demand too.
+const ComingSoonModal = lazy(() =>
+  import("../components/dashboard/ComingSoonModal").then((m) => ({ default: m.ComingSoonModal })),
+);
+const CoachBookingModal = lazy(() =>
+  import("../components/landing/sections/CoachBookingModal").then((m) => ({ default: m.CoachBookingModal })),
+);
+const EligibilityModal = lazy(() =>
+  import("../components/booking/EligibilityModal").then((m) => ({ default: m.EligibilityModal })),
+);
 
 export type { CoachItem } from "../components/landing/sections/types";
 
@@ -30,6 +42,8 @@ export function LandingPage() {
   const [showEligibilityModal, setShowEligibilityModal] = useState(false);
   
   usePageMeta(PAGE_META.home);
+  // A signed-in student on the landing page is most likely heading to the dashboard.
+  useEffect(() => { if (isAuthenticated) prefetchDashboard(); }, [isAuthenticated]);
   
   const [coaches, setCoaches] = useState<CoachItem[]>([]);
   const [loadingCoaches, setLoadingCoaches] = useState(true);
@@ -193,6 +207,7 @@ export function LandingPage() {
       <LandingFooter onCrisisClick={handleCrisisClick} />
 
       {/* Coach Booking Modal */}
+      <MountOnFirstUse when={selectedCoach !== null}>
       <CoachBookingModal
         selectedCoach={selectedCoach}
         selectedSlot={selectedSlot}
@@ -202,8 +217,10 @@ export function LandingPage() {
         onConfirm={confirmBooking}
         onOpenEligibility={() => setShowEligibilityModal(true)}
       />
+      </MountOnFirstUse>
 
       {/* Non-University Student Eligibility Modal */}
+      <MountOnFirstUse when={showEligibilityModal}>
       <EligibilityModal
         open={showEligibilityModal}
         onClose={() => setShowEligibilityModal(false)}
@@ -215,13 +232,16 @@ export function LandingPage() {
           }
         }}
       />
+      </MountOnFirstUse>
 
       {/* Coming Soon Feature Modal */}
+      <MountOnFirstUse when={comingSoonFeature !== null}>
       <ComingSoonModal
         show={comingSoonFeature !== null}
         onClose={() => setComingSoonFeature(null)}
         feature={comingSoonFeature}
       />
+      </MountOnFirstUse>
     </div>
   );
 }
