@@ -321,18 +321,22 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
       {/* Main column */}
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* One sticky block, so the helpline strip (tablet/desktop) and the header
+            stay in view while the page scrolls; a one-tap route to /crisis is
+            always on screen. Phones get the Help pill in the header instead. */}
+        <div className="sticky top-0 z-[var(--z-sticky)] shrink-0">
         {/* Crisis banner - always reachable, calm not alarming */}
         <CrisisBanner
           onAction={() => navigate("/crisis")}
           // Phones get a slim Help link in the header instead (a full-width red
           // strip cost a tenth of the screen on every tab).
-          className="z-[var(--z-sticky)] shrink-0 pt-safe max-md:hidden"
+          className="pt-safe max-md:hidden"
         />
 
         {/* Top bar */}
         <header
           className={cn(
-            "sticky top-0 z-[var(--z-sticky)] flex min-h-12 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-3 backdrop-blur-md max-md:pt-safe md:h-20 md:min-h-16 md:px-8",
+            "flex min-h-12 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-3 backdrop-blur-md max-md:pt-safe md:h-20 md:min-h-16 md:px-8",
             (chatMode || testMode) && "max-md:hidden",
           )}
         >
@@ -391,6 +395,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             <LogOut className="h-4 w-4 text-ink-400" />
           </button>
         </header>
+        </div>
 
         {/* Scroll area */}
         <main
