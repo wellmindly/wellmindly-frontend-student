@@ -581,7 +581,15 @@ export function WriteMindlyTab() {
       )}
 
       {/* 4. Chat Typing Input Bar */}
-      <footer className="px-4 py-3 sm:px-6 sm:py-3.5 border-t border-ink-100 shrink-0 bg-paper-2">
+      <footer
+        className={cn(
+          "px-4 py-3 sm:px-6 sm:py-3.5 border-t border-ink-100 bg-paper-2",
+          // The consent card is taller than a phone's leftover space inside this
+          // fixed-height panel. Let it scroll (and shrink the transcript) so the
+          // buttons are always reachable; the composer itself stays fixed.
+          aiConsent ? "shrink-0" : "min-h-0 max-h-[75%] overflow-y-auto overscroll-contain"
+        )}
+      >
         <p role="status" aria-live="polite" className="min-h-5 text-center text-xs font-medium text-danger mb-2">
           {error}
         </p>
