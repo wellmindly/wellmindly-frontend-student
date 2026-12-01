@@ -24,6 +24,13 @@ export function CookieConsentBanner() {
   const { pathname } = useLocation();
   const onCrisisPage = pathname === '/crisis' || pathname.startsWith('/crisis/');
   const bannerVisible = showBanner && !showModal;
+  const onDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
+  // Signed-in screens have a fixed bottom nav on phones. The banner docks above
+  // it (--dock-offset is the nav + safe area, set in index.css) instead of
+  // covering it, and below it the page reserves the banner's height (--consent-h).
+  const placement = onDashboard
+    ? 'bottom-[calc(var(--dock-offset)+0.5rem)] lg:bottom-4'
+    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-4';
 
   // On the crisis page the banner must never sit on top of helplines. It stays
   // fixed to the bottom, and the page gets bottom padding equal to its height
@@ -42,6 +49,22 @@ export function CookieConsentBanner() {
       document.body.style.paddingBottom = '';
     };
   }, [onCrisisPage, bannerVisible]);
+
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!onDashboard || !bannerVisible || !el) return;
+    const root = document.documentElement;
+    const apply = () => {
+      root.style.setProperty('--consent-h', `${Math.ceil(el.getBoundingClientRect().height) + 16}px`);
+    };
+    apply();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.removeProperty('--consent-h');
+    };
+  }, [onDashboard, bannerVisible]);
 
   useEffect(() => {
     if (isNativeApp()) {
@@ -135,7 +158,7 @@ export function CookieConsentBanner() {
         ref={bannerRef}
         role="region"
         aria-label="Usage analytics choice"
-        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-md [html[data-test-mode]_&]:max-md:hidden"
+        className={`fixed ${placement} left-3 right-3 z-50 mx-auto max-w-md [html[data-test-mode]_&]:max-md:hidden`}
       >
         <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-4 shadow-xl backdrop-blur-md">
           <h2 className="text-sm font-semibold text-ink-900">Help improve WellMindly?</h2>
@@ -170,11 +193,13 @@ export function CookieConsentBanner() {
           ref={bannerRef}
           role="region"
           aria-label="Cookie and Privacy Consent"
-          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-4xl sm:bottom-4 sm:left-4 sm:right-4 [html[data-test-mode]_&]:max-md:hidden"
+          className={`fixed ${placement} left-3 right-3 z-50 mx-auto max-w-4xl sm:left-4 sm:right-4 [html[data-test-mode]_&]:max-md:hidden`}
         >
           {/* Compact on phones: it used to cover about half the screen and the
               dashboard's bottom nav. Full wording lives in "Customize". */}
-          <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-3 shadow-xl backdrop-blur-md sm:p-5">
+          <div
+            className={`rounded-2xl border border-ink-200/70 bg-card/95 shadow-xl backdrop-blur-md sm:p-5 ${onDashboard ? 'p-2' : 'p-3'}`}
+          >
             <div className="flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
               <div className="flex items-start gap-3">
                 <Cookie className="mt-0.5 hidden h-5 w-5 shrink-0 text-plum sm:block" aria-hidden="true" />

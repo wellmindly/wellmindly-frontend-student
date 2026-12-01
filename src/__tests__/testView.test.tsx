@@ -99,6 +99,7 @@ function Harness({ onFinish }: { onFinish: (r: (number | string)[]) => void }) {
   const [resp, setResp] = useState<(number | string)[]>([]);
   return (
     <MemoryRouter>
+      <output data-testid="qi">{qi}</output>
       <TestView
         cur={test3}
         qi={qi}
@@ -135,8 +136,7 @@ describe("TestView double taps", () => {
     act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS)); // now on Q2, Q1 may still be mounted
     fireEvent.click(q1Agree); // tap lands on the exiting Q1 (stale handlers)
     act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS * 3));
-    expect(screen.getAllByText("Two").length).toBeGreaterThan(0);
-    expect(screen.queryByText("Three")).toBeNull();
+    expect(screen.getByTestId("qi").textContent).toBe("1"); // Q2, not Q3
     expect(onFinish).not.toHaveBeenCalled();
   });
 
