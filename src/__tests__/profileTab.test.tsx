@@ -44,7 +44,7 @@ describe("Profile", () => {
     expect(screen.getByRole("link", { name: /Terms/ })).toHaveAttribute("href", "/terms");
   });
 
-  it("AI Bot: Turn off clears the stored consent; no button when it was never given", () => {
+  it("WriteMindly: Turn off clears the stored consent; no button when it was never given", () => {
     localStorage.setItem("writemindlyAiConsent.v1", "granted");
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Turn off" }));

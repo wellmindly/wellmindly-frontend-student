@@ -52,7 +52,7 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
       // storage unavailable: nothing was stored, so there is nothing to clear
     }
     setAiOn(false);
-    toast("AI Bot is off. We'll ask again before you use it.", { tone: "success" });
+    toast("WriteMindly is off. We'll ask again before you use it.", { tone: "success" });
   };
 
   return (
@@ -92,7 +92,7 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
         </div>
         <div className={rowBase}>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-ink-900">AI Bot</span>
+            <span className="block font-semibold text-ink-900">WriteMindly (AI Bot)</span>
             <span className="block text-xs text-ink-500">
               {aiOn
                 ? "You've allowed your messages to be sent to our AI provider."

@@ -155,10 +155,10 @@ export function AssessmentsTab({
                 size="sm"
                 title="Nothing here yet"
                 // This list renders resultsData.timeline, the server's history.
-                // Signed-in Discover quizzes are posted to the same endpoint
+                // Signed-in quizzes are posted to the same endpoint
                 // (useDashboard submitDiscoverToBackend) and appear here too, so
                 // the old pointer to a browser-only "My collection" was wrong.
-                description="Your completed check-ins and Discover quizzes will show up here."
+                description="Your completed check-ins and quizzes will show up here."
               />
             ) : (
               (() => {

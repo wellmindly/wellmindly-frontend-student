@@ -24,8 +24,8 @@ export function TalkRoomList({
   return (
     <div className="mx-auto max-w-2xl space-y-4 text-left animate-fade-in">
       <header className="border-b border-ink-200/70 pb-3">
-        <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">Talk</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ink-500">Read what other students wrote, or add a note of your own.</p>
+        <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">TalkMindly</h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink-500">Notes from other students. Read them, or add one of your own.</p>
         {profile?.talkNickname && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
             <span aria-hidden="true" className="text-base leading-none">

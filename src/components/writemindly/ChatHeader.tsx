@@ -19,7 +19,7 @@ export function ChatHeader({ onBack, onMenu }: ChatHeaderProps) {
         )}
       </div>
       <h2 className="col-start-2 text-center font-display text-base font-semibold text-ink-900">
-        AI Bot
+        WriteMindly
       </h2>
       <div className="col-start-3 flex items-center justify-end">
         {/* Phones hide the dashboard's crisis strip for this screen, so help
