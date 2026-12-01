@@ -16,7 +16,7 @@ export function PictureMode({ options, onPick }: PictureModeProps) {
       <h2 id={groupId} className="mb-4 text-sm font-semibold text-ink-600">
         Which feels most like right now?
       </h2>
-      <div role="group" aria-labelledby={groupId} className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+      <div role="group" aria-labelledby={groupId} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
         {options.map((opt) => (
           <motion.button
             key={opt.label}
@@ -28,7 +28,7 @@ export function PictureMode({ options, onPick }: PictureModeProps) {
             transition={tween.base}
           >
             <span
-              className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl shadow-sm"
+              className="flex aspect-[4/3] w-full sm:aspect-square items-center justify-center overflow-hidden rounded-2xl shadow-sm"
               style={{ background: `linear-gradient(140deg, ${opt.c1}, ${opt.c2})` }}
             >
               <DiscoverIcon name={opt.ic} className="h-9 w-9 text-on-primary" />

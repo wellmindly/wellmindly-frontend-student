@@ -80,10 +80,20 @@ export function DiscoverTab({
     );
   }
 
+  // While a test is open, phones get the focused full-screen flow (DashboardLayout
+  // hides its chrome and TestView supplies its own bar), so the page title goes.
+  const inTest = discoverView === "test";
+
   return (
-    <div className={cn("animate-fade-in", isCheckinMode ? "space-y-4 pb-8" : "space-y-8 pb-12")}>
+    <div
+      className={cn(
+        "animate-fade-in",
+        isCheckinMode ? "space-y-4 pb-8" : "space-y-8 pb-12",
+        inTest && "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:space-y-0 max-md:pb-0",
+      )}
+    >
       {isCheckinMode ? (
-        <header className="border-b border-ink-200/70 pb-3">
+        <header className={cn("border-b border-ink-200/70 pb-3", inTest && "max-md:hidden")}>
           <h1 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">
             Emotional check-in
           </h1>
@@ -96,11 +106,11 @@ export function DiscoverTab({
           as="h1"
           title="Explore tests"
           description="Discover insights about your strengths, personality, and values"
-          className="border-b border-ink-200/70 pb-5"
+          className={cn("border-b border-ink-200/70 pb-5", inTest && "max-md:hidden")}
         />
       )}
 
-      <div className="max-w-4xl mx-auto">
+      <div className={cn("max-w-4xl mx-auto", inTest && "max-md:flex max-md:min-h-0 max-md:w-full max-md:flex-1 max-md:flex-col")}>
         {discoverView === "hub" && (
           <HubView startTest={startDiscoverTest} goTo={goTo} as="h2" doneIds={doneIds} />
         )}
@@ -115,6 +125,7 @@ export function DiscoverTab({
           const progress = total > 1 ? (discoverQi / (total - 1)) * 100 : 100;
           return (
             <TestView
+              focusChrome
               cur={cur}
               qi={discoverQi}
               resp={discoverResp}

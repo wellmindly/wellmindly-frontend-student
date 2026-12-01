@@ -601,19 +601,14 @@ export function useDashboard() {
     }
   };
 
+  // Answering only records the choice. TestView moves to the next question after
+  // a short pause, and the last question ends with an explicit "See results".
   const answerDiscoverLikert = (val: number) => {
     const cur = curDiscoverId ? TESTS[curDiscoverId] : null;
     if (!cur || !cur.items) return;
     const newResp = [...discoverResp];
     newResp[discoverQi] = val;
     setDiscoverResp(newResp);
-    setTimeout(() => {
-      if (discoverQi < cur.items!.length - 1) {
-        setDiscoverQi(discoverQi + 1);
-      } else {
-        finishDiscoverTest(curDiscoverId!, cur, newResp);
-      }
-    }, 200);
   };
 
   const answerDiscoverPair = (val: string) => {
@@ -622,11 +617,6 @@ export function useDashboard() {
     const newResp = [...discoverResp];
     newResp[discoverQi] = val;
     setDiscoverResp(newResp);
-    if (discoverQi < cur.pairs.length - 1) {
-      setDiscoverQi(discoverQi + 1);
-    } else {
-      finishDiscoverTest(curDiscoverId!, cur, newResp);
-    }
   };
 
   const answerDiscoverPicture = async (opt: PictureOption) => {

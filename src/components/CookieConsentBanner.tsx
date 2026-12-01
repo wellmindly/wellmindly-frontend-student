@@ -135,7 +135,7 @@ export function CookieConsentBanner() {
         ref={bannerRef}
         role="region"
         aria-label="Usage analytics choice"
-        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-md"
+        className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-md [html[data-test-mode]_&]:max-md:hidden"
       >
         <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-4 shadow-xl backdrop-blur-md">
           <h2 className="text-sm font-semibold text-ink-900">Help improve WellMindly?</h2>
@@ -170,7 +170,7 @@ export function CookieConsentBanner() {
           ref={bannerRef}
           role="region"
           aria-label="Cookie and Privacy Consent"
-          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-4xl sm:bottom-4 sm:left-4 sm:right-4"
+          className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-50 mx-auto max-w-4xl sm:bottom-4 sm:left-4 sm:right-4 [html[data-test-mode]_&]:max-md:hidden"
         >
           {/* Compact on phones: it used to cover about half the screen and the
               dashboard's bottom nav. Full wording lives in "Customize". */}
