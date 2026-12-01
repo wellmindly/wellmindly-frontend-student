@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Card, Button } from "../../ui";
+import { Card, Button, ErrorState, Skeleton } from "../../ui";
+import type { LoadStatus } from "../../../lib/loadStatus";
 import { MoodFace } from "../../ui/MoodFace";
 import { MOODS, moodByRating } from "../../../lib/mood";
 import { spring } from "../../../lib/motion";
@@ -10,14 +11,50 @@ import { hapticTap, hapticSuccess } from "../../../lib/native";
 export interface TodayCardProps {
   dailyMood: number | null;
   onDailyCheckin: (rating: number) => void;
+  /** Whether today's mood has loaded. Not-loaded must never look like not-checked-in. */
+  status?: LoadStatus;
+  onRetry?: () => void;
 }
 
 /**
  * The one hero on Home. Not checked in: the five faces, inline. Checked in:
  * today's mood, a single line about it, and a way to change it.
  */
-export function TodayCard({ dailyMood, onDailyCheckin }: TodayCardProps) {
+export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry }: TodayCardProps) {
   const [editing, setEditing] = useState(false);
+
+  if (status === "loading") {
+    return (
+      <section aria-label="Today" aria-busy="true">
+        <Card padding="sm" className="sm:p-6">
+          <Skeleton className="h-5 w-40" />
+          <div className="mt-4 grid grid-cols-5 gap-1 sm:gap-3">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="flex flex-col items-center gap-2 py-2">
+                <Skeleton circle className="h-11 w-11" />
+                <Skeleton className="h-3 w-8" />
+              </div>
+            ))}
+          </div>
+        </Card>
+      </section>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <section aria-label="Today">
+        <Card padding="sm" className="sm:p-6">
+          <ErrorState
+            className="py-4"
+            title="We couldn't load today's check-in"
+            onRetry={onRetry}
+          />
+        </Card>
+      </section>
+    );
+  }
+
 
   const currentMood = dailyMood !== null ? moodByRating(dailyMood) : null;
   const showSummary = currentMood !== null && !editing;

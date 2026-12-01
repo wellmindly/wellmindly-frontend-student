@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
+import { MemoryRouter } from "react-router-dom";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
 import { NextStep, pickNextAction } from "../components/dashboard/overview/NextStep";
 import { lastSevenDays } from "../components/dashboard/overview/WeekStrip";
@@ -45,9 +46,31 @@ describe("pickNextAction", () => {
 describe("NextStep actions", () => {
   it("wires the book button", () => {
     const onBook = vi.fn();
-    render(<NextStep dailyMood={2} latestResult={null} onStartScreening={vi.fn()} onBookSession={onBook} />);
+    render(
+      <MemoryRouter>
+        <NextStep dailyMood={2} latestResult={null} onStartScreening={vi.fn()} onBookSession={onBook} />
+      </MemoryRouter>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Book a session" }));
     expect(onBook).toHaveBeenCalled();
+  });
+
+  it("low mood: a quiet Crisis helplines link to /crisis sits in the card", () => {
+    render(
+      <MemoryRouter>
+        <NextStep dailyMood={1} latestResult={latest(1)} onStartScreening={vi.fn()} onBookSession={vi.fn()} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole("link", { name: "Crisis helplines" })).toHaveAttribute("href", "/crisis");
+  });
+
+  it("other next actions do not carry the helplines link", () => {
+    render(
+      <MemoryRouter>
+        <NextStep dailyMood={4} latestResult={null} onStartScreening={vi.fn()} onBookSession={vi.fn()} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole("link", { name: "Crisis helplines" })).not.toBeInTheDocument();
   });
 });
 

@@ -2,18 +2,23 @@ import { useState } from "react";
 import { MOODS, moodByRating } from "../../../lib/mood";
 import { formatFullDate, dayKey } from "../../../lib/format";
 import { cn } from "../../../lib/cn";
-import { Card, Button } from "../../ui";
+import { Card, Button, ErrorState, Skeleton } from "../../ui";
+import type { LoadStatus } from "../../../lib/loadStatus";
 import type { DailyCheckinRow } from "../../../types/student";
 
 export interface MoodMosaicProps {
   historicalCheckins: DailyCheckinRow[];
   /** Opens the shared check-in sheet. The mosaic never writes a rating itself. */
   onRequestCheckin: () => void;
+  status?: LoadStatus;
+  onRetry?: () => void;
 }
 
 export function MoodMosaic({
   historicalCheckins,
   onRequestCheckin,
+  status = "ready",
+  onRetry,
 }: MoodMosaicProps) {
   const [selectedTile, setSelectedTile] = useState<{
     date: Date;
@@ -50,7 +55,13 @@ export function MoodMosaic({
           Last 28 days
         </h2>
 
-        {isEmpty ? (
+        {status === "loading" ? (
+          <div className="mt-3" aria-busy="true">
+            <Skeleton className="h-32 w-full max-w-md" />
+          </div>
+        ) : status === "error" ? (
+          <ErrorState className="py-6" title="We couldn't load your last 28 days" onRetry={onRetry} />
+        ) : isEmpty ? (
           <div className="mt-2">
             <p className="text-sm text-ink-600">
               Your daily moods fill in here, one square a day. Four weeks of squares is usually

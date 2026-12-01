@@ -1,5 +1,6 @@
 import { LineChart } from "lucide-react";
-import { Card, Button, EmptyState } from "../ui";
+import { Card, Button, EmptyState, ErrorState, Skeleton } from "../ui";
+import type { LoadStatus } from "../../lib/loadStatus";
 import { formatDayMonth, formatFullDate } from "../../lib/format";
 import { cn } from "../../lib/cn";
 import { displayQuizTitle, hasRealScore, isCheckinResult } from "../../lib/wellbeing";
@@ -8,6 +9,8 @@ import type { TimelinePoint } from "../../types/student";
 export interface WellbeingChartProps {
   timeline: TimelinePoint[] | undefined;
   onViewDetails: () => void;
+  status?: LoadStatus;
+  onRetry?: () => void;
 }
 
 const VB_W = 1000;
@@ -17,7 +20,12 @@ const VB_H = 256;
 const yFor = (percentage: number) =>
   VB_H - (Math.max(0, Math.min(100, percentage)) / 100) * VB_H;
 
-export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps) {
+export function WellbeingChart({
+  timeline,
+  onViewDetails,
+  status = "ready",
+  onRetry,
+}: WellbeingChartProps) {
   /* Every Discover quiz posts to /quizzes/submit, so this timeline is not a list
      of wellbeing scores - it is a list of everything the student has finished.
      The five unscored quizzes send a placeholder overallScore of 100, and
@@ -115,7 +123,13 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
           </Button>
         </div>
 
-        {N === 0 ? (
+        {status === "loading" ? (
+          <div aria-busy="true">
+            <Skeleton className="h-40 w-full" />
+          </div>
+        ) : status === "error" ? (
+          <ErrorState className="py-6" title="We couldn't load your check-in scores" onRetry={onRetry} />
+        ) : N === 0 ? (
           <EmptyState
             size="sm"
             icon={<LineChart className="h-6 w-6" aria-hidden="true" />}

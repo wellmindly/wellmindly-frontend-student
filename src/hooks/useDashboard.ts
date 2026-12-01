@@ -18,6 +18,7 @@ import {
 } from "../components/discover/types";
 import type { PictureOption, TestDef, SavedResult } from "../components/discover/types";
 import { trackEvent } from "../lib/analytics";
+import type { LoadStatus } from "../lib/loadStatus";
 
 export interface DiscoverResultData {
   resultId?: string | null;
@@ -133,6 +134,11 @@ export function useDashboard() {
 
   // ── Quiz results / trajectory ────────────────────────────
   const [resultsData, setResultsData] = useState<any>(null);
+  // Fetch status is tracked apart from the data: a failed request used to leave
+  // the data empty, and every surface then rendered its "nothing yet" state.
+  const [moodStatus, setMoodStatus] = useState<LoadStatus>("loading");
+  const [checkinsStatus, setCheckinsStatus] = useState<LoadStatus>("loading");
+  const [resultsStatus, setResultsStatus] = useState<LoadStatus>("loading");
   const [selectedReport, setSelectedReport] = useState<any>(null);
   const [historyPage, setHistoryPage] = useState(1);
 
@@ -198,26 +204,61 @@ export function useDashboard() {
   const reportRef = useRef<HTMLDivElement>(null);
   const [discoverLoading, setDiscoverLoading] = useState(false);
   const submittingRef = useRef(false);
+  // The body of the last /quizzes/submit that failed, so Retry can send exactly
+  // what the student answered instead of making them redo the quiz.
+  const failedSubmitRef = useRef<Record<string, unknown> | null>(null);
 
   // ── API helpers ──────────────────────────────────────────
-  const fetchResults = async () => {
+  // `showLoading` is for a student-triggered retry. Background refreshes (after a
+  // quiz submit) keep what is on screen, and if they fail the old data stays.
+  const fetchResults = async (showLoading = false) => {
+    if (showLoading) setResultsStatus("loading");
     try {
       const response = await api.get("/students/me/results");
       setResultsData(response.data);
+      setResultsStatus("ready");
     } catch (err) {
       console.error("Failed to fetch quiz results:", err);
+      setResultsStatus((s) => (s === "ready" ? "ready" : "error"));
     }
   };
 
-  const fetchCheckins = async () => {
+  const fetchCheckins = async (showLoading = false) => {
+    if (showLoading) setCheckinsStatus("loading");
     try {
       const response = await api.get("/students/me/daily-checkins");
       if (response.data && response.data.checkins) {
         setHistoricalCheckins(response.data.checkins);
       }
+      setCheckinsStatus("ready");
     } catch (err) {
       console.error("Failed to fetch historical daily check-ins:", err);
+      setCheckinsStatus((s) => (s === "ready" ? "ready" : "error"));
     }
+  };
+
+  const fetchDailyMood = async (showLoading = false) => {
+    if (showLoading) setMoodStatus("loading");
+    try {
+      const response = await api.get("/students/me/daily-checkin");
+      if (response.data && response.data.checkin !== null) {
+        setDailyMood(response.data.checkin);
+        setShowCheckinPopup(false);
+      }
+      // No auto-opening sheet when there is no check-in yet: Home's first card
+      // is the same five faces inline, and a modal over it asked twice.
+      setMoodStatus("ready");
+    } catch (err) {
+      console.error("Failed to fetch daily check-in:", err);
+      setMoodStatus((s) => (s === "ready" ? "ready" : "error"));
+    }
+  };
+
+  /** Retry for every Home request; only the ones that failed need to run again. */
+  const retryHome = () => {
+    if (moodStatus === "error") fetchDailyMood(true);
+    if (checkinsStatus === "error") fetchCheckins(true);
+    if (resultsStatus === "error") fetchResults(true);
   };
 
   const submitDiscoverToBackend = async (
@@ -229,16 +270,18 @@ export function useDashboard() {
     answers?: any
   ) => {
     setDiscoverLoading(true);
+    const body = {
+      // (quiz_completed is sent below, after the save succeeds)
+      quizTitle: title,
+      quizCategory: category,
+      overallScore,
+      maxScore,
+      classification,
+      answers,
+    };
     try {
-      const response = await api.post("/quizzes/submit", {
-        // (quiz_completed is sent below, after the save succeeds)
-        quizTitle: title,
-        quizCategory: category,
-        overallScore,
-        maxScore,
-        classification,
-        answers,
-      });
+      const response = await api.post("/quizzes/submit", body);
+      failedSubmitRef.current = null;
       trackEvent("quiz_completed", { quiz_category: category });
       fetchResults();
       return {
@@ -248,6 +291,7 @@ export function useDashboard() {
       };
     } catch (err) {
       console.error("Failed to submit Discover result to backend:", err);
+      failedSubmitRef.current = body;
       return { saved: false, resultId: null, aiFeedback: null };
     } finally {
       setDiscoverLoading(false);
@@ -317,20 +361,7 @@ export function useDashboard() {
 
   // ── Bootstrap ────────────────────────────────────────────
   useEffect(() => {
-    const fetchCheckin = async () => {
-      try {
-        const response = await api.get("/students/me/daily-checkin");
-        if (response.data && response.data.checkin !== null) {
-          setDailyMood(response.data.checkin);
-          setShowCheckinPopup(false);
-        }
-        // No auto-opening sheet when there is no check-in yet: Home's first card
-        // is the same five faces inline, and a modal over it asked twice.
-      } catch (err) {
-        console.error("Failed to fetch daily check-in:", err);
-      }
-    };
-    fetchCheckin();
+    fetchDailyMood();
     fetchCheckins();
     fetchResults();
   }, []);
@@ -487,9 +518,52 @@ export function useDashboard() {
   const keepLocallyIfUnsaved = (saved: boolean, id: string, res: SavedResult) => {
     if (saved) return;
     saveResult(id, res);
-    toast("We couldn't save this result to your account yet. We'll try again next time you open WellMindly.", {
-      tone: "warning",
-    });
+    const body = failedSubmitRef.current;
+    // One save at a time, and none after it has worked. The toast's Retry button
+    // stays clickable while it animates out, so a quick double click used to send
+    // the same submission twice.
+    let inFlight = false;
+    let done = false;
+    const offerRetry = () => {
+      toast("We couldn't save this result to your account. Your answers are kept.", {
+        tone: "error",
+        action: body ? { label: "Retry", onClick: () => retrySave(id, res, body) } : undefined,
+      });
+    };
+    offerRetry();
+
+    async function retrySave(quizId: string, saved: SavedResult, payload: Record<string, unknown>) {
+      if (inFlight || done) return;
+      inFlight = true;
+      try {
+        const response = await api.post("/quizzes/submit", payload);
+        // Saved: drop the browser copy so the next visit does not post it twice.
+        const all = loadAll();
+        if (all[quizId]) {
+          all[quizId] = all[quizId].filter((r) => r.t !== saved.t);
+          if (all[quizId].length === 0) delete all[quizId];
+          saveAll(all);
+        }
+        setDiscoverResultData((prev) =>
+          prev
+            ? {
+                ...prev,
+                resultId: response.data?.id || prev.resultId,
+                aiFeedback: response.data?.aiFeedback || prev.aiFeedback,
+              }
+            : prev,
+        );
+        trackEvent("quiz_completed", { quiz_category: String(payload.quizCategory ?? "") });
+        fetchResults();
+        done = true;
+        toast("Saved to your account.", { tone: "success" });
+      } catch (err) {
+        console.error("Retry of Discover result save failed:", err);
+        offerRetry();
+      } finally {
+        inFlight = false;
+      }
+    }
   };
 
   const finishDiscoverTest = async (id: string, test: TestDef, responses: (number | string)[]) => {
@@ -694,6 +768,11 @@ export function useDashboard() {
     checkinMessage,
     historicalCheckins,
     fetchCheckins,
+    moodStatus,
+    checkinsStatus,
+    resultsStatus,
+    retryHome,
+    retryResults: () => fetchResults(true),
 
     // quiz results
     resultsData,

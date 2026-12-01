@@ -12,7 +12,8 @@ import {
   displayMaxScore,
 } from "../../lib/wellbeing";
 import type { ResultsData, TimelinePoint } from "../../types/student";
-import { Button, EmptyState } from "../ui";
+import { Button, EmptyState, ErrorState, SkeletonCard } from "../ui";
+import type { LoadStatus } from "../../lib/loadStatus";
 
 interface AssessmentsTabProps {
   resultsData: ResultsData | null;
@@ -21,6 +22,9 @@ interface AssessmentsTabProps {
   setHistoryPage: (page: number) => void;
   onExploreDiscover: () => void;
   onStartScreening: () => void;
+  /** Whether the results request has finished. Failed must not read as "no check-ins yet". */
+  resultsStatus?: LoadStatus;
+  onRetry?: () => void;
 }
 
 export function AssessmentsTab({
@@ -30,6 +34,8 @@ export function AssessmentsTab({
   setHistoryPage,
   onExploreDiscover,
   onStartScreening,
+  resultsStatus = "ready",
+  onRetry,
 }: AssessmentsTabProps) {
   const latestResult = resultsData?.latestResult;
   // `maxScore` is a non-nullable column, so the old
@@ -74,7 +80,18 @@ export function AssessmentsTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Report Card / Empty state */}
         <div className="lg:col-span-2 space-y-6">
-          {!resultsData || !resultsData.latestResult ? (
+          {resultsStatus === "loading" ? (
+            <div aria-busy="true" className="space-y-6">
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          ) : resultsStatus === "error" ? (
+            <ErrorState
+              title="We couldn't load your results"
+              description="Your results are safe. Check your connection and try again."
+              onRetry={onRetry}
+            />
+          ) : !resultsData || !resultsData.latestResult ? (
             <EmptyState
               icon={<ClipboardList className="h-8 w-8" />}
               title="No check-ins yet"
@@ -129,6 +146,7 @@ export function AssessmentsTab({
           )}
 
           {/* Quiz Results History List */}
+          {resultsStatus === "ready" && (
           <div className="rounded-3xl border border-ink-200/70 bg-card p-5 shadow-sm sm:p-7">
             <h2 className="mb-4 font-display text-lg font-semibold text-ink-900">History</h2>
 
@@ -243,6 +261,7 @@ export function AssessmentsTab({
               })()
             )}
           </div>
+          )}
         </div>
 
         {/* Recommended Actions Sidebar - Explore Discover */}

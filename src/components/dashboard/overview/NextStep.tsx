@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Card, Button } from "../../ui";
 import { ClipboardList, CalendarCheck } from "lucide-react";
 import { formatRelative } from "../../../lib/format";
@@ -91,14 +92,26 @@ export function NextStep({
             <p className="mt-0.5 text-sm leading-snug text-ink-600">{action.support}</p>
           </div>
         </div>
-        <Button
-          variant="primary"
-          size="md"
-          className="mt-3 w-full sm:w-auto"
-          onClick={action.kind === "talk" ? onBookSession : onStartScreening}
-        >
-          {action.cta}
-        </Button>
+        <div className="mt-3 flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-4">
+          <Button
+            variant="primary"
+            size="md"
+            className="w-full sm:w-auto"
+            onClick={action.kind === "talk" ? onBookSession : onStartScreening}
+          >
+            {action.cta}
+          </Button>
+          {action.kind === "talk" && (
+            // Desktop Home has no Help pill, so on a hard day the helplines are one
+            // tap away here. Quiet text link, not a second button.
+            <Link
+              to="/crisis"
+              className="inline-flex min-h-11 items-center justify-center text-sm font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+            >
+              Crisis helplines
+            </Link>
+          )}
+        </div>
       </Card>
     </section>
   );

@@ -3,6 +3,7 @@ import { WellbeingChart } from "./WellbeingChart";
 import { TodayCard, NextStep, MoodMosaic, WeekStrip } from "./overview";
 import { formatFullDate } from "../../lib/format";
 import { scrollToElement } from "../../lib/a11y";
+import type { LoadStatus } from "../../lib/loadStatus";
 import type { DailyCheckinRow, ResultsData } from "../../types/student";
 
 export interface OverviewTabProps {
@@ -16,6 +17,11 @@ export interface OverviewTabProps {
   onViewAssessments: () => void;
   onStartScreening: () => void;
   onBookSession: () => void;
+  /** Per-request load state. Omitted means everything has loaded. */
+  moodStatus?: LoadStatus;
+  checkinsStatus?: LoadStatus;
+  resultsStatus?: LoadStatus;
+  onRetry?: () => void;
 }
 
 const TRENDS_ID = "home-trends";
@@ -36,6 +42,10 @@ export function OverviewTab({
   onViewAssessments,
   onStartScreening,
   onBookSession,
+  moodStatus = "ready",
+  checkinsStatus = "ready",
+  resultsStatus = "ready",
+  onRetry,
 }: OverviewTabProps) {
   const [showTrends, setShowTrends] = useState(false);
   const opened = useRef(false);
@@ -64,31 +74,56 @@ export function OverviewTab({
       </header>
 
       <div className="space-y-4 lg:col-span-7">
-        <TodayCard dailyMood={dailyMood} onDailyCheckin={onDailyCheckin} />
-        <NextStep
+        <TodayCard
           dailyMood={dailyMood}
-          latestResult={latestCheckinResult}
-          onStartScreening={onStartScreening}
-          onBookSession={onBookSession}
+          onDailyCheckin={onDailyCheckin}
+          status={moodStatus}
+          onRetry={onRetry}
         />
+        {/* A suggestion needs both facts. Guessing from missing data would say
+            "take your first check-in" to someone whose history simply did not load. */}
+        {moodStatus === "ready" && resultsStatus === "ready" && (
+          <NextStep
+            dailyMood={dailyMood}
+            latestResult={latestCheckinResult}
+            onStartScreening={onStartScreening}
+            onBookSession={onBookSession}
+          />
+        )}
       </div>
 
+      {/* When the whole API is down one message is enough: the Today card already
+          carries the Retry, so the strip would only repeat it. */}
+      {!(moodStatus === "error" && checkinsStatus === "error") && (
       <div className="lg:col-span-5">
         <WeekStrip
           historicalCheckins={historicalCheckins}
           open={showTrends}
           onToggle={() => setShowTrends((v) => !v)}
           controlsId={TRENDS_ID}
+          status={checkinsStatus}
+          onRetry={onRetry}
         />
       </div>
+      )}
 
-      {showTrends && (
+      {showTrends && !(moodStatus === "error" && checkinsStatus === "error" && resultsStatus === "error") && (
         <div
           id={TRENDS_ID}
           className="space-y-4 lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0"
         >
-          <WellbeingChart timeline={resultsData?.timeline} onViewDetails={onViewAssessments} />
-          <MoodMosaic historicalCheckins={historicalCheckins} onRequestCheckin={onRequestCheckin} />
+          <WellbeingChart
+            timeline={resultsData?.timeline}
+            onViewDetails={onViewAssessments}
+            status={resultsStatus}
+            onRetry={onRetry}
+          />
+          <MoodMosaic
+            historicalCheckins={historicalCheckins}
+            onRequestCheckin={onRequestCheckin}
+            status={checkinsStatus}
+            onRetry={onRetry}
+          />
         </div>
       )}
     </div>
