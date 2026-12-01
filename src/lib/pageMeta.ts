@@ -73,6 +73,10 @@ export const PAGE_META = {
   dashboard: {
     title: "Dashboard",
   },
+  notFound: {
+    title: "Page not found",
+    description: "That page doesn't exist. Head back to WellMindly, or find helplines if you need support now.",
+  },
   verifySubscription: {
     title: "Confirm your email",
     description: "Confirm your email to get updates when WellMindly counselor booking opens.",

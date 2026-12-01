@@ -150,13 +150,15 @@ describe('CounselorBookingView', () => {
     expect(post.mock.calls[0][1]).toMatchObject({ counselorId: 'c2', startTime: '2026-06-01T07:00:00.000Z' });
   });
 
-  it('keeps the university-only gate: no booking request, eligibility modal instead', async () => {
+  it('keeps the university-only gate: explanation instead of slots, no slot or booking requests', async () => {
     user = { id: 'u9', universityId: null, universityVerified: false };
     renderView();
     expect(await screen.findByText(/university students only for now/i)).toBeInTheDocument();
-    click(await screen.findByRole('button', { name: /11:30/ }));
-    click(screen.getByRole('button', { name: 'Book' }));
+    expect(screen.queryByRole('button', { name: /11:30/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Book' })).not.toBeInTheDocument();
+    expect(get).not.toHaveBeenCalledWith(expect.stringContaining('/counselors/slots'));
     expect(post).not.toHaveBeenCalled();
-    expect(screen.queryByRole('dialog', { name: /confirm your session/i })).not.toBeInTheDocument();
+    click(screen.getByRole('button', { name: /sign up for the newsletter/i }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 });
