@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { config } from "../../config";
 import { cn } from "../../lib/cn";
 import { spring, tween } from "../../lib/motion";
+import { useKeyboardState } from "../../hooks/useKeyboardInset";
 import { useScrollTopOnChange } from "../../lib/a11y";
 import { Avatar, CrisisBanner, IconButton, PresenceSwap, useToast } from "../ui";
 import { hapticTap, setStatusBarTheme, registerBackHandler, isNativeApp } from "../../lib/native";
@@ -82,6 +83,12 @@ export function DashboardLayout(props: DashboardLayoutProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { toast } = useToast();
 
+  // WriteMindly is a focused chat. On phones it takes the whole screen (no app
+  // header, crisis strip or tab bar - the chat has its own bar and a Helplines
+  // entry), and the page itself never scrolls: only the transcript does.
+  const chatMode = activeTab === "writemindly";
+  const keyboard = useKeyboardState(chatMode);
+
   // The route change and the sign-out must land in the same render. React
   // Router navigates inside a transition, so a plain logout() (an urgent
   // update) committed first and ProtectedRoute bounced the student to
@@ -138,7 +145,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
 
   /* ------------------------------------------------------------- normal shell */
   return (
-    <div className="flex min-h-dvh bg-paper text-ink-800">
+    <div className={cn("flex bg-paper text-ink-800", chatMode ? "h-dvh overflow-hidden" : "min-h-dvh")}>
       {/* Desktop sidebar */}
       <aside className="sticky top-0 z-[var(--z-raised)] hidden h-dvh w-72 shrink-0 flex-col border-r border-ink-200/60 bg-card lg:flex">
         <button
@@ -290,15 +297,20 @@ export function DashboardLayout(props: DashboardLayoutProps) {
       </AnimatePresence>
 
       {/* Main column */}
-      <div className="relative flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Crisis banner - always reachable, calm not alarming */}
         <CrisisBanner
           onAction={() => navigate("/crisis")}
-          className="z-[var(--z-sticky)] shrink-0 pt-safe"
+          className={cn("z-[var(--z-sticky)] shrink-0 pt-safe", chatMode && "max-md:hidden")}
         />
 
         {/* Top bar */}
-        <header className="sticky top-0 z-[var(--z-sticky)] flex min-h-16 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-4 backdrop-blur-md sm:h-20 sm:px-8">
+        <header
+          className={cn(
+            "sticky top-0 z-[var(--z-sticky)] flex min-h-16 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-4 backdrop-blur-md sm:h-20 sm:px-8",
+            chatMode && "max-md:hidden",
+          )}
+        >
           <div className="flex items-center gap-3 lg:hidden">
             <IconButton
               label="Open menu"
@@ -341,11 +353,21 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         </header>
 
         {/* Scroll area */}
-        <main className="relative flex-1 px-4 py-5 pb-nav sm:px-6 sm:py-6 lg:px-10 lg:py-8 lg:pb-10">
+        <main
+          className={cn(
+            "relative flex-1",
+            // pb-nav is an unlayered class, so it would beat max-md:p-0; keep it off the chat.
+            chatMode
+              ? "flex min-h-0 flex-col p-0 md:px-6 md:pb-[calc(var(--bottom-nav-height)+var(--safe-area-bottom))] md:pt-4 lg:px-10 lg:pb-6"
+              : "px-4 py-5 pb-nav sm:px-6 sm:py-6 lg:px-10 lg:py-8 lg:pb-10",
+          )}
+          // iOS Safari draws the keyboard over the page. Lift the chat above it.
+          style={chatMode && keyboard.inset > 0 ? { paddingBottom: keyboard.inset } : undefined}
+        >
           <h1 className="sr-only">
             {menuItems.find((m) => m.id === activeTab)?.label ?? "Dashboard"}
           </h1>
-          <div className="mx-auto max-w-6xl">
+          <div className={cn("mx-auto max-w-6xl", chatMode && "flex min-h-0 w-full flex-1 flex-col")}>
             <PresenceSwap>
               <motion.div
                 key={activeTab}
@@ -353,6 +375,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={tween.base}
+                className={chatMode ? "flex min-h-0 flex-1 flex-col" : undefined}
               >
                 {children}
               </motion.div>
@@ -364,7 +387,10 @@ export function DashboardLayout(props: DashboardLayoutProps) {
       {/* Mobile bottom nav */}
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-[var(--z-nav)] flex items-stretch justify-around border-t border-ink-200/70 bg-card/95 px-1 pb-[calc(0.375rem+var(--safe-area-bottom))] pt-1.5 backdrop-blur-md lg:hidden"
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-[var(--z-nav)] flex items-stretch justify-around border-t border-ink-200/70 bg-card/95 px-1 pb-[calc(0.375rem+var(--safe-area-bottom))] pt-1.5 backdrop-blur-md lg:hidden",
+          chatMode && (keyboard.open ? "hidden" : "max-md:hidden"),
+        )}
       >
         {menuItems
           .filter((item) => bottomNavIds.includes(item.id))
