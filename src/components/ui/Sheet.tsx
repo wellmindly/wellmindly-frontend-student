@@ -94,8 +94,11 @@ export function Sheet({
   useEffect(() => {
     if (open) openedAt.current = Date.now();
   }, [open]);
-  const closeFromTap = () => {
-    if (Date.now() - openedAt.current < SHEET_OPEN_GUARD_MS) return;
+  const closeFromTap = (e?: { detail?: number }) => {
+    // Keyboard-activated clicks (Enter/Space) report detail === 0: never ignore
+    // those, so keyboard and screen-reader users can close immediately.
+    const fromKeyboard = e?.detail === 0;
+    if (!fromKeyboard && Date.now() - openedAt.current < SHEET_OPEN_GUARD_MS) return;
     onClose();
   };
 

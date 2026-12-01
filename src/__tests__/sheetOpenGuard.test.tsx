@@ -12,8 +12,8 @@ describe('Sheet open guard', () => {
   it('ignores a backdrop or close tap that lands right after it opens', () => {
     const onClose = vi.fn();
     render(<Sheet open onClose={onClose} title="Confirm">body</Sheet>);
-    fireEvent.click(scrim());
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(scrim(), { detail: 1 });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }), { detail: 1 });
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -21,8 +21,8 @@ describe('Sheet open guard', () => {
     const onClose = vi.fn();
     render(<Sheet open onClose={onClose} title="Confirm">body</Sheet>);
     vi.setSystemTime(Date.now() + SHEET_OPEN_GUARD_MS + 1);
-    fireEvent.click(scrim());
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(scrim(), { detail: 1 });
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }), { detail: 1 });
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
@@ -31,7 +31,14 @@ describe('Sheet open guard', () => {
     const { rerender } = render(<Sheet open={false} onClose={onClose} title="Confirm">body</Sheet>);
     vi.setSystemTime(Date.now() + 5000);
     rerender(<Sheet open onClose={onClose} title="Confirm">body</Sheet>);
-    fireEvent.click(scrim());
+    fireEvent.click(scrim(), { detail: 1 });
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('never ignores a keyboard-activated Close (detail 0), even right after opening', () => {
+    const onClose = vi.fn();
+    render(<Sheet open onClose={onClose} title="Confirm">body</Sheet>);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }), { detail: 0 });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
