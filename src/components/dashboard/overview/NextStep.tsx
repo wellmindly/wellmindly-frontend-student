@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { Card, Button } from "../../ui";
-import { ClipboardList, Smile, Compass } from "lucide-react";
+import { ClipboardList, CalendarCheck } from "lucide-react";
 import { formatRelative } from "../../../lib/format";
 import type { LatestResult } from "../../../types/student";
 import { useNow } from "../../../hooks/useNow";
@@ -9,127 +8,97 @@ export interface NextStepProps {
   dailyMood: number | null;
   latestResult: LatestResult | null;
   onStartScreening: () => void;
-  onExploreDiscover: () => void;
+  onBookSession: () => void;
 }
 
-// Re-check after 14 days so the wellbeing trajectory stays current.
+// Suggest a fresh check-in after 14 days so the trend stays current.
 const STALE_AFTER_DAYS = 14;
 
-interface Step {
-  tone: "primary" | "teal" | "sage";
+export interface NextAction {
   title: string;
   support: string;
-  ctaLabel: string | null;
-  onCtaClick: (() => void) | null;
-  icon: ReactNode;
-  iconBg: string;
+  cta: string;
+  kind: "talk" | "checkin";
+}
+
+/**
+ * Picks the single next-best action, or null. Null is a real answer: if nothing
+ * is due the card does not render, rather than saying "you're up to date".
+ * Only offered once today's mood is logged, so the hero stays the one ask.
+ */
+export function pickNextAction(
+  dailyMood: number | null,
+  latestResult: LatestResult | null,
+  now: number,
+): NextAction | null {
+  if (dailyMood === null) return null;
+
+  if (dailyMood <= 2) {
+    return {
+      kind: "talk",
+      title: "Want to talk it through?",
+      support: "Pick a time with a counselor. You get a meeting link once it's confirmed.",
+      cta: "Book a session",
+    };
+  }
+  if (latestResult === null) {
+    return {
+      kind: "checkin",
+      title: "Take the 2-minute check-in",
+      support: "Six short questions. It gives your trends something to follow.",
+      cta: "Start",
+    };
+  }
+  const age = now - new Date(latestResult.date).getTime();
+  if (age > STALE_AFTER_DAYS * 864e5) {
+    return {
+      kind: "checkin",
+      title: "Time for a fresh check-in?",
+      support: `Your last one was ${formatRelative(latestResult.date)}. Two minutes, six questions.`,
+      cta: "Start",
+    };
+  }
+  return null;
 }
 
 export function NextStep({
   dailyMood,
   latestResult,
   onStartScreening,
-  onExploreDiscover,
+  onBookSession,
 }: NextStepProps) {
   const now = useNow(5 * 60_000);
-  const isStale =
-    latestResult !== null &&
-    now - new Date(latestResult.date).getTime() > STALE_AFTER_DAYS * 864e5;
+  const action = pickNextAction(dailyMood, latestResult, now);
+  if (!action) return null;
 
-  const step = pickStep();
-
-  function pickStep(): Step {
-    if (latestResult === null) {
-      // Home's CTA opens the Emotional check-in (TESTS.checkin, six items) - the
-      // Assessments tab's same-named button opens the five-item Wellbeing
-      // check-in instead. Count the questions the student will actually be asked.
-      return {
-        tone: "primary",
-        title: "You haven't done a wellbeing snapshot yet",
-        support: "Two minutes, six questions. It gives the chart below something to plot.",
-        ctaLabel: "Start the check-in",
-        onCtaClick: onStartScreening,
-        icon: <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />,
-        iconBg: "bg-plum-100",
-      };
-    }
-    if (isStale) {
-      return {
-        tone: "primary",
-        title: `Your last snapshot was ${formatRelative(latestResult.date)}`,
-        support: "Things change. Re-taking it is how the trajectory below stays true.",
-        ctaLabel: "Take it again",
-        onCtaClick: onStartScreening,
-        icon: <ClipboardList className="h-5 w-5 text-plum" aria-hidden="true" />,
-        iconBg: "bg-plum-100",
-      };
-    }
-    if (dailyMood === null) {
-      return {
-        tone: "teal",
-        title: "Start with today: one tap, no reading",
-        support: "Your daily mood takes one tap and builds the mosaic further down this page.",
-        ctaLabel: null,
-        onCtaClick: null,
-        icon: <Smile className="h-5 w-5 text-teal" aria-hidden="true" />,
-        iconBg: "bg-teal-100",
-      };
-    }
-    return {
-      tone: "sage",
-      title: "You're up to date. Nothing is overdue.",
-      support: "Quizzes, journalling and peer circles are all in Discover whenever you want them.",
-      ctaLabel: "Explore Discover",
-      onCtaClick: onExploreDiscover,
-      icon: <Compass className="h-5 w-5 text-sage-600" aria-hidden="true" />,
-      iconBg: "bg-sage-100",
-    };
-  }
-  const { tone, title, support, ctaLabel, onCtaClick, icon, iconBg } = step;
-  const eyebrow = "Next";
+  const Icon = action.kind === "talk" ? CalendarCheck : ClipboardList;
 
   return (
     <section aria-labelledby="next-step-heading">
-      <Card tone={tone} padding="md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div
-              className={`h-10 w-10 shrink-0 rounded-xl flex items-center justify-center ${iconBg}`}
-            >
-              {icon}
-            </div>
-
-            <div>
-              <span className="text-2xs font-bold uppercase tracking-widest text-ink-500 block mb-0.5">
-                {eyebrow}
-              </span>
-              {/* The id sits on the h2, not the eyebrow: the landmark's name has to be
-                  the recommendation itself, not the word "Next". */}
-              <h2
-                id="next-step-heading"
-                className="text-base font-bold text-ink-900 leading-snug"
-              >
-                {title}
-              </h2>
-              <p className="text-xs text-ink-600 mt-1 leading-relaxed max-w-xl">
-                {support}
-              </p>
-            </div>
+      <Card padding="sm" tone={action.kind === "talk" ? "teal" : "default"}>
+        <div className="flex items-center gap-3.5">
+          <span
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+              action.kind === "talk" ? "bg-teal-100 text-teal-700" : "bg-plum-100 text-plum"
+            }`}
+          >
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="next-step-heading" className="text-base font-bold leading-snug text-ink-900">
+              {action.title}
+            </h2>
+            <p className="mt-0.5 text-sm leading-snug text-ink-600">{action.support}</p>
           </div>
-
-          {ctaLabel && onCtaClick && (
-            <div className="shrink-0 self-start sm:self-center pl-13 sm:pl-0">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={onCtaClick}
-                className="whitespace-nowrap"
-              >
-                {ctaLabel} &rarr;
-              </Button>
-            </div>
-          )}
         </div>
+        <Button
+          variant="primary"
+          size="md"
+          className="mt-3 w-full sm:w-auto"
+          onClick={action.kind === "talk" ? onBookSession : onStartScreening}
+        >
+          {action.cta}
+        </Button>
       </Card>
     </section>
   );

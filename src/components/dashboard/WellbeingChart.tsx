@@ -97,15 +97,13 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
 
   return (
     <section aria-labelledby="wellbeing-chart-heading">
-      <Card padding="lg">
-        <div className="flex items-center justify-between mb-8">
+      <Card padding="sm" className="sm:p-6">
+        <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id="wellbeing-chart-heading" className="text-xl font-black text-ink-900">
-              Well-being Trajectory
+            <h2 id="wellbeing-chart-heading" className="text-base font-bold text-ink-900">
+              Check-in scores
             </h2>
-            <p className="text-ink-500 font-medium text-sm mt-1">
-              Historical scores based on check-ins
-            </p>
+            <p className="mt-0.5 text-sm text-ink-600">How your check-ins have moved over time</p>
             {uniqueTitles.length > 1 && (
               <p className="text-2xs text-ink-500 mt-1 font-medium">
                 Includes: {uniqueTitles.join(", ")}
@@ -113,7 +111,7 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
             )}
           </div>
           <Button variant="ghost" size="sm" onClick={onViewDetails}>
-            View Details
+            My results
           </Button>
         </div>
 
@@ -134,7 +132,7 @@ export function WellbeingChart({ timeline, onViewDetails }: WellbeingChartProps)
           />
         ) : (
           <>
-            <div className="w-full h-64 relative flex items-end justify-between pl-8 pb-6 pr-4">
+            <div className="w-full h-52 relative flex items-end justify-between pl-8 pb-6 pr-4">
               {/* Y-Axis Labels */}
               <div className="absolute left-0 top-0 bottom-6 flex flex-col justify-between text-xs font-bold text-ink-500">
                 <span>100</span>
