@@ -23,6 +23,7 @@ import { AssessmentsTab } from "../components/dashboard/AssessmentsTab";
 import { TalkNoteBoard } from "../components/talk/TalkNoteBoard";
 import { TalkRoomList } from "../components/talk/TalkRoomList";
 import { useDashboard } from "../hooks/useDashboard";
+import { TalkMindlyTab } from "../components/dashboard/TalkMindlyTab";
 import { TESTS, loadAll } from "../components/discover/types";
 
 const noop = () => {};
@@ -244,5 +245,49 @@ describe("useDashboard load status and quiz save retry", () => {
     expect(post.mock.calls[1][1]).toEqual(firstBody);
     await waitFor(() => expect(loadAll().values).toBeUndefined());
     await waitFor(() => expect(result.current.discoverResultData?.resultId).toBe("res1"));
+  });
+
+  it("a double click on Retry sends one submission, and none after it worked", async () => {
+    get.mockResolvedValue({ data: { checkin: null, checkins: [], timeline: [], latestResult: null } });
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    post.mockRejectedValueOnce(new Error("offline"));
+    const test = TESTS.values;
+    await act(async () => {
+      await result.current.finishDiscoverTest("values", test, test.pairs!.map(() => "A"));
+    });
+    let resolveRetry: (v: unknown) => void = () => {};
+    post.mockImplementationOnce(() => new Promise((r) => { resolveRetry = r; }));
+    const retry = await screen.findByRole("button", { name: "Retry" });
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+    expect(post).toHaveBeenCalledTimes(2); // original + one retry
+    await act(async () => { resolveRetry({ data: { id: "res1", aiFeedback: null } }); });
+    fireEvent.click(retry);
+    expect(post).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("TalkMindly profile load failures", () => {
+  const get = api.get as unknown as ReturnType<typeof vi.fn>;
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <MemoryRouter><ToastProvider>{children}</ToastProvider></MemoryRouter>
+  );
+  beforeEach(() => vi.clearAllMocks());
+
+  it.each([[403], [408], [429], [400], [500], [undefined]])(
+    "status %s shows the error state with Try again, not onboarding",
+    async (status) => {
+      get.mockRejectedValue(status ? { response: { status } } : new Error("network"));
+      render(<TalkMindlyTab />, { wrapper });
+      expect(await screen.findByRole("alert")).toHaveTextContent(/couldn't load TalkMindly/i);
+      expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
+    },
+  );
+
+  it("404 means no profile yet and continues to onboarding", async () => {
+    get.mockRejectedValue({ response: { status: 404 } });
+    render(<TalkMindlyTab />, { wrapper });
+    await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+    expect(screen.queryByText(/couldn't load TalkMindly/i)).not.toBeInTheDocument();
   });
 });

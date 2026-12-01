@@ -519,6 +519,11 @@ export function useDashboard() {
     if (saved) return;
     saveResult(id, res);
     const body = failedSubmitRef.current;
+    // One save at a time, and none after it has worked. The toast's Retry button
+    // stays clickable while it animates out, so a quick double click used to send
+    // the same submission twice.
+    let inFlight = false;
+    let done = false;
     const offerRetry = () => {
       toast("We couldn't save this result to your account. Your answers are kept.", {
         tone: "error",
@@ -528,6 +533,8 @@ export function useDashboard() {
     offerRetry();
 
     async function retrySave(quizId: string, saved: SavedResult, payload: Record<string, unknown>) {
+      if (inFlight || done) return;
+      inFlight = true;
       try {
         const response = await api.post("/quizzes/submit", payload);
         // Saved: drop the browser copy so the next visit does not post it twice.
@@ -548,10 +555,13 @@ export function useDashboard() {
         );
         trackEvent("quiz_completed", { quiz_category: String(payload.quizCategory ?? "") });
         fetchResults();
+        done = true;
         toast("Saved to your account.", { tone: "success" });
       } catch (err) {
         console.error("Retry of Discover result save failed:", err);
         offerRetry();
+      } finally {
+        inFlight = false;
       }
     }
   };

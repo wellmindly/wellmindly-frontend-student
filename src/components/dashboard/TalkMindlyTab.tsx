@@ -98,13 +98,13 @@ export function TalkMindlyTab() {
       }
     } catch (err) {
       console.error("Failed to load talk profile:", err);
-      // A transport or server failure says nothing about whether the student has
-      // a profile; dropping them on the terms screen made returning students think
-      // their nickname was gone. Only a definite client error (no profile yet)
-      // continues to onboarding.
+      // Only a definite "no profile yet" (404) continues to onboarding. Anything
+      // else - offline, 5xx, 403, 408, 429 - says nothing about whether the
+      // student has a profile, and dropping a returning student on the terms
+      // screen made them think their nickname was gone.
       const status = (err as { response?: { status?: number } })?.response?.status;
-      if (status === undefined || status >= 500) setProfileLoadFailed(true);
-      else setActiveScreen("onboarding-terms");
+      if (status === 404) setActiveScreen("onboarding-terms");
+      else setProfileLoadFailed(true);
     } finally {
       setLoadingProfile(false);
     }
