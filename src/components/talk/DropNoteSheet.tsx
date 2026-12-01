@@ -31,7 +31,7 @@ export function DropNoteSheet({
     <Sheet
       open={isOpen}
       onClose={onClose}
-      title="Drop a note"
+      title="Write a note"
       size="sm"
       footer={
         <Button
@@ -43,7 +43,7 @@ export function DropNoteSheet({
           disabled={!noteContent.trim()}
           leadingIcon={<Send className="w-4 h-4" />}
         >
-          Drop note
+          Post note
         </Button>
       }
     >
