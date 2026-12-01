@@ -1,9 +1,9 @@
 export { TodayCard } from "./TodayCard";
-export { NextStep } from "./NextStep";
+export { NextStep, pickNextAction } from "./NextStep";
 export { MoodMosaic } from "./MoodMosaic";
-export { QuickActions } from "./QuickActions";
+export { WeekStrip, lastSevenDays } from "./WeekStrip";
 
 export type { TodayCardProps } from "./TodayCard";
-export type { NextStepProps } from "./NextStep";
+export type { NextStepProps, NextAction } from "./NextStep";
 export type { MoodMosaicProps } from "./MoodMosaic";
-export type { QuickActionsProps } from "./QuickActions";
+export type { WeekStripProps } from "./WeekStrip";

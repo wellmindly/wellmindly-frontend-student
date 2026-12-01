@@ -63,22 +63,17 @@ describe('NextStep follows the clock', () => {
     score: 20, maxScore: 30, classification: 'ok', aiFeedback: null, answers: null,
     date: new Date(T0 - daysAgo * 864e5).toISOString(), quizTitle: 'Check-in',
   });
-  const props = { dailyMood: 3, onStartScreening: () => {}, onExploreDiscover: () => {} };
+  const props = { dailyMood: 3, onStartScreening: () => {}, onBookSession: () => {} };
 
-  it('shows up to date for a recent result, stale after 14 days pass', () => {
-    render(<NextStep {...props} latestResult={result(13.99)} />);
-    expect(screen.getByText(/you're up to date/i)).toBeInTheDocument();
+  it('shows nothing for a recent result, suggests a fresh check-in after 14 days pass', () => {
+    const { container } = render(<NextStep {...props} latestResult={result(13.99)} />);
+    expect(container).toBeEmptyDOMElement();
     act(() => { vi.advanceTimersByTime(30 * min); });
-    expect(screen.getByText(/your last snapshot was/i)).toBeInTheDocument();
+    expect(screen.getByText(/time for a fresh check-in/i)).toBeInTheDocument();
   });
 
   it('prompts for a first check-in when there is no result', () => {
     render(<NextStep {...props} latestResult={null} />);
-    expect(screen.getByText(/haven't done a wellbeing snapshot/i)).toBeInTheDocument();
-  });
-
-  it('asks for today\'s mood when the result is fresh and no mood is set', () => {
-    render(<NextStep {...props} dailyMood={null} latestResult={result(1)} />);
-    expect(screen.getByText(/start with today/i)).toBeInTheDocument();
+    expect(screen.getByText(/take the 2-minute check-in/i)).toBeInTheDocument();
   });
 });

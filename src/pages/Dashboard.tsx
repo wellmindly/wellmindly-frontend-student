@@ -68,10 +68,9 @@ export function Dashboard() {
             resultsData={db.resultsData}
             onDailyCheckin={db.handleDailyCheckin}
             onRequestCheckin={() => db.setShowCheckinPopup(true)}
-            onExploreDiscover={() => db.setActiveTab("discover")}
             onViewAssessments={() => db.setActiveTab("assessments")}
             onStartScreening={() => db.setActiveTab("checkin")}
-            onComingSoonClick={openFeature}
+            onBookSession={() => openFeature("sessionbooking")}
           />
         )}
 
