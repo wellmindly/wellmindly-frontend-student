@@ -2,7 +2,6 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import api from "../services/api";
-import { moodByRating } from "../lib/mood";
 import { bandFor } from "../lib/wellbeing";
 import { emotionalLabelFor } from "../lib/checkinCopy";
 import { useToast } from "../components/ui";
@@ -128,10 +127,7 @@ export function useDashboard() {
   // ── Daily check-in ───────────────────────────────────────
   const [dailyMood, setDailyMood] = useState<number | null>(null);
   const [historicalCheckins, setHistoricalCheckins] = useState<any[]>([]);
-  const [showCheckinModal, setShowCheckinModal] = useState(false);
   const [showCheckinPopup, setShowCheckinPopup] = useState(false);
-  const [checkinMessage, setCheckinMessage] = useState("");
-  const [checkinTitle, setCheckinTitle] = useState("");
 
   // ── Quiz results / trajectory ────────────────────────────
   const [resultsData, setResultsData] = useState<any>(null);
@@ -720,10 +716,9 @@ export function useDashboard() {
       await api.post("/students/me/daily-checkin", { rating });
       fetchCheckins();
 
-      const { title, message } = moodByRating(rating).affirmation;
-      setCheckinMessage(message);
-      setCheckinTitle(title);
-      setShowCheckinModal(true);
+      // Feedback is the reflection line on the Home hero plus this small toast.
+      // It used to open a second blocking sheet with a "Got it" button.
+      toast("Check-in saved.", { tone: "success", duration: 2500 });
     } catch (err) {
       console.error("Failed to save daily check-in:", err);
       // The mood was shown optimistically. Leaving it there after the save
@@ -761,12 +756,8 @@ export function useDashboard() {
     // daily check-in
     dailyMood,
     handleDailyCheckin,
-    showCheckinModal,
-    setShowCheckinModal,
     showCheckinPopup,
     setShowCheckinPopup,
-    checkinTitle,
-    checkinMessage,
     historicalCheckins,
     fetchCheckins,
     moodStatus,

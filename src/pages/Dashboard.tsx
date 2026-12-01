@@ -25,7 +25,6 @@ const DiscoverTab = lazy(() => loadTabs.discover().then((m) => ({ default: m.Dis
 const WriteMindlyTab = lazy(() => loadTabs.writemindly().then((m) => ({ default: m.WriteMindlyTab })));
 const TalkMindlyTab = lazy(() => loadTabs.talkmindly().then((m) => ({ default: m.TalkMindlyTab })));
 const CounselorBookingView = lazy(() => loadTabs.booking().then((m) => ({ default: m.CounselorBookingView })));
-const CheckinModal = lazy(() => import("../components/dashboard/CheckinModal").then((m) => ({ default: m.CheckinModal })));
 const ReportDetailModal = lazy(() => import("../components/dashboard/ReportDetailModal").then((m) => ({ default: m.ReportDetailModal })));
 const ComingSoonModal = lazy(() => import("../components/dashboard/ComingSoonModal").then((m) => ({ default: m.ComingSoonModal })));
 
@@ -157,16 +156,6 @@ export function Dashboard() {
         onClose={() => db.setShowCheckinPopup(false)}
         onSelect={db.handleDailyCheckin}
       />
-
-      <MountOnFirstUse when={db.showCheckinModal}>
-      <CheckinModal
-        show={db.showCheckinModal}
-        onClose={() => db.setShowCheckinModal(false)}
-        title={db.checkinTitle}
-        message={db.checkinMessage}
-        mood={db.dailyMood}
-      />
-      </MountOnFirstUse>
 
       <MountOnFirstUse when={db.selectedReport !== null}>
       <ReportDetailModal

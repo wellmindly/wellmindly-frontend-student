@@ -90,7 +90,7 @@ export function RepliesDrawer({
           <div className="space-y-3">
             {selectedNote.replies.length === 0 ? (
               <div className="text-center py-10 text-ink-500 text-xs">
-                No replies yet. Be the first to drop a kind reply.
+                No replies yet. Be the first to reply.
               </div>
             ) : (
               selectedNote.replies.map((reply) => {
