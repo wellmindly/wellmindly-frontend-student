@@ -362,7 +362,7 @@ export function ResultView({
         : 'text-rose-700 bg-rose-50 border-rose-200';
       return { lead: (
         <div className="space-y-5">
-          <div className="flex items-end justify-between gap-4 rounded-2xl border border-ink-200/70 bg-ink-50 p-4">
+          <div className="flex items-end justify-between gap-4 rounded-2xl border border-ink-200/70 bg-ink-50 p-3 sm:p-4">
             <div>
               <span className="mb-1.5 block text-2xs font-bold uppercase tracking-widest text-ink-400">
                 Where this sits
@@ -436,9 +436,9 @@ export function ResultView({
     <Card
       ref={reportRef}
       id="printable-report-card"
-      padding="md"
+      padding="sm"
       elevation="floating"
-      className="space-y-4 overflow-hidden"
+      className="space-y-3 overflow-hidden sm:space-y-4 sm:p-6"
     >
       {/* Printable page header */}
       <div className="mb-6 hidden border-b border-ink-200 pb-4 print:block">
