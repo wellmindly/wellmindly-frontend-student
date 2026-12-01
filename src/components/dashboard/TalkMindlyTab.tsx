@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
+import { ErrorState } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
 import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES, containsProfanity } from "../talk/types";
@@ -14,6 +15,7 @@ import { trackEvent } from "../../lib/analytics";
 export function TalkMindlyTab() {
   const [profile, setProfile] = useState<TalkProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
+  const [profileLoadFailed, setProfileLoadFailed] = useState(false);
   const [activeScreen, setActiveScreen] = useState<
     "onboarding-terms" | "onboarding-profile" | "room-list" | "room-detail"
   >("room-list");
@@ -38,6 +40,7 @@ export function TalkMindlyTab() {
   const [roomsError, setRoomsError] = useState(false);
   const [notes, setNotes] = useState<TalkNote[]>([]);
   const [loadingNotes, setLoadingNotes] = useState(false);
+  const [notesError, setNotesError] = useState(false);
   const [sortOrder, setSortOrder] = useState<"recent" | "interactive">("recent");
 
   // Post / Drop Note State
@@ -70,6 +73,7 @@ export function TalkMindlyTab() {
   const fetchProfile = async () => {
     try {
       setLoadingProfile(true);
+      setProfileLoadFailed(false);
       const response = await api.get("/talk/profile");
       // GET /talk/profile responds with the profile fields at the top level, not
       // wrapped in { profile }. Reading only the wrapped shape meant `prof` was
@@ -94,7 +98,13 @@ export function TalkMindlyTab() {
       }
     } catch (err) {
       console.error("Failed to load talk profile:", err);
-      setActiveScreen("onboarding-terms");
+      // A transport or server failure says nothing about whether the student has
+      // a profile; dropping them on the terms screen made returning students think
+      // their nickname was gone. Only a definite client error (no profile yet)
+      // continues to onboarding.
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === undefined || status >= 500) setProfileLoadFailed(true);
+      else setActiveScreen("onboarding-terms");
     } finally {
       setLoadingProfile(false);
     }
@@ -136,11 +146,13 @@ export function TalkMindlyTab() {
   const fetchNotes = async (roomId: string) => {
     try {
       setLoadingNotes(true);
+      setNotesError(false);
       const response = await api.get(`/talk/rooms/${roomId}/notes?sort=${sortOrder}`);
       const list = Array.isArray(response.data) ? response.data : (response.data?.notes || []);
       if (currentRoomIdRef.current === roomId) setNotes(list);
     } catch (err) {
       console.error("Failed to load notes:", err);
+      if (currentRoomIdRef.current === roomId) setNotesError(true);
     } finally {
       setLoadingNotes(false);
     }
@@ -421,6 +433,16 @@ export function TalkMindlyTab() {
     );
   }
 
+  if (profileLoadFailed) {
+    return (
+      <ErrorState
+        title="We couldn't load TalkMindly"
+        description="Your nickname and notes are safe. Check your connection and try again."
+        onRetry={fetchProfile}
+      />
+    );
+  }
+
   if (activeScreen === "onboarding-terms") {
     return <TalkTermsScreen onAcceptTerms={handleAcceptTerms} />;
   }
@@ -466,6 +488,8 @@ export function TalkMindlyTab() {
         sortOrder={sortOrder}
         setSortOrder={setSortOrder}
         loadingNotes={loadingNotes}
+        notesError={notesError}
+        onRetryNotes={() => selectedRoom && fetchNotes(selectedRoom.id)}
         notes={notes}
         onReact={handleReact}
         onSelectNote={(note) => setSelectedNote(note)}

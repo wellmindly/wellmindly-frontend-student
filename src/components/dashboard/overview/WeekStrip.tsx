@@ -2,6 +2,8 @@ import { MOODS, moodByRating } from "../../../lib/mood";
 import { dayKey } from "../../../lib/format";
 import { cn } from "../../../lib/cn";
 import { ChevronDown } from "lucide-react";
+import { Card, ErrorState, Skeleton } from "../../ui";
+import type { LoadStatus } from "../../../lib/loadStatus";
 import type { DailyCheckinRow } from "../../../types/student";
 
 export interface WeekStripProps {
@@ -10,6 +12,8 @@ export interface WeekStripProps {
   open: boolean;
   onToggle: () => void;
   controlsId: string;
+  status?: LoadStatus;
+  onRetry?: () => void;
 }
 
 /** Last row for a day wins: it is the rating the student meant. */
@@ -33,7 +37,40 @@ const WEEKDAY_LONG = new Intl.DateTimeFormat("en-US", { weekday: "long" });
  * A quiet seven-day strip. The whole card is one button that opens the trends
  * section, so there is a single obvious tap and no tiny per-day targets.
  */
-export function WeekStrip({ historicalCheckins, open, onToggle, controlsId }: WeekStripProps) {
+export function WeekStrip({
+  historicalCheckins,
+  open,
+  onToggle,
+  controlsId,
+  status = "ready",
+  onRetry,
+}: WeekStripProps) {
+  if (status === "loading") {
+    return (
+      <section aria-label="This week" aria-busy="true">
+        <Card padding="sm" className="sm:p-5">
+          <Skeleton className="h-5 w-24" />
+          <div className="mt-3 grid grid-cols-7 gap-1">
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="flex flex-col items-center gap-1.5">
+                <Skeleton circle className="h-8 w-8 sm:h-9 sm:w-9" />
+                <Skeleton className="h-3 w-3" />
+              </div>
+            ))}
+          </div>
+        </Card>
+      </section>
+    );
+  }
+  if (status === "error") {
+    return (
+      <section aria-label="This week">
+        <Card padding="sm" className="sm:p-5">
+          <ErrorState className="py-4" title="We couldn't load your week" onRetry={onRetry} />
+        </Card>
+      </section>
+    );
+  }
   const days = lastSevenDays(historicalCheckins);
   const summary = days
     .map((d) => `${WEEKDAY_LONG.format(d.date)} ${d.rating ? moodByRating(d.rating).label : "no check-in"}`)

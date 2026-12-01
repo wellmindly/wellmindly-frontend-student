@@ -71,6 +71,10 @@ export function Dashboard() {
             onViewAssessments={() => db.setActiveTab("assessments")}
             onStartScreening={() => db.setActiveTab("checkin")}
             onBookSession={() => openFeature("sessionbooking")}
+            moodStatus={db.moodStatus}
+            checkinsStatus={db.checkinsStatus}
+            resultsStatus={db.resultsStatus}
+            onRetry={db.retryHome}
           />
         )}
 
@@ -79,6 +83,8 @@ export function Dashboard() {
           <LazyBoundary><AssessmentsTab
             resultsData={db.resultsData}
             setSelectedReport={db.setSelectedReport}
+            resultsStatus={db.resultsStatus}
+            onRetry={db.retryResults}
             historyPage={db.historyPage}
             setHistoryPage={db.setHistoryPage}
             onExploreDiscover={() => db.setActiveTab("discover")}

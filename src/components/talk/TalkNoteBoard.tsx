@@ -11,7 +11,7 @@ import {
   Smile,
   PenLine,
 } from "lucide-react";
-import { SegmentedControl } from "../ui";
+import { SegmentedControl, ErrorState } from "../ui";
 import type { TalkRoom, TalkNote } from "./types";
 import { getAvatarEmoji } from "./types";
 
@@ -21,6 +21,8 @@ interface TalkNoteBoardProps {
   sortOrder: "recent" | "interactive";
   setSortOrder: (order: "recent" | "interactive") => void;
   loadingNotes: boolean;
+  notesError?: boolean;
+  onRetryNotes?: () => void;
   notes: TalkNote[];
   onReact: (noteId: string, type: string) => void;
   onSelectNote: (note: TalkNote) => void;
@@ -35,6 +37,8 @@ export function TalkNoteBoard({
   sortOrder,
   setSortOrder,
   loadingNotes,
+  notesError = false,
+  onRetryNotes,
   notes,
   onReact,
   onSelectNote,
@@ -89,6 +93,12 @@ export function TalkNoteBoard({
             <div className="flex justify-center py-20">
               <Loader2 className="w-8 h-8 text-plum-600 animate-spin" />
             </div>
+          ) : notesError ? (
+            <ErrorState
+              title="We couldn't load the notes"
+              description="This is on our side, not yours. Check your connection and try again."
+              onRetry={onRetryNotes}
+            />
           ) : notes.length === 0 ? (
             <div className="bg-card border border-ink-200/70 p-8 text-center rounded-3xl shadow-sm sm:p-12">
               <MessageSquare className="w-12 h-12 text-ink-400 mx-auto mb-4" aria-hidden="true" />
