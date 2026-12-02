@@ -62,24 +62,6 @@ export const ADJECTIVES = [
   "Calm", "Soft", "Thoughtful", "Friendly", "Brave", "Joyful"
 ];
 
-// A civility pre-check, not moderation. The server's AI safety pass
-// (`evaluateContentSafety`) is the real filter and it reads context; this list
-// only catches slurs and abuse where the word alone is enough to be sure.
-// Clinical and anatomical language is deliberately absent: a student
-// disclosing assault, sexuality or a body they are struggling with must not be
-// told their words are unfriendly. See B-044.
-const BANNED_WORDS = [
-  "fuck", "shit", "bitch", "asshole", "bastard", "cunt",
-  "nigger", "retard", "faggot", "whore", "slut",
-];
-
-export const containsProfanity = (text: string): boolean => {
-  const lower = text.toLowerCase();
-  return BANNED_WORDS.some((word) =>
-    new RegExp(`\\b${word}`, "i").test(lower),
-  );
-};
-
 export const getAvatarEmoji = (avId: string) => {
   return AVATARS.find((a) => a.id === avId)?.emoji || "🐼"; // guard-ignore
 };
