@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { WellbeingChart } from "./WellbeingChart";
-import { TodayCard, NextSessionCard, NextStep, MoodMosaic, WeekStrip, MoodReflection } from "./overview";
+import { TodayCard, NextSessionCard, NextStep, MoodMosaic, MoodTrend, WeekStrip, MoodReflection } from "./overview";
 import { formatFullDate } from "../../lib/format";
 import { scrollToElement } from "../../lib/a11y";
 import type { LoadStatus } from "../../lib/loadStatus";
@@ -119,6 +119,13 @@ export function OverviewTab({
           id={TRENDS_ID}
           className="space-y-4 lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0"
         >
+          <div className="lg:col-span-2">
+            <MoodTrend
+              historicalCheckins={historicalCheckins}
+              status={checkinsStatus}
+              onRetry={onRetry}
+            />
+          </div>
           <WellbeingChart
             timeline={resultsData?.timeline}
             onViewDetails={onViewAssessments}
