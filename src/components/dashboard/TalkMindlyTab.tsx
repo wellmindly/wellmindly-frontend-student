@@ -26,6 +26,23 @@ function newestReplyAt(note: TalkNote): string | undefined {
   return newest;
 }
 
+const NOTES_PAGE_SIZE = 30;
+
+/** The note as it looks after this student taps `type`: on becomes off and the other way round. */
+function toggleReaction(note: TalkNote, type: string): TalkNote {
+  const existingIdx = note.reactions.findIndex((r) => r.isMine && r.type === type);
+  const reactions = [...note.reactions];
+  let meTooCount = note.meTooCount;
+  if (existingIdx >= 0) {
+    reactions.splice(existingIdx, 1);
+    if (type === "METOO") meTooCount = Math.max(0, meTooCount - 1);
+  } else {
+    reactions.push({ id: "temp-" + Date.now(), isMine: true, type });
+    if (type === "METOO") meTooCount += 1;
+  }
+  return { ...note, reactions, meTooCount };
+}
+
 export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [profile, setProfile] = useState<TalkProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
@@ -61,6 +78,15 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [notes, setNotes] = useState<TalkNote[]>([]);
   const [loadingNotes, setLoadingNotes] = useState(false);
   const [notesError, setNotesError] = useState(false);
+  // The notes route pages with ?page=&limit=. A full page means there may be older notes.
+  const [hasOlderNotes, setHasOlderNotes] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [olderError, setOlderError] = useState(false);
+  const notesPageRef = useRef({ page: 1, size: NOTES_PAGE_SIZE });
+  // Bumped whenever the first page is (re)loaded, so a slow "older" response for a previous sort or room is dropped.
+  const notesGenRef = useRef(0);
+  // Reactions being saved, as "noteId:type". A second tap on one waits for the first to land.
+  const reactingRef = useRef<Set<string>>(new Set());
   const [sortOrder, setSortOrder] = useState<"recent" | "interactive">("recent");
 
   // Post / Drop Note State
@@ -191,6 +217,40 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
     );
   };
 
+  const resetPaging = (list: unknown[], size: number) => {
+    notesGenRef.current += 1;
+    notesPageRef.current = { page: 1, size };
+    setHasOlderNotes(list.length >= size);
+    setOlderError(false);
+  };
+
+  const fetchOlderNotes = async () => {
+    const room = selectedRoom;
+    if (!room || loadingOlder) return;
+    const gen = notesGenRef.current;
+    const { page, size } = notesPageRef.current;
+    setLoadingOlder(true);
+    setOlderError(false);
+    try {
+      const response = await api.get(
+        `/talk/rooms/${room.id}/notes?sort=${sortOrder}&limit=${size}&page=${page + 1}`,
+      );
+      const list: TalkNote[] = Array.isArray(response.data) ? response.data : response.data?.notes || [];
+      if (gen !== notesGenRef.current || currentRoomIdRef.current !== room.id) return;
+      notesPageRef.current = { page: page + 1, size };
+      setNotes((prev) => {
+        const have = new Set(prev.map((n) => n.id));
+        return [...prev, ...list.filter((n) => !have.has(n.id))];
+      });
+      setHasOlderNotes(list.length >= size);
+    } catch (err) {
+      console.error("Failed to load older notes:", err);
+      if (gen === notesGenRef.current) setOlderError(true);
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
+
   const fetchNotes = async (roomId: string) => {
     try {
       setLoadingNotes(true);
@@ -201,6 +261,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       const list = Array.isArray(response.data) ? response.data : (response.data?.notes || []);
       if (currentRoomIdRef.current === roomId) {
         setNotes(list);
+        resetPaging(list, pendingNoteRef.current ? 100 : NOTES_PAGE_SIZE);
         const wanted = pendingNoteRef.current;
         if (wanted) {
           pendingNoteRef.current = null;
@@ -320,6 +381,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       const fresh = await api.get(`/talk/rooms/${room.id}/notes?sort=${sortOrder}`);
       const freshNotes = Array.isArray(fresh.data) ? fresh.data : (fresh.data?.notes || []);
       setNotes(freshNotes);
+      resetPaging(freshNotes, NOTES_PAGE_SIZE);
 
       setTimeout(async () => {
         try {
@@ -327,6 +389,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
           const polledNotes = Array.isArray(polled.data) ? polled.data : (polled.data?.notes || []);
           if (polledNotes.length > 0 && currentRoomIdRef.current === room.id) {
             setNotes(polledNotes);
+            resetPaging(polledNotes, NOTES_PAGE_SIZE);
           }
         } catch (e) {
           console.error("Post-drop note poll failed:", e);
@@ -390,6 +453,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       const fresh = await api.get(`/talk/rooms/${selectedRoom.id}/notes?sort=${sortOrder}`);
       const freshNotes = Array.isArray(fresh.data) ? fresh.data : fresh.data?.notes || [];
       setNotes(freshNotes);
+      resetPaging(freshNotes, NOTES_PAGE_SIZE);
     } catch (err: any) {
       console.error("Failed to post reply:", err);
       const errMsg = apiErrorMessage(err, "Failed to post reply.");
@@ -412,42 +476,49 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   };
 
   const handleReact = async (noteId: string, type: string) => {
+    // One request per reaction at a time. The route toggles, so two quick taps would
+    // send add-then-remove (or the reverse) and the count on screen could end up
+    // different from what the server holds.
+    const key = `${noteId}:${type}`;
+    if (reactingRef.current.has(key)) return;
+    reactingRef.current.add(key);
+
     // The route answers { status: "added" | "removed" } and sends no reaction list back,
     // so this optimistic update is the only version of the count on screen. Keep the
     // pre-toggle notes and restore them if the write fails, rather than showing a
     // reaction the server never stored.
     const snapshot = notes;
 
-    setNotes((prevNotes) =>
-      prevNotes.map((note) => {
-        if (note.id !== noteId) return note;
-
-        const existingIdx = note.reactions.findIndex((r) => r.isMine && r.type === type);
-        const newReactions = [...note.reactions];
-        let newMeTooCount = note.meTooCount;
-
-        if (existingIdx >= 0) {
-          newReactions.splice(existingIdx, 1);
-          if (type === "METOO") newMeTooCount = Math.max(0, newMeTooCount - 1);
-        } else {
-          newReactions.push({ id: "temp-" + Date.now(), isMine: true, type });
-          if (type === "METOO") newMeTooCount += 1;
-        }
-
-        return {
-          ...note,
-          reactions: newReactions,
-          meTooCount: newMeTooCount,
-        };
-      })
-    );
+    setNotes((prevNotes) => prevNotes.map((note) => (note.id === noteId ? toggleReaction(note, type) : note)));
 
     try {
-      await api.post(`/talk/notes/${noteId}/react`, { type });
+      const response = await api.post(`/talk/notes/${noteId}/react`, { type });
+      // The server's answer is the truth: if the screen disagrees (the same reaction
+      // was toggled elsewhere), flip it back into line.
+      const status = response?.data?.status;
+      if (status === "added" || status === "removed") {
+        setNotes((prevNotes) =>
+          prevNotes.map((note) => {
+            if (note.id !== noteId) return note;
+            const mine = note.reactions.some((r) => r.isMine && r.type === type);
+            return mine === (status === "added") ? note : toggleReaction(note, type);
+          }),
+        );
+      }
     } catch (err) {
       console.error("Failed to send reaction:", err);
-      setNotes(snapshot);
+      setNotes((prevNotes) => {
+        // Put back only this note's reactions; other notes may have moved on meanwhile.
+        const before = snapshot.find((n) => n.id === noteId);
+        return before
+          ? prevNotes.map((n) =>
+              n.id === noteId ? { ...n, reactions: before.reactions, meTooCount: before.meTooCount } : n,
+            )
+          : prevNotes;
+      });
       showActionError(err, "We couldn't save that reaction. Please try again.");
+    } finally {
+      reactingRef.current.delete(key);
     }
   };
 
@@ -589,6 +660,10 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         notesError={notesError}
         onRetryNotes={() => selectedRoom && fetchNotes(selectedRoom.id)}
         notes={notes}
+        hasOlderNotes={hasOlderNotes}
+        loadingOlder={loadingOlder}
+        olderError={olderError}
+        onLoadOlder={fetchOlderNotes}
         onReact={handleReact}
         activity={activity?.items}
         onOpenActivity={openActivityNote}
