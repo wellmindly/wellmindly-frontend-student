@@ -13,6 +13,24 @@ export function getLocalTimeZone(): string | undefined {
   }
 }
 
+/**
+ * The time zone stored on the student's account, when it is a real choice:
+ * a valid IANA name other than the server default "UTC". Anything else returns
+ * undefined so callers fall back to the device zone.
+ */
+export function storedTimeZone(user: { timezone?: unknown } | null | undefined): string | undefined {
+  const tz = user?.timezone;
+  if (typeof tz !== "string") return undefined;
+  const name = tz.trim();
+  if (!name || name.toUpperCase() === "UTC" || name.toUpperCase() === "ETC/UTC") return undefined;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone: name });
+    return name;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Query params for the daily check-in GET; omitted entirely when unknown. */
 export function checkinTimezoneParams(): { timezone: string } | undefined {
   const timezone = getLocalTimeZone();

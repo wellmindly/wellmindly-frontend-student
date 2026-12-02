@@ -74,16 +74,16 @@ describe("summarizeMood", () => {
   });
   it("says most days when one mood holds a majority", () => {
     const rows = [daysAgo(0, 3), daysAgo(1, 3), daysAgo(2, 3), daysAgo(3, 4)];
-    expect(summarizeMood(buildMoodTrend(rows, NOW, "UTC"))).toBe("Most days this month you felt Okay.");
+    expect(summarizeMood(buildMoodTrend(rows, NOW, "UTC"))).toBe("Most days in the last 4 weeks you felt Okay.");
   });
   it("stays neutral without a majority or with a tie", () => {
     const plurality = [daysAgo(0, 3), daysAgo(1, 3), daysAgo(2, 4), daysAgo(3, 5), daysAgo(4, 1)];
     expect(summarizeMood(buildMoodTrend(plurality, NOW, "UTC"))).toBe(
-      "Okay was the mood you logged most this month.",
+      "Okay was the mood you logged most in the last 4 weeks.",
     );
     const tie = [daysAgo(0, 3), daysAgo(1, 3), daysAgo(2, 4), daysAgo(3, 4)];
     expect(summarizeMood(buildMoodTrend(tie, NOW, "UTC"))).toBe(
-      "Okay and Good showed up about equally often this month.",
+      "Okay and Good showed up about equally often in the last 4 weeks.",
     );
   });
 });
@@ -100,7 +100,7 @@ describe("MoodTrend", () => {
   it("shows the summary, the plain 7-day average and a text table of the days", () => {
     const rows = [daysAgo(0, 4), daysAgo(1, 3), daysAgo(2, 3), daysAgo(3, 3), daysAgo(10, 2)];
     render(<MoodTrend historicalCheckins={rows} now={NOW} timeZone="UTC" />);
-    expect(screen.getByTestId("mood-trend-summary")).toHaveTextContent("Most days this month you felt Okay.");
+    expect(screen.getByTestId("mood-trend-summary")).toHaveTextContent("Most days in the last 4 weeks you felt Okay.");
     expect(screen.getByText(/7-day average: 3\.3 of 5/)).toBeInTheDocument();
     const table = screen.getByRole("table", { name: /Daily mood for the last 28 days/ });
     expect(within(table).getAllByRole("row")).toHaveLength(1 + rows.length);

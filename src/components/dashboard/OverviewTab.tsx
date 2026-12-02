@@ -24,6 +24,8 @@ export interface OverviewTabProps {
   checkinsStatus?: LoadStatus;
   resultsStatus?: LoadStatus;
   onRetry?: () => void;
+  /** Account time zone for the mood trend; omitted means the device zone. */
+  timeZone?: string;
 }
 
 const TRENDS_ID = "home-trends";
@@ -49,6 +51,7 @@ export function OverviewTab({
   checkinsStatus = "ready",
   resultsStatus = "ready",
   onRetry,
+  timeZone,
 }: OverviewTabProps) {
   const [showTrends, setShowTrends] = useState(false);
   const opened = useRef(false);
@@ -124,6 +127,7 @@ export function OverviewTab({
               historicalCheckins={historicalCheckins}
               status={checkinsStatus}
               onRetry={onRetry}
+              timeZone={timeZone}
             />
           </div>
           <WellbeingChart

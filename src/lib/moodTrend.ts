@@ -129,12 +129,12 @@ export function summarizeMood(trend: MoodTrend): string | null {
       names.length === 2
         ? `${names[0]} and ${names[1]}`
         : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-    return `${joined} showed up about equally often this month.`;
+    return `${joined} showed up about equally often in the last 4 weeks.`;
   }
   const leader = leaders[0];
   return top * 2 > trend.count
-    ? `Most days this month you felt ${leader.label}.`
-    : `${leader.label} was the mood you logged most this month.`;
+    ? `Most days in the last 4 weeks you felt ${leader.label}.`
+    : `${leader.label} was the mood you logged most in the last 4 weeks.`;
 }
 
 /** "3.4" for display. */
