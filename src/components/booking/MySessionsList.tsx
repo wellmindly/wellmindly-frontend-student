@@ -2,7 +2,7 @@ import { Calendar as CalendarIcon, Check, Star, Video } from "lucide-react";
 import { Avatar, Badge, Button, ErrorState, Skeleton, buttonClasses } from "../ui";
 import { useNow } from "../../hooks/useNow";
 import { formatWhen, zoneLabel } from "./time";
-import { canJoinSession } from "./upcoming";
+import { canJoinSession, inJoinWindow } from "./upcoming";
 import type { BookedSession } from "./types";
 
 export interface MySessionsListProps {
@@ -50,6 +50,9 @@ export function MySessionsList({
     const upcoming = start > now;
     const diffMinutes = Math.floor((start - now) / MIN);
     const canJoin = canJoinSession(session, now) && !cancelled;
+    /* The window is open but the backend has sent no link (null or empty): say so
+       instead of showing a Join button that goes nowhere. */
+    const linkMissing = !canJoin && !cancelled && inJoinWindow(session, now);
     /* A session that has not happened yet cannot be rated: those scores feed the
        counselor's public rating. */
     const canGiveFeedback = !session.studentFeedback && !cancelled && now >= end;
@@ -60,10 +63,11 @@ export function MySessionsList({
       confirmed,
       upcoming,
       canJoin,
+      linkMissing,
       canGiveFeedback,
       canCancel: !cancelled && !completed && upcoming && diffMinutes >= 30,
       tooCloseToCancel: !cancelled && !completed && upcoming && diffMinutes < 30,
-      isCurrent: !cancelled && (upcoming || canJoin),
+      isCurrent: !cancelled && (upcoming || canJoin || linkMissing),
     };
   });
 
@@ -84,7 +88,7 @@ export function MySessionsList({
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold text-ink-900">{name}</p>
           <p className="text-xs text-ink-600">{formatWhen(session.startTime)}</p>
-          {r.confirmed && !r.cancelled && !r.canJoin && r.upcoming && (
+          {r.confirmed && !r.cancelled && !r.canJoin && !r.linkMissing && r.upcoming && (
             <p className="text-2xs text-ink-500">Join opens 10 minutes before</p>
           )}
           {r.tooCloseToCancel && !r.canJoin && (
@@ -106,6 +110,8 @@ export function MySessionsList({
               Join
             </a>
           )}
+
+          {r.linkMissing && <span className="text-2xs text-ink-500">Link not ready yet</span>}
 
           {r.canGiveFeedback && (
             <Button

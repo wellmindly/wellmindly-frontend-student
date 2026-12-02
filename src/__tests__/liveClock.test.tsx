@@ -58,6 +58,22 @@ describe('MySessionsList follows the clock', () => {
   });
 });
 
+describe('MySessionsList without a meeting link', () => {
+  it.each([null, ''])('shows "Link not ready yet" instead of a Join link when meetingLink is %j', (link) => {
+    renderList({ ...sessionAt(5), meetingLink: link as unknown as string });
+    expect(screen.getByText('Link not ready yet')).toBeInTheDocument();
+    expect(screen.queryByText('Join')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.queryByText(/join opens 10 minutes before/i)).not.toBeInTheDocument();
+  });
+
+  it('keeps the usual note before the window opens', () => {
+    renderList({ ...sessionAt(60), meetingLink: null as unknown as string });
+    expect(screen.queryByText('Link not ready yet')).not.toBeInTheDocument();
+    expect(screen.getByText(/join opens 10 minutes before/i)).toBeInTheDocument();
+  });
+});
+
 describe('NextStep follows the clock', () => {
   const result = (daysAgo: number): LatestResult => ({
     score: 20, maxScore: 30, classification: 'ok', aiFeedback: null, answers: null,
