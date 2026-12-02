@@ -2,6 +2,8 @@ import { BookOpen, ChevronRight, Loader2 } from "lucide-react";
 import type { TalkRoom, TalkProfile } from "./types";
 import { getAvatarEmoji } from "./types";
 import { EmptyState, ErrorState } from "../ui";
+import type { TalkActivityItem } from "../../lib/talkActivity";
+import { TalkReplyActivity } from "./TalkReplyActivity";
 
 interface TalkRoomListProps {
   profile: TalkProfile | null;
@@ -13,6 +15,9 @@ interface TalkRoomListProps {
   onSelectRoom: (room: TalkRoom) => void;
   /** Opens the nickname editor. Left out, the entry is not shown. */
   onChangeNickname?: () => void;
+  /** Own notes with replies not opened yet. Empty or absent: the row is not drawn. */
+  activity?: TalkActivityItem[];
+  onOpenActivity?: (item: TalkActivityItem) => void;
 }
 
 export function TalkRoomList({
@@ -23,6 +28,8 @@ export function TalkRoomList({
   onRetryRooms,
   onSelectRoom,
   onChangeNickname,
+  activity = [],
+  onOpenActivity,
 }: TalkRoomListProps) {
   return (
     <div className="mx-auto max-w-2xl space-y-4 text-left animate-fade-in">
@@ -49,6 +56,8 @@ export function TalkRoomList({
           </p>
         )}
       </header>
+
+      <TalkReplyActivity items={activity} onOpen={onOpenActivity} />
 
       {loadingRooms ? (
         <div className="flex justify-center py-20">

@@ -75,6 +75,8 @@ interface DashboardLayoutProps {
   logout: () => void;
   onLogoClick: () => void;
   onComingSoonClick?: (feature: FeatureId) => void;
+  /** Someone replied to one of the student's TalkMindly notes. Shown as a small still dot, never a count. */
+  talkHasNew?: boolean;
   /** A test or check-in question flow is open: on phones it takes the whole screen (no header, helpline strip or tab bar - the flow has its own bar, with Help). */
   testMode?: boolean;
   children: ReactNode;
@@ -188,6 +190,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
               item={item}
               active={activeTab === item.id}
               comingSoon={isComingSoon(item.id)}
+              dot={item.id === "talkmindly" && !!props.talkHasNew}
               onClick={() => handleNav(item.id)}
               layoutId="sidebarActive"
             />
@@ -259,6 +262,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                     item={item}
                     active={activeTab === item.id}
                     comingSoon={isComingSoon(item.id)}
+                    dot={item.id === "talkmindly" && !!props.talkHasNew}
                     onClick={() => handleNav(item.id, true)}
                     layoutId="drawerActive"
                   />
@@ -423,13 +427,14 @@ export function DashboardLayout(props: DashboardLayoutProps) {
           .map((item) => {
             const isActive = activeTab === item.id;
             const Icon = item.icon;
+            const hasDot = item.id === "talkmindly" && !!props.talkHasNew;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleNav(item.id)}
                 aria-current={isActive ? "page" : undefined}
-                aria-label={item.label}
+                aria-label={hasDot ? `${item.label}, new replies` : item.label}
                 className={cn(
                   "active-press relative flex min-h-12 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-2xl border-none bg-transparent px-0.5 py-1",
                   isActive ? "text-plum-700" : "text-ink-400",
@@ -444,6 +449,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                     />
                   )}
                   <Icon className={cn("relative h-5 w-5", isActive && "scale-110")} />
+                  {hasDot && <ReplyDot className="right-0.5 top-0.5" />}
                 </span>
                 {/* One line, always: a wrapping label made the bar uneven and pushed
                     the icons out of alignment across the five items. */}
@@ -472,12 +478,14 @@ function NavLink({
   item,
   active,
   comingSoon,
+  dot = false,
   onClick,
   layoutId,
 }: {
   item: MenuItem;
   active: boolean;
   comingSoon: boolean;
+  dot?: boolean;
   onClick: () => void;
   layoutId: string;
 }) {
@@ -507,12 +515,27 @@ function NavLink({
           active ? "text-plum-600" : "text-ink-400 group-hover:text-ink-600",
         )}
       />
-      <span className="relative flex-1">{item.label}</span>
+      <span className="relative flex-1">
+        {item.label}
+        {dot && <span className="sr-only">, new replies</span>}
+      </span>
+      {dot && <ReplyDot className="relative shrink-0" />}
       {comingSoon && (
         <span className="relative rounded-full bg-plum-100 px-2 py-0.5 text-2xs font-bold text-plum-700">
           Soon
         </span>
       )}
     </button>
+  );
+}
+
+/** A still dot: no pulse, no number. It says "there is something to read", nothing more. */
+function ReplyDot({ className }: { className?: string }) {
+  return (
+    <span
+      data-testid="talk-reply-dot"
+      aria-hidden="true"
+      className={cn("absolute h-2.5 w-2.5 rounded-full bg-plum-600 ring-2 ring-card", className)}
+    />
   );
 }

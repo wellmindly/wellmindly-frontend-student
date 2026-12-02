@@ -11,6 +11,8 @@ import {
 import { SegmentedControl, ErrorState } from "../ui";
 import type { TalkRoom, TalkNote } from "./types";
 import { getAvatarEmoji } from "./types";
+import type { TalkActivityItem } from "../../lib/talkActivity";
+import { TalkReplyActivity } from "./TalkReplyActivity";
 
 interface TalkNoteBoardProps {
   selectedRoom: TalkRoom | null;
@@ -26,6 +28,9 @@ interface TalkNoteBoardProps {
   onOpenDropNote: () => void;
   onRequestReportNote: (noteId: string) => void;
   onRequestDeleteNote: (noteId: string) => void;
+  /** Own notes with replies not opened yet (shown above the notes, like on the room list). */
+  activity?: TalkActivityItem[];
+  onOpenActivity?: (item: TalkActivityItem) => void;
 }
 
 export function TalkNoteBoard({
@@ -42,6 +47,8 @@ export function TalkNoteBoard({
   onOpenDropNote,
   onRequestReportNote,
   onRequestDeleteNote,
+  activity,
+  onOpenActivity,
 }: TalkNoteBoardProps) {
   return (
     <div className="animate-fade-in">
@@ -89,6 +96,11 @@ export function TalkNoteBoard({
           under the button. */}
       <div className="py-5 pb-24 sm:py-6">
         <div className="max-w-2xl mx-auto">
+          {!loadingNotes && !notesError && (
+            <div className="mb-4 empty:hidden">
+              <TalkReplyActivity items={activity} onOpen={onOpenActivity} />
+            </div>
+          )}
           {loadingNotes ? (
             <div className="flex justify-center py-20">
               <Loader2 className="w-8 h-8 text-plum-600 animate-spin" />
