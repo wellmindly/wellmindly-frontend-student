@@ -15,8 +15,13 @@ const sessionEnd = (s: BookedSession, start: number) =>
  * session never loses its link. Needs a link from the backend.
  */
 export function canJoinSession(s: BookedSession, now: number): boolean {
+  return !!s.meetingLink && inJoinWindow(s, now);
+}
+
+/** A confirmed session inside its join window, whether or not a link exists yet. */
+export function inJoinWindow(s: BookedSession, now: number): boolean {
   const start = new Date(s.startTime).getTime();
-  if (Number.isNaN(start) || s.status !== "CONFIRMED" || !s.meetingLink) return false;
+  if (Number.isNaN(start) || s.status !== "CONFIRMED") return false;
   return now >= start - JOIN_OPENS_MINUTES * MIN && now <= sessionEnd(s, start) + 30 * MIN;
 }
 
