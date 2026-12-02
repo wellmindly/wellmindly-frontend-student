@@ -22,17 +22,15 @@ interface ComposerProps {
   sending: boolean;
   /** Keyboard is up: the safe-area gap is not needed above it. */
   keyboardOpen: boolean;
-  /** Today's messages are used up: the field is off and the notice says why. */
-  disabled?: boolean;
   /** Rendered just above the field (the low-quota hint). */
   notice?: ReactNode;
 }
 
-export function Composer({ onSend, sending, keyboardOpen, disabled = false, notice }: ComposerProps) {
+export function Composer({ onSend, sending, keyboardOpen, notice }: ComposerProps) {
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   const id = useId();
-  const canSend = !sending && !disabled && value.trim().length > 0;
+  const canSend = !sending && value.trim().length > 0;
 
   // Grow with the text up to ~5 lines, then scroll inside the field.
   useLayoutEffect(() => {
@@ -88,12 +86,10 @@ export function Composer({ onSend, sending, keyboardOpen, disabled = false, noti
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder={disabled ? "Back tomorrow" : "What's on your mind?"}
-            maxLength={CHAT_MAX_CHARS}
-            disabled={disabled}
+            placeholder="What's on your mind?"
             autoComplete="off"
             autoCapitalize="sentences"
-            className="min-w-0 flex-1 resize-none border-none bg-transparent py-2 text-base leading-6 text-ink-900 outline-hidden placeholder:text-ink-500 disabled:cursor-not-allowed disabled:text-ink-500"
+            className="min-w-0 flex-1 resize-none border-none bg-transparent py-2 text-base leading-6 text-ink-900 outline-hidden placeholder:text-ink-500"
           />
           <button
             type="submit"
@@ -109,11 +105,11 @@ export function Composer({ onSend, sending, keyboardOpen, disabled = false, noti
             role="status"
             className={cn(
               "mt-1 pr-3 text-right text-xs tabular-nums",
-              value.length >= CHAT_MAX_CHARS ? "font-semibold text-coral-600" : "text-ink-500",
+              value.length > CHAT_MAX_CHARS ? "font-semibold text-coral-600" : "text-ink-500",
             )}
           >
-            {value.length >= CHAT_MAX_CHARS
-              ? `That's the longest message we can take (${CHAT_MAX_CHARS}). You can send it in parts.`
+            {value.length > CHAT_MAX_CHARS
+              ? `Too long: shorten to ${CHAT_MAX_CHARS} characters, or send it in parts.`
               : `${value.length} / ${CHAT_MAX_CHARS}`}
           </p>
         )}

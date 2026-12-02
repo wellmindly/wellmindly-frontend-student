@@ -93,9 +93,6 @@ export function useChatSession() {
     (text: string, retryOf?: string): boolean => {
       const body = text.trim();
       if (!body || loadingRef.current) return false;
-      // Today's messages are used up: nothing to send. The composer is off too;
-      // this covers the starter chips.
-      if (remainingPercent <= 0) return false;
       if (!consentRef.current) {
         // Nothing leaves the device until the student says yes.
         setPendingText(body);
@@ -155,7 +152,7 @@ export function useChatSession() {
         });
       return true;
     },
-    [remainingPercent],
+    [],
   );
 
   const retry = useCallback(

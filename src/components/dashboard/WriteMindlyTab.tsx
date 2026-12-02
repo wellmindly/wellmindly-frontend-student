@@ -67,20 +67,19 @@ export function WriteMindlyTab({ onBack }: { onBack?: () => void }) {
         isLoading={chat.isLoading}
         returning={chat.returning}
         onStarter={(prompt) => chat.send(prompt)}
-        startersDisabled={out}
+        hideStarters={out}
         onRetry={chat.retry}
       />
 
       <Composer
         onSend={(text) => chat.send(text)}
         sending={chat.isLoading}
-        disabled={out}
         keyboardOpen={keyboardOpen}
         notice={
           out ? (
             <div role="status" className="mb-2 rounded-2xl bg-gold-50 px-3 py-2.5 text-center text-sm text-gold-800">
               <p className="font-medium">
-                You&rsquo;ve used all of today&rsquo;s messages. Your full allowance is back tomorrow.
+                You&rsquo;ve used all of today&rsquo;s messages. Your full allowance is back tomorrow. If you need to say something that can&rsquo;t wait, you can still write it here.
               </p>
               <p className="mt-1">
                 If things feel heavy in the meantime, there are people you can talk to right now.{" "}

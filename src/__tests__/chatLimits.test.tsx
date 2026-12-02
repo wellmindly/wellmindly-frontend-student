@@ -89,24 +89,40 @@ describe("AI unavailable and time zone", () => {
 });
 
 describe("AI chat composer", () => {
-  it("caps a message at 2000 characters and shows the count near the end", async () => {
+  it("never cuts a message off: the count shows near the server cap and goes red past it", async () => {
     render(<WriteMindlyTab />, { wrapper: wrap });
     const box = (await screen.findByLabelText("Your message")) as HTMLTextAreaElement;
-    expect(box.maxLength).toBe(2000);
-    expect(screen.queryByText(/ \/ 2000/)).not.toBeInTheDocument();
-    fireEvent.change(box, { target: { value: "a".repeat(1700) } });
-    expect(screen.getByText("1700 / 2000")).toBeInTheDocument();
+    expect(box.maxLength).toBe(-1);
+    expect(screen.queryByText(/ \/ 4000/)).not.toBeInTheDocument();
+    fireEvent.change(box, { target: { value: "a".repeat(3300) } });
+    expect(screen.getByText("3300 / 4000")).toBeInTheDocument();
+    fireEvent.change(box, { target: { value: "a".repeat(4100) } });
+    expect(box.value.length).toBe(4100);
+    expect(screen.getByText(/shorten to 4000 characters/i)).toBeInTheDocument();
   });
 
-  it("when today's messages are used up the composer is off and a helpline link is shown", async () => {
+  it("at 0% the composer stays on, with the notice, a helpline link and no starters", async () => {
     get.mockResolvedValue({ data: { remainingPercent: 0 } });
     render(<WriteMindlyTab />, { wrapper: wrap });
     expect(await screen.findByText(/back tomorrow/i, { selector: "p" })).toBeInTheDocument();
-    const box = screen.getByLabelText("Your message") as HTMLTextAreaElement;
-    expect(box).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
+    expect(screen.getByLabelText("Your message")).toBeEnabled();
     expect(screen.getByRole("link", { name: "See helplines near you" })).toHaveAttribute("href", "/crisis");
-    expect(post).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /Overwhelmed with coursework/ })).not.toBeInTheDocument();
+  });
+
+  it("at 0% a crisis phrase is still sent and the crisis card shows", async () => {
+    get.mockResolvedValue({ data: { remainingPercent: 0 } });
+    post.mockResolvedValue({
+      data: { response: "I am here with you.", crisis: true, crisisUrl: "/crisis", remainingPercent: 0 },
+    });
+    render(<WriteMindlyTab />, { wrapper: wrap });
+    await screen.findByText(/back tomorrow/i, { selector: "p" });
+    fireEvent.change(screen.getByLabelText("Your message"), { target: { value: "I want to end my life" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+    expect(post.mock.calls[0][1].message).toBe("I want to end my life");
+    expect(await screen.findByText("I am here with you.")).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: /helpline support/i })).toBeInTheDocument();
   });
 });
 
