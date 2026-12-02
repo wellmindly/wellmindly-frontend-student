@@ -6,6 +6,7 @@ import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES, containsProfanity } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
 import { TalkRoomList } from "../talk/TalkRoomList";
+import { forgetRoom, recallRoom, rememberRoom } from "../talk/roomMemory";
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
@@ -123,6 +124,11 @@ export function TalkMindlyTab() {
         ? response.data
         : response.data?.rooms || [];
       setRooms(roomList);
+      // Coming back from another tab: reopen the room they were in, if it still exists.
+      const savedId = recallRoom();
+      const saved = savedId && !currentRoomIdRef.current ? roomList.find((r) => r.id === savedId) : null;
+      if (saved) handleSelectRoom(saved);
+      else if (savedId && !roomList.some((r) => r.id === savedId)) forgetRoom();
     } catch (err) {
       console.error("Failed to load rooms:", err);
       setRooms([]);
@@ -138,6 +144,7 @@ export function TalkMindlyTab() {
     setNotes([]);
     setSelectedRoom(room);
     setActiveScreen("room-detail");
+    rememberRoom(room.id);
   };
 
   const fetchNotes = async (roomId: string) => {
@@ -472,6 +479,7 @@ export function TalkMindlyTab() {
       <TalkNoteBoard
         selectedRoom={selectedRoom}
         onBackToRooms={() => {
+          forgetRoom();
           setSelectedRoom(null);
           setActiveScreen("room-list");
         }}

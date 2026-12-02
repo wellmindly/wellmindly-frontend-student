@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import type { User } from '../types';
+import { forgetRoom } from "../components/talk/roomMemory";
 import api from '../services/api';
 
 
@@ -119,6 +120,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    forgetRoom();
     setToken(null);
     setUser(null);
   }, []);

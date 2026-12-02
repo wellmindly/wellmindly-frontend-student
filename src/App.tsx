@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { AppSplash } from "./components/AppSplash";
+import { HomeRoute } from "./components/HomeRoute";
 import { ToastProvider } from "./components/ui";
 import { useScrollTopOnChange } from "./lib/a11y";
 import { hideSplash } from "./lib/native";
@@ -125,7 +126,7 @@ function App() {
               <LazyBoundary fullScreen>
 
                 <Routes>
-                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/" element={<HomeRoute landing={<LandingPage />} />} />
                   <Route path="/login" element={<LoginRoute />} />
                   <Route path="/discover" element={<DiscoverRoute />} />
                   <Route path="/crisis" element={<CrisisPage />} />
