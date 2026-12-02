@@ -1,7 +1,7 @@
 # Android release (owner's laptop)
 
 Release signing and Play uploads happen on the owner's laptop only. Nothing in this
-repo or in CI holds the keystore. Current version: versionCode 11, versionName 1.0.10,
+repo or in CI holds the keystore. Current version: versionCode 12, versionName 1.0.11,
 applicationId `com.wellmindly.app`.
 
 ## Needs
