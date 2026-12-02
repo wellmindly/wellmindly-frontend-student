@@ -21,6 +21,7 @@ import { WriteMindlyTab } from "../components/dashboard/WriteMindlyTab";
 describe("WriteMindly AI consent", () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
     post.mockReset();
     post.mockResolvedValue({ data: { response: "Hi there", remainingPercent: 90 } });
   });

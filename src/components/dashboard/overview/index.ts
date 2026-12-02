@@ -1,4 +1,5 @@
 export { TodayCard } from "./TodayCard";
+export { NextSessionCard } from "./NextSessionCard";
 export { NextStep, pickNextAction } from "./NextStep";
 export { MoodReflection } from "./MoodReflection";
 export { MoodMosaic } from "./MoodMosaic";

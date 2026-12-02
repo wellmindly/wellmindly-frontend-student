@@ -16,7 +16,7 @@ export const loadTabs = {
 
 type NetInfo = { saveData?: boolean; effectiveType?: string };
 
-function shouldPrefetch(): boolean {
+export function shouldPrefetch(): boolean {
   if (typeof navigator === "undefined") return false;
   const c = (navigator as Navigator & { connection?: NetInfo }).connection;
   if (c?.saveData) return false;
@@ -30,6 +30,9 @@ function whenIdle(fn: () => void) {
   else window.setTimeout(fn, 200);
 }
 
+/** The tabs worth warming ahead of a tap. Keep this short. */
+export const PREFETCH_TABS = [loadTabs.discover, loadTabs.writemindly];
+
 let dashboardWarmed = false;
 let tabsWarmed = false;
 
@@ -42,12 +45,16 @@ export function prefetchDashboard() {
   });
 }
 
-/** Warm the tabs students open most, once the browser is idle. */
+/**
+ * Warm only the two tabs students open most (Quizzes and AI Bot) once the
+ * browser is idle. The rest load on first open: pulling all five cost about
+ * 75 kB gzipped on a cold phone for tabs most visits never touch.
+ */
 export function prefetchTabs() {
   if (tabsWarmed || !shouldPrefetch()) return;
   tabsWarmed = true;
   whenIdle(() => {
-    for (const load of [loadTabs.discover, loadTabs.assessments, loadTabs.talkmindly, loadTabs.writemindly, loadTabs.booking]) {
+    for (const load of PREFETCH_TABS) {
       load().catch(() => {});
     }
   });

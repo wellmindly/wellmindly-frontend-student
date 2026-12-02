@@ -74,6 +74,7 @@ export function Dashboard() {
             onViewAssessments={() => db.setActiveTab("assessments")}
             onStartScreening={() => db.setActiveTab("checkin")}
             onBookSession={() => openFeature("sessionbooking")}
+            onOpenSessions={() => openFeature("sessionbooking")}
             moodStatus={db.moodStatus}
             checkinsStatus={db.checkinsStatus}
             resultsStatus={db.resultsStatus}

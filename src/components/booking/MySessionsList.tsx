@@ -2,6 +2,7 @@ import { Calendar as CalendarIcon, Check, Star, Video } from "lucide-react";
 import { Avatar, Badge, Button, ErrorState, Skeleton, buttonClasses } from "../ui";
 import { useNow } from "../../hooks/useNow";
 import { formatWhen, zoneLabel } from "./time";
+import { canJoinSession } from "./upcoming";
 import type { BookedSession } from "./types";
 
 export interface MySessionsListProps {
@@ -48,11 +49,7 @@ export function MySessionsList({
     const confirmed = session.status === "CONFIRMED";
     const upcoming = start > now;
     const diffMinutes = Math.floor((start - now) / MIN);
-    /* Nothing on the API moves a finished session out of CONFIRMED, so status
-       alone cannot say whether a room is worth opening. The clock decides: the
-       room opens 10 minutes early and stays open half an hour past the end, so
-       an overrunning session never loses its link. */
-    const canJoin = confirmed && !cancelled && now >= start - 10 * MIN && now <= end + 30 * MIN;
+    const canJoin = canJoinSession(session, now) && !cancelled;
     /* A session that has not happened yet cannot be rated: those scores feed the
        counselor's public rating. */
     const canGiveFeedback = !session.studentFeedback && !cancelled && now >= end;
@@ -81,12 +78,12 @@ export function MySessionsList({
     return (
       <li
         key={session.id}
-        className="flex items-center gap-3 rounded-2xl border border-ink-200/80 bg-card px-3 py-2.5"
+        className="flex items-start gap-3 rounded-2xl border border-ink-200/80 bg-card px-3 py-2.5"
       >
-        <Avatar name={name} size="sm" />
+        <Avatar name={name} size="sm" className="mt-0.5" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink-900">{name}</p>
-          <p className="truncate text-xs text-ink-600">{formatWhen(session.startTime)}</p>
+          <p className="break-words text-sm font-semibold text-ink-900">{name}</p>
+          <p className="text-xs text-ink-600">{formatWhen(session.startTime)}</p>
           {r.confirmed && !r.cancelled && !r.canJoin && r.upcoming && (
             <p className="text-2xs text-ink-500">Join opens 10 minutes before</p>
           )}

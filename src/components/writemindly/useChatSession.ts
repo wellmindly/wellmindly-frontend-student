@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import api, { apiErrorMessage } from "../../services/api";
 import { trackEvent } from "../../lib/analytics";
 import { AI_CONSENT_KEY, type ChatMessage } from "./types";
+import { clearChat, loadChat, saveChat } from "./chatStore";
 
 function hasAiConsent(): boolean {
   try {
@@ -35,16 +36,18 @@ function failureReason(err: unknown): string {
 
 /** All WriteMindly state and API calls. The components only render. */
 export function useChatSession() {
+  // Restored once, so coming back from another tab picks the conversation up.
+  const [restored] = useState(loadChat);
   const [aiConsent, setAiConsent] = useState<boolean>(hasAiConsent);
   const [consentDeclined, setConsentDeclined] = useState(false);
   // A starter tapped before consent: sent automatically once they allow.
   const [pendingText, setPendingText] = useState<string | null>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [remainingPercent, setRemainingPercent] = useState(100);
+  const [messages, setMessages] = useState<ChatMessage[]>(restored?.messages ?? []);
+  const [remainingPercent, setRemainingPercent] = useState(restored?.remainingPercent ?? 100);
   const [isLoading, setIsLoading] = useState(false);
   const [returning] = useState(hasUsedBefore);
 
-  const sessionIdRef = useRef(newSessionId());
+  const sessionIdRef = useRef(restored?.sessionId ?? newSessionId());
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
   const consentRef = useRef(aiConsent);
@@ -52,6 +55,10 @@ export function useChatSession() {
   const loadingRef = useRef(false);
   const idCounter = useRef(0);
   const nextId = () => `m${++idCounter.current}`;
+
+  useEffect(() => {
+    saveChat({ sessionId: sessionIdRef.current, messages, remainingPercent });
+  }, [messages, remainingPercent]);
 
   const fetchLimits = useCallback(async (id: string) => {
     try {
@@ -185,6 +192,7 @@ export function useChatSession() {
     loadingRef.current = false;
     setIsLoading(false);
     setMessages([]);
+    clearChat();
     api.delete(`/chat/session/${ended}`).catch((err) => console.error("Failed to delete session on backend:", err));
     void fetchLimits(fresh);
   }, [fetchLimits]);

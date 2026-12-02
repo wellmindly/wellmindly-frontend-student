@@ -32,6 +32,7 @@ const renderTab = (props = {}) =>
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   localStorage.setItem("writemindlyAiConsent.v1", "granted");
   post.mockReset();
   get.mockReset();
