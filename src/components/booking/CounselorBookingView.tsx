@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CalendarDays, Clock, ShieldCheck, Sparkles } from "lucide-react";
 import type { Counselor, Slot, SlotOption, SlotUnavailableReason, BookedSession } from "./types";
@@ -13,7 +13,8 @@ import { BookingSuccessModal } from "./BookingSuccessModal";
 import { SessionFeedbackModal } from "./SessionFeedbackModal";
 import { EligibilityModal } from "./EligibilityModal";
 import { localDayKey, utcDatesForLocalDay, zoneLabel } from "./time";
-import { ConfirmSheet, SegmentedControl } from "../ui";
+import { ConfirmSheet, SegmentedControl, Skeleton } from "../ui";
+import { isUpcomingSession } from "./upcoming";
 import { useScrollTopOnChange } from "../../lib/a11y";
 import { dayKey } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
@@ -45,7 +46,17 @@ export function CounselorBookingView() {
   /** Set when the student came from a coach card on the landing page. */
   const requestedCounselorId = searchParams.get("counselor");
 
-  const [activeTab, setActiveTab] = useState<"book" | "my-sessions">("book");
+  const [activeTab, setActiveTabState] = useState<"book" | "my-sessions">("book");
+  /** The student chose a tab themselves, so the default must not override it. */
+  const chose = useRef(false);
+  /** The first look at their sessions has finished: the opening tab is settled. */
+  const [tabSettled, setTabSettled] = useState(false);
+  const setActiveTab = (tab: "book" | "my-sessions") => {
+    chose.current = true;
+    setActiveTabState(tab);
+    // Opening My sessions always shows the list as it is now.
+    if (tab === "my-sessions") void fetchMySessions();
+  };
 
   const [counselors, setCounselors] = useState<Counselor[]>([]);
   const [loadingCounselors, setLoadingCounselors] = useState(true);
@@ -170,21 +181,42 @@ export function CounselorBookingView() {
   const fetchMySessions = () => {
     setLoadingMySessions(true);
     setMySessionsError(false);
-    api
+    return api
       .get("/v1/students/sessions/me")
       .then((res) => {
-        if (res.data.success) setMySessions(res.data.data);
-        else setMySessionsError(true);
+        if (res.data.success) {
+          setMySessions(res.data.data);
+          return res.data.data as BookedSession[];
+        }
+        setMySessionsError(true);
+        return null;
       })
       // A failed load used to fall through to "No session bookings found",
       // telling a student with a session tomorrow that they had none.
-      .catch(() => setMySessionsError(true))
+      .catch(() => {
+        setMySessionsError(true);
+        return null;
+      })
       .finally(() => setLoadingMySessions(false));
   };
 
+  // Open on My sessions when something is booked, on Book when nothing is. A
+  // coach deep link means they came to book, so it stays on Book.
   useEffect(() => {
-    if (activeTab === "my-sessions") fetchMySessions();
-  }, [activeTab]);
+    let cancelled = false;
+    fetchMySessions().then((list) => {
+      if (cancelled) return;
+      const now = Date.now();
+      if (!chose.current && !requestedCounselorId && list?.some((s) => isUpcomingSession(s, now))) {
+        setActiveTabState("my-sessions");
+      }
+      setTabSettled(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const days = useMemo(() => {
     const out = [];
@@ -441,7 +473,12 @@ export function CounselorBookingView() {
         ]}
       />
 
-      {activeTab === "book" ? (
+      {!tabSettled ? (
+        <div className="space-y-3" aria-busy="true">
+          <Skeleton className="h-24 rounded-3xl" />
+          <Skeleton className="h-48 rounded-3xl" />
+        </div>
+      ) : activeTab === "book" ? (
         <div className="space-y-4">
           {!isUniversityStudent && (
             <div

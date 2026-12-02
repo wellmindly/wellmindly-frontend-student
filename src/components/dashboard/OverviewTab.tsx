@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { WellbeingChart } from "./WellbeingChart";
-import { TodayCard, NextStep, MoodMosaic, WeekStrip, MoodReflection } from "./overview";
+import { TodayCard, NextSessionCard, NextStep, MoodMosaic, WeekStrip, MoodReflection } from "./overview";
 import { formatFullDate } from "../../lib/format";
 import { scrollToElement } from "../../lib/a11y";
 import type { LoadStatus } from "../../lib/loadStatus";
@@ -17,6 +17,8 @@ export interface OverviewTabProps {
   onViewAssessments: () => void;
   onStartScreening: () => void;
   onBookSession: () => void;
+  /** Opens the Sessions tab from the next-session card. Omitted: no card. */
+  onOpenSessions?: () => void;
   /** Per-request load state. Omitted means everything has loaded. */
   moodStatus?: LoadStatus;
   checkinsStatus?: LoadStatus;
@@ -42,6 +44,7 @@ export function OverviewTab({
   onViewAssessments,
   onStartScreening,
   onBookSession,
+  onOpenSessions,
   moodStatus = "ready",
   checkinsStatus = "ready",
   resultsStatus = "ready",
@@ -83,6 +86,7 @@ export function OverviewTab({
           status={moodStatus}
           onRetry={onRetry}
         />
+        {onOpenSessions && <NextSessionCard onOpenSessions={onOpenSessions} />}
         {/* A suggestion needs both facts. Guessing from missing data would say
             "take your first check-in" to someone whose history simply did not load. */}
         {moodStatus === "ready" && resultsStatus === "ready" && (
