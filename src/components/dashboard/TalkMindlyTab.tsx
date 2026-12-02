@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { ErrorState } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
+import { SLOW_REQUEST_TIMEOUT_MS } from "../../services/requestTimeouts";
 import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
@@ -247,7 +248,7 @@ export function TalkMindlyTab() {
       const room = selectedRoom;
       const response = await api.post(`/talk/rooms/${room.id}/notes`, {
         content: noteContent.trim(),
-      });
+      }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
 
       trackEvent("talk_note_posted");
       const { isCrisis, message } = response.data || {};
@@ -308,7 +309,7 @@ export function TalkMindlyTab() {
       setSubmittingReply(true);
       const response = await api.post(`/talk/notes/${selectedNote.id}/replies`, {
         content: replyContent.trim(),
-      });
+      }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
 
       const { reply, isCrisis, message } = response.data || {};
 
