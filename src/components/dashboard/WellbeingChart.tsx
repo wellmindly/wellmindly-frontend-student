@@ -109,9 +109,11 @@ export function WellbeingChart({
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2 id="wellbeing-chart-heading" className="text-base font-bold text-ink-900">
-              Check-in scores
+              Quiz scores
             </h2>
-            <p className="mt-0.5 text-sm text-ink-600">How your check-ins have moved over time</p>
+            <p className="mt-0.5 text-sm text-ink-600">
+              Scores from the check-in quizzes you have taken, over time
+            </p>
             {uniqueTitles.length > 1 && (
               <p className="text-2xs text-ink-500 mt-1 font-medium">
                 Includes: {uniqueTitles.join(", ")}
@@ -128,7 +130,7 @@ export function WellbeingChart({
             <Skeleton className="h-40 w-full" />
           </div>
         ) : status === "error" ? (
-          <ErrorState className="py-6" title="We couldn't load your check-in scores" onRetry={onRetry} />
+          <ErrorState className="py-6" title="We couldn't load your quiz scores" onRetry={onRetry} />
         ) : N === 0 ? (
           <EmptyState
             size="sm"
