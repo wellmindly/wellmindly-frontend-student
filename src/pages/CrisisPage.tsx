@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { m } from "framer-motion";
 import { HelpCircle, Search, X } from "lucide-react";
 import api from "../services/api";
 import { LandingHeader } from "../components/landing/LandingHeader";
@@ -186,18 +185,16 @@ export function CrisisPage() {
               </div>
             ) : filteredHotlines.length > 0 ? (
               <PresenceSwap>
-                <m.div
+                {/* Plain element + CSS entrance: helplines must stay visible even if the
+                    lazy animation chunk never arrives (offline, flaky network). */}
+                <div
                   key={selectedCountry}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.25 }}
-                  className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                  className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in-up"
                 >
                   {filteredHotlines.map((hotline) => (
                     <HotlineCard key={hotline.id} hotline={hotline} />
                   ))}
-                </m.div>
+                </div>
               </PresenceSwap>
             ) : hotlineSearchQuery ? (
               <EmptyState
