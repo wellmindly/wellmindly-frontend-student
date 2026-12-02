@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import type { User } from '../types';
+import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
 
 
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           if (status === 401 || status === 403) {
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USER_KEY);
+            clearChat();
             setToken(null);
             setUser(null);
           }
@@ -110,6 +112,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const loginSuccess = useCallback((newToken: string, newUser: User) => {
     prefetchDashboard();
+    clearChat();
     localStorage.setItem(TOKEN_KEY, newToken);
     localStorage.setItem(USER_KEY, JSON.stringify(newUser));
     setToken(newToken);
@@ -119,6 +122,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    clearChat();
     setToken(null);
     setUser(null);
   }, []);
