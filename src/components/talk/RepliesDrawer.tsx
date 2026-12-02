@@ -4,6 +4,9 @@ import { IconButton, Input, Sheet } from "../ui";
 import type { TalkNote, TalkProfile } from "./types";
 import { getAvatarEmoji } from "./types";
 
+/** Matches the cap the server puts on a reply. */
+export const REPLY_MAX_CHARS = 500;
+
 interface RepliesDrawerProps {
   selectedNote: TalkNote | null;
   onClose: () => void;
@@ -44,6 +47,8 @@ export function RepliesDrawer({
             onChange={(e) => setReplyContent(e.target.value)}
             placeholder="Add a friendly reply..."
             required
+            maxLength={REPLY_MAX_CHARS}
+            hint={replyContent.length >= REPLY_MAX_CHARS * 0.8 ? `${replyContent.length} / ${REPLY_MAX_CHARS}` : undefined}
             error={replyProfanityWarning ? "Please keep words friendly" : null}
             trailing={
               <IconButton

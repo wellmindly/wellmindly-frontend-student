@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import api, { apiErrorMessage } from "../../services/api";
+import { SLOW_REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE, isTimeoutError } from "../../services/requestTimeouts";
 import { trackEvent } from "../../lib/analytics";
 import { AI_CONSENT_KEY, type ChatMessage } from "./types";
+import { getLocalTimeZone, checkinTimezoneParams } from "../../lib/timezone";
 import { clearChat, loadChat, saveChat } from "./chatStore";
 
 function hasAiConsent(): boolean {
@@ -26,6 +28,12 @@ const newSessionId = () => "wm-" + Math.random().toString(36).substring(2) + "-"
 function failureReason(err: unknown): string {
   // "Couldn't reach the server" is only true when there was no response.
   // A reply like the daily limit (429) carries its own reason - show that.
+  const data = (err as { response?: { data?: { unavailable?: unknown } } })?.response?.data;
+  // The model could not answer. The server did not count it, so say so.
+  if (data?.unavailable === true) {
+    return "I can't reply right now. That message wasn't counted. Please try again in a little while.";
+  }
+  if (isTimeoutError(err)) return `${TIMEOUT_MESSAGE} Nothing was lost, tap retry.`;
   const serverReplied = Boolean((err as { response?: unknown })?.response);
   if (!serverReplied) {
     return "We couldn't reach the server, so that message didn't send. Please try again in a moment.";
@@ -62,7 +70,7 @@ export function useChatSession() {
 
   const fetchLimits = useCallback(async (id: string) => {
     try {
-      const response = await api.get(`/chat/session/${id}`);
+      const response = await api.get(`/chat/session/${id}`, { params: checkinTimezoneParams() });
       if (response.data && id === sessionIdRef.current) {
         setRemainingPercent(response.data.remainingPercent);
       }
@@ -110,7 +118,7 @@ export function useChatSession() {
       trackEvent("writemindly_message_sent");
 
       api
-        .post("/chat/message", { sessionId: sid, message: body, history })
+        .post("/chat/message", { sessionId: sid, message: body, history, timezone: getLocalTimeZone() }, { timeout: SLOW_REQUEST_TIMEOUT_MS })
         .then((response) => {
           // The student started a new chat while this was in flight: drop it.
           if (sid !== sessionIdRef.current || !response.data) return;
@@ -130,6 +138,8 @@ export function useChatSession() {
           console.error("WriteMindly chat request failed:", err);
           if (sid !== sessionIdRef.current) return;
           const error = failureReason(err);
+          const left = (err as { response?: { data?: { remainingPercent?: unknown } } })?.response?.data?.remainingPercent;
+          if (typeof left === "number") setRemainingPercent(left);
           setMessages((prev) =>
             prev.map((m) => (m.id === userMessage.id ? { ...m, status: "failed", error } : m)),
           );

@@ -69,6 +69,7 @@ describe("WriteMindly AI consent", () => {
       expect(post).toHaveBeenCalledWith(
         "/chat/message",
         expect.objectContaining({ message: expect.stringContaining("assignments and deadlines") }),
+        { timeout: 30_000 },
       ),
     );
   });

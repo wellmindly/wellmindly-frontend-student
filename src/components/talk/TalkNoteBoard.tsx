@@ -264,7 +264,7 @@ export function TalkNoteBoard({
           the mobile bottom nav (and the home-indicator inset), and drops to the normal
           corner on desktop where there is no bottom nav. */}
       {(notes.length > 0 || loadingNotes || notesError) && (
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+1rem+var(--safe-area-bottom))] z-[var(--z-nav)] flex justify-end px-4 sm:px-6 lg:bottom-[calc(1.5rem+var(--safe-area-bottom))]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+1rem+var(--safe-area-bottom)+var(--consent-h))] z-[var(--z-nav)] flex justify-end px-4 sm:px-6 lg:bottom-[calc(1.5rem+var(--safe-area-bottom)+var(--consent-h))]">
         <motion.button
           type="button"
           onClick={onOpenDropNote}

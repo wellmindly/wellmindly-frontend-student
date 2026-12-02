@@ -2,9 +2,13 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { CHAT_MAX_CHARS } from "./types";
 
 /** About five lines at text-base / leading-6, plus the field's padding. */
 export const COMPOSER_MAX_HEIGHT = 5 * 24 + 16;
+
+/** The count only appears once it starts to matter. */
+const COUNTER_FROM = Math.floor(CHAT_MAX_CHARS * 0.8);
 
 /** Desktop: Enter sends. Touch devices: Enter is a newline and the button sends. */
 export function enterSendsMessage(): boolean {
@@ -96,6 +100,19 @@ export function Composer({ onSend, sending, keyboardOpen, notice }: ComposerProp
             <ArrowUp className="h-5 w-5" aria-hidden="true" />
           </button>
         </form>
+        {value.length >= COUNTER_FROM && (
+          <p
+            role="status"
+            className={cn(
+              "mt-1 pr-3 text-right text-xs tabular-nums",
+              value.length > CHAT_MAX_CHARS ? "font-semibold text-coral-600" : "text-ink-500",
+            )}
+          >
+            {value.length > CHAT_MAX_CHARS
+              ? `Too long: shorten to ${CHAT_MAX_CHARS} characters, or send it in parts.`
+              : `${value.length} / ${CHAT_MAX_CHARS}`}
+          </p>
+        )}
       </div>
     </div>
   );

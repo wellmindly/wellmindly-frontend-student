@@ -140,7 +140,7 @@ describe("TalkMindly crisis before profanity", () => {
     fireEvent.change(box, { target: { value: "fuck this, I want to die" } });
     fireEvent.submit(box.closest("form")!);
     await waitFor(() =>
-      expect(post).toHaveBeenCalledWith("/talk/rooms/r1/notes", { content: "fuck this, I want to die" }),
+      expect(post).toHaveBeenCalledWith("/talk/rooms/r1/notes", { content: "fuck this, I want to die" }, expect.anything()),
     );
     expect(await screen.findByText(/You are not alone/)).toBeInTheDocument();
     expect(screen.queryByText("Please keep words friendly")).not.toBeInTheDocument();
@@ -156,7 +156,7 @@ describe("TalkMindly crisis before profanity", () => {
     fireEvent.change(input, { target: { value: "shit, I want to kill myself" } });
     fireEvent.submit(input.closest("form")!);
     await waitFor(() =>
-      expect(post).toHaveBeenCalledWith("/talk/notes/n1/replies", { content: "shit, I want to kill myself" }),
+      expect(post).toHaveBeenCalledWith("/talk/notes/n1/replies", { content: "shit, I want to kill myself" }, expect.anything()),
     );
     expect(await screen.findByText(/You are not alone/)).toBeInTheDocument();
   });

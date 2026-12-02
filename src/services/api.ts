@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { Capacitor } from '@capacitor/core';
+import { REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE, isTimeoutError } from './requestTimeouts';
 
 let baseURL = import.meta.env.VITE_API_URL || 'https://api.wellmindly.com/api';
 
@@ -11,6 +12,7 @@ if (Capacitor.isNativePlatform()) {
 
 const api = axios.create({
   baseURL,
+  timeout: REQUEST_TIMEOUT_MS,
 });
 
 /**
@@ -35,6 +37,7 @@ export const apiErrorMessage = (err: unknown, fallback: string): string => {
   // An axios error with no server payload is a transport failure, and its
   // message ("Network Error", "timeout of 0ms exceeded") means nothing to a
   // student - the caller's fallback says what actually went wrong for them.
+  if (isTimeoutError(err)) return TIMEOUT_MESSAGE;
   if (axios.isAxiosError(err)) return fallback;
   if (err instanceof Error && err.message) return err.message;
 

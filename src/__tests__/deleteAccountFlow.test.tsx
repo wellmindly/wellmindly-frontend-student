@@ -30,7 +30,7 @@ describe("in-app account deletion", () => {
     const { onDeleted } = setup();
     fireEvent.click(screen.getByRole("button", { name: "Email me a code" }));
     await screen.findByLabelText("Verification code");
-    expect(post).toHaveBeenCalledWith("/auth/delete-account/send-otp", { email: "sam@test.com" });
+    expect(post).toHaveBeenCalledWith("/auth/delete-account/send-otp", { email: "sam@test.com" }, { timeout: 30_000 });
     expect(post).toHaveBeenCalledTimes(1);
     expect(del).not.toHaveBeenCalled();
     expect(onDeleted).not.toHaveBeenCalled();

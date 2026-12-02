@@ -12,13 +12,15 @@ interface MessageListProps {
   isLoading: boolean;
   returning: boolean;
   onStarter: (prompt: string) => void;
+  /** Starters are hidden (for example today's messages are used up). */
+  hideStarters?: boolean;
   onRetry: (id: string) => void;
 }
 
 const timeFormat: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function MessageList(
-  { messages, isLoading, returning, onStarter, onRetry },
+  { messages, isLoading, returning, onStarter, hideStarters = false, onRetry },
   forwardedRef,
 ) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -108,6 +110,7 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                   : "A quiet space to unpack what you’re feeling."}
               </p>
               <p className="mt-1 text-sm text-ink-500">Private and judgment-free</p>
+              {!hideStarters && (
               <div className="mx-auto mt-6 grid max-w-md grid-cols-2 gap-2">
                 {STARTERS.map((s) => (
                   <button
@@ -121,6 +124,7 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                   </button>
                 ))}
               </div>
+              )}
             </div>
           )}
 

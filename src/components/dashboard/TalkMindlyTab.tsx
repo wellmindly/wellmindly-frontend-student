@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Loader2 } from "lucide-react";
 import { ErrorState } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
+import { SLOW_REQUEST_TIMEOUT_MS } from "../../services/requestTimeouts";
 import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
@@ -10,6 +11,7 @@ import { forgetRoom, recallRoom, rememberRoom } from "../talk/roomMemory";
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
+import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
 
@@ -26,6 +28,10 @@ export function TalkMindlyTab() {
   const [nicknameInput, setNicknameInput] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState("");
+  const [nicknameSheetOpen, setNicknameSheetOpen] = useState(false);
+  const [nicknameError, setNicknameError] = useState("");
+  // New instance each time it opens, so the field starts from the current nickname.
+  const [nicknameSheetKey, setNicknameSheetKey] = useState(0);
 
   // Rooms and Note Wall States
   const [rooms, setRooms] = useState<TalkRoom[]>([]);
@@ -212,6 +218,22 @@ export function TalkMindlyTab() {
     }
   };
 
+  const handleChangeNickname = async (nickname: string) => {
+    setSavingProfile(true);
+    setNicknameError("");
+    try {
+      const response = await api.post("/talk/profile", { nickname });
+      const saved: TalkProfile | null = response.data?.profile ?? response.data ?? null;
+      if (saved) setProfile((prev) => ({ ...(prev as TalkProfile), ...saved }));
+      setNicknameSheetOpen(false);
+    } catch (err) {
+      console.error("Failed to change nickname:", err);
+      setNicknameError(apiErrorMessage(err, "We couldn't save that nickname. Please try again."));
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   const handleDropNote = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRoom || !noteContent.trim()) return;
@@ -226,7 +248,7 @@ export function TalkMindlyTab() {
       const room = selectedRoom;
       const response = await api.post(`/talk/rooms/${room.id}/notes`, {
         content: noteContent.trim(),
-      });
+      }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
 
       trackEvent("talk_note_posted");
       const { isCrisis, message } = response.data || {};
@@ -287,7 +309,7 @@ export function TalkMindlyTab() {
       setSubmittingReply(true);
       const response = await api.post(`/talk/notes/${selectedNote.id}/replies`, {
         content: replyContent.trim(),
-      });
+      }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
 
       const { reply, isCrisis, message } = response.data || {};
 
@@ -380,12 +402,17 @@ export function TalkMindlyTab() {
 
   const executeReportNote = async (noteId: string) => {
     try {
-      await api.post(`/talk/notes/${noteId}/report`);
-      setNotes((prev) =>
-        prev.map((n) =>
-          n.id === noteId ? { ...n, status: "FLAGGED", moderationReason: "Under user review" } : n
-        )
-      );
+      const res = await api.post(`/talk/notes/${noteId}/report`);
+      // Newer servers hide a reported note from the reporter at once.
+      if (res?.data?.hiddenForYou === true) {
+        setNotes((prev) => prev.filter((n) => n.id !== noteId));
+      } else {
+        setNotes((prev) =>
+          prev.map((n) =>
+            n.id === noteId ? { ...n, status: "FLAGGED", moderationReason: "Under user review" } : n
+          )
+        );
+      }
     } catch (err) {
       console.error("Failed to report note:", err);
       showActionError(err, "We couldn't send that report. Please try again.");
@@ -461,14 +488,30 @@ export function TalkMindlyTab() {
 
   if (activeScreen === "room-list") {
     return (
+      <>
       <TalkRoomList
         profile={profile}
+        onChangeNickname={() => {
+          setNicknameError("");
+          setNicknameSheetKey((k) => k + 1);
+          setNicknameSheetOpen(true);
+        }}
         rooms={rooms}
         loadingRooms={loadingRooms}
         roomsError={roomsError}
         onRetryRooms={fetchRooms}
         onSelectRoom={handleSelectRoom}
       />
+      <ChangeNicknameSheet
+        key={nicknameSheetKey}
+        open={nicknameSheetOpen}
+        onClose={() => setNicknameSheetOpen(false)}
+        current={profile?.talkNickname || ""}
+        saving={savingProfile}
+        error={nicknameError}
+        onSave={handleChangeNickname}
+      />
+      </>
     );
   }
 

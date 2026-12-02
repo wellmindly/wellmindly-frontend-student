@@ -1,3 +1,10 @@
+/**
+ * The server's cap on one chat message. Nothing is cut off on the way in: past
+ * this the counter turns red and the server decides (a crisis message of any
+ * length still gets the crisis reply; anything else gets a "too long" answer).
+ */
+export const CHAT_MAX_CHARS = 4000;
+
 export interface ChatMessage {
   id: string;
   sender: "user" | "model";
