@@ -14,8 +14,19 @@ import { RepliesDrawer } from "../talk/RepliesDrawer";
 import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
+import type { TalkActivity } from "../../hooks/useTalkActivity";
+import type { TalkActivityItem } from "../../lib/talkActivity";
 
-export function TalkMindlyTab() {
+/** Newest reply on a note the student wrote, by server time; that is what "seen up to" means. */
+function newestReplyAt(note: TalkNote): string | undefined {
+  let newest: string | undefined;
+  for (const r of note.replies) {
+    if (!r.isMine && (!newest || Date.parse(r.createdAt) > Date.parse(newest))) newest = r.createdAt;
+  }
+  return newest;
+}
+
+export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [profile, setProfile] = useState<TalkProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
@@ -39,6 +50,9 @@ export function TalkMindlyTab() {
   // Late responses (the post-drop re-poll, a slow notes fetch) check this so a
   // board the student has already left can't overwrite the one they're on.
   const currentRoomIdRef = useRef<string | null>(null);
+  // A note the student chose from "New replies on your notes": once its room's notes
+  // load, its replies open and it counts as seen.
+  const pendingNoteRef = useRef<string | null>(null);
   useEffect(() => {
     currentRoomIdRef.current = selectedRoom?.id ?? null;
   }, [selectedRoom]);
@@ -153,13 +167,56 @@ export function TalkMindlyTab() {
     rememberRoom(room.id);
   };
 
+  // Opening a note marks it seen, but only the author's own notes carry the signal.
+  const markNoteSeen = (note: TalkNote) => {
+    if (note.isMine) activity?.markSeen(note.id, newestReplyAt(note));
+  };
+
+  const openActivityNote = (item: TalkActivityItem) => {
+    if (selectedRoom?.id === item.roomId) {
+      // Already on that board: no room change to trigger a load, so open it from here.
+      const here = notes.find((n) => n.id === item.noteId);
+      if (here) {
+        setSelectedNote(here);
+        markNoteSeen(here);
+        return;
+      }
+      pendingNoteRef.current = item.noteId;
+      void fetchNotes(item.roomId);
+      return;
+    }
+    pendingNoteRef.current = item.noteId;
+    handleSelectRoom(
+      rooms.find((r) => r.id === item.roomId) ?? { id: item.roomId, name: item.roomName, description: "" },
+    );
+  };
+
   const fetchNotes = async (roomId: string) => {
     try {
       setLoadingNotes(true);
       setNotesError(false);
-      const response = await api.get(`/talk/rooms/${roomId}/notes?sort=${sortOrder}`);
+      // A note picked from the reply list may sit past the first page, so ask for the most the API gives.
+      const limit = pendingNoteRef.current ? "&limit=100" : "";
+      const response = await api.get(`/talk/rooms/${roomId}/notes?sort=${sortOrder}${limit}`);
       const list = Array.isArray(response.data) ? response.data : (response.data?.notes || []);
-      if (currentRoomIdRef.current === roomId) setNotes(list);
+      if (currentRoomIdRef.current === roomId) {
+        setNotes(list);
+        const wanted = pendingNoteRef.current;
+        if (wanted) {
+          pendingNoteRef.current = null;
+          const note = (list as TalkNote[]).find((n) => n.id === wanted);
+          if (note) {
+            setSelectedNote(note);
+            markNoteSeen(note);
+          } else {
+            setCustomAlert({
+              show: true,
+              type: "info",
+              message: "We couldn't find that note in this room. It may have been removed.",
+            });
+          }
+        }
+      }
     } catch (err) {
       console.error("Failed to load notes:", err);
       if (currentRoomIdRef.current === roomId) setNotesError(true);
@@ -501,6 +558,8 @@ export function TalkMindlyTab() {
         roomsError={roomsError}
         onRetryRooms={fetchRooms}
         onSelectRoom={handleSelectRoom}
+        activity={activity?.items}
+        onOpenActivity={openActivityNote}
       />
       <ChangeNicknameSheet
         key={nicknameSheetKey}
@@ -531,7 +590,12 @@ export function TalkMindlyTab() {
         onRetryNotes={() => selectedRoom && fetchNotes(selectedRoom.id)}
         notes={notes}
         onReact={handleReact}
-        onSelectNote={(note) => setSelectedNote(note)}
+        activity={activity?.items}
+        onOpenActivity={openActivityNote}
+        onSelectNote={(note) => {
+          setSelectedNote(note);
+          markNoteSeen(note);
+        }}
         onOpenDropNote={() => setIsDropNoteOpen(true)}
         onRequestReportNote={(noteId) =>
           setCustomAlert({

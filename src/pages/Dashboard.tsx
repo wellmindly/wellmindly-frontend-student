@@ -1,6 +1,7 @@
 import { lazy, useEffect, useState } from "react";
 import { loadTabs, prefetchTabs } from "../lib/prefetch";
 import { useDashboard } from "../hooks/useDashboard";
+import { useTalkActivity } from "../hooks/useTalkActivity";
 import { storedTimeZone } from "../lib/timezone";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
@@ -31,6 +32,7 @@ const ComingSoonModal = lazy(() => import("../components/dashboard/ComingSoonMod
 
 export function Dashboard() {
   const db = useDashboard();
+  const talkActivity = useTalkActivity(db.user?.id);
   const [comingSoonFeature, setComingSoonFeature] = useState<"writemindly" | null>(null);
 
   // The tab name is the page title ("Quizzes - WellMindly"), the same word the nav uses.
@@ -60,6 +62,7 @@ export function Dashboard() {
         logout={db.logout}
         onLogoClick={() => db.navigate("/")}
         onComingSoonClick={openFeature}
+        talkHasNew={talkActivity.hasNew}
         testMode={(db.activeTab === "discover" || db.activeTab === "checkin") && db.discoverView === "test"}
       >
         {/* ---------- DASHBOARD HOME VIEW ---------- */}
@@ -131,7 +134,7 @@ export function Dashboard() {
 
         {/* ---------- TALKMINDLY VIEW ---------- */}
         {db.activeTab === "talkmindly" && (
-          <LazyBoundary><TalkMindlyTab /></LazyBoundary>
+          <LazyBoundary><TalkMindlyTab activity={talkActivity} /></LazyBoundary>
         )}
 
         {/* ---------- PROFILE ---------- */}
