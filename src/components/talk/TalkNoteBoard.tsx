@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   ArrowLeft,
   Loader2,
@@ -133,7 +133,7 @@ export function TalkNoteBoard({
                   : d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
                 return (
-                  <motion.div
+                  <m.div
                     key={note.id}
                     layout
                     initial={{ opacity: 0, y: 10 }}
@@ -251,7 +251,7 @@ export function TalkNoteBoard({
                         <span>{note.replies.length === 1 ? "1 reply" : `${note.replies.length} replies`}</span>
                       </button>
                     </div>
-                  </motion.div>
+                  </m.div>
                 );
               })}
             </div>
@@ -265,7 +265,7 @@ export function TalkNoteBoard({
           corner on desktop where there is no bottom nav. */}
       {(notes.length > 0 || loadingNotes || notesError) && (
       <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+1rem+var(--safe-area-bottom))] z-[var(--z-nav)] flex justify-end px-4 sm:px-6 lg:bottom-[calc(1.5rem+var(--safe-area-bottom))]">
-        <motion.button
+        <m.button
           type="button"
           onClick={onOpenDropNote}
           whileHover={{ scale: 1.03 }}
@@ -274,7 +274,7 @@ export function TalkNoteBoard({
         >
           <PenLine className="h-5 w-5 shrink-0" aria-hidden="true" />
           Write a note
-        </motion.button>
+        </m.button>
       </div>
       )}
     </div>

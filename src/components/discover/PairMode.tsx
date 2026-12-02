@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { tween } from "../../lib/motion";
 import { cn } from "../../lib/cn";
 import type { PairOption } from "./types";
@@ -19,7 +19,7 @@ export function PairMode({ pair, selected, onPick }: PairModeProps) {
       </h2>
       <div role="group" aria-labelledby={groupId} className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
         {pair.map((opt) => (
-          <motion.button
+          <m.button
             key={opt.v}
             type="button"
             onClick={() => onPick(opt.v)}
@@ -36,7 +36,7 @@ export function PairMode({ pair, selected, onPick }: PairModeProps) {
             transition={tween.base}
           >
             {opt.label}
-          </motion.button>
+          </m.button>
         ))}
       </div>
     </div>

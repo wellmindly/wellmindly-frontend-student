@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Shield } from "lucide-react";
 import { Logo } from "../ui";
 import studentLoginPortrait from "../../assets/student_login_portrait.webp";
@@ -11,7 +11,7 @@ export function AuthBrandPanel({}: AuthBrandPanelProps = {}) {
       {/* Header Logo */}
       <Logo size="md" className="absolute top-12 left-12 z-50" />
 
-      <motion.div 
+      <m.div 
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.6, ease: "easeOut", delay: 0.1 }}
@@ -21,7 +21,7 @@ export function AuthBrandPanel({}: AuthBrandPanelProps = {}) {
         <div className="absolute -inset-4 bg-gradient-to-tr from-sage-500/10 to-coral-500/10 rounded-[2.5rem] blur-2xl opacity-60 pointer-events-none" />
         
         {/* Floating card 1: what the product actually asks of you */}
-        <motion.div
+        <m.div
           whileHover={{ y: -5, scale: 1.02 }}
           animate={{ y: [0, -6, 0] }}
           transition={{ y: { duration: 5, repeat: Infinity, ease: "easeInOut" } }}
@@ -35,10 +35,10 @@ export function AuthBrandPanel({}: AuthBrandPanelProps = {}) {
             <span className="w-2 h-2 rounded-full bg-rose-400 opacity-60" />
             <span className="w-2 h-2 rounded-full bg-plum-400 opacity-60" />
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Floating card 2: the privacy promise, same words as the hero trust strip */}
-        <motion.div
+        <m.div
           whileHover={{ y: -5, scale: 1.02 }}
           animate={{ y: [0, -8, 0] }}
           transition={{ y: { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 } }}
@@ -50,7 +50,7 @@ export function AuthBrandPanel({}: AuthBrandPanelProps = {}) {
             <div className="text-xs font-bold text-ink-900">No identifying data shared with your school</div>
             <div className="text-2xs text-ink-500 font-medium mt-0.5">Private by default</div>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Main image container */}
         <div className="relative overflow-hidden rounded-[2.5rem] border-2 border-line bg-paper-2/40 shadow-2xl max-w-sm w-full aspect-[4/5] flex items-center justify-center">
@@ -60,7 +60,7 @@ export function AuthBrandPanel({}: AuthBrandPanelProps = {}) {
             className="w-full h-full object-cover transition-transform duration-700 hover:scale-105 motion-reduce:transition-none"
           />
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

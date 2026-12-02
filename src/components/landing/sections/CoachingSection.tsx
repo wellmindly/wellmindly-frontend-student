@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Users, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import type { CoachItem } from "./types";
 import { Badge, Button, Card, Avatar, EmptyState, ErrorState, SkeletonCard } from "../../ui";
@@ -24,17 +24,17 @@ export function CoachingSection({
   return (
     <section className="py-16 sm:py-20 border-t border-ink-200/60" id="coaching-section">
       {/* Full Eligibility Notice Banner */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         className="max-w-3xl mx-auto mb-10"
       >
         <EligibilityBanner />
-      </motion.div>
+      </m.div>
 
       {/* Header */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.1 }}
@@ -49,7 +49,7 @@ export function CoachingSection({
         <p className="text-base text-ink-600 max-w-2xl text-pretty mt-3 mx-auto">
           When you'd rather talk it through, book a confidential session with a trained student coach.
         </p>
-      </motion.div>
+      </m.div>
 
       {error ? (
         <ErrorState

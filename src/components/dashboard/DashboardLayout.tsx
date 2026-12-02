@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { startTransition, useEffect, useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard,
   BrainCircuit,
@@ -216,7 +216,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
       <AnimatePresence>
         {props.mobileMenuOpen && (
           <>
-            <motion.div
+            <m.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -224,7 +224,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
               onClick={() => props.setMobileMenuOpen(false)}
               className="fixed inset-0 z-[var(--z-overlay)] bg-ink-900/45 backdrop-blur-[2px] lg:hidden"
             />
-            <motion.aside
+            <m.aside
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -274,7 +274,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                   <LogOut className="h-4 w-4" /> Sign out
                 </button>
               </div>
-            </motion.aside>
+            </m.aside>
           </>
         )}
       </AnimatePresence>
@@ -394,7 +394,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             )}
           >
             <PresenceSwap>
-              <motion.div
+              <m.div
                 key={activeTab}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -403,7 +403,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
                 className={chatMode ? "flex min-h-0 flex-1 flex-col" : testMode ? "max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col" : undefined}
               >
                 <DashboardAccountContext.Provider value={accountActions}>{children}</DashboardAccountContext.Provider>
-              </motion.div>
+              </m.div>
             </PresenceSwap>
           </div>
         </main>
@@ -437,7 +437,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
               >
                 <span className="relative flex items-center justify-center p-1.5">
                   {isActive && (
-                    <motion.span
+                    <m.span
                       layoutId="bottomNavActive"
                       transition={spring.snappy}
                       className="absolute inset-0 rounded-xl bg-plum-100"
@@ -495,7 +495,7 @@ function NavLink({
       )}
     >
       {active && (
-        <motion.span
+        <m.span
           layoutId={layoutId}
           transition={spring.snappy}
           className="absolute inset-0 rounded-2xl bg-plum-100"

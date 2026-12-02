@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useFocusTrap } from "../../lib/a11y";
@@ -110,7 +110,7 @@ export function Sheet({
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-[var(--z-modal)] flex items-end justify-center sm:items-center sm:p-6">
-          <motion.div
+          <m.div
             variants={scrim}
             initial="hidden"
             animate="show"
@@ -119,7 +119,7 @@ export function Sheet({
             className="absolute inset-0 bg-ink-900/45 backdrop-blur-[3px]"
           />
 
-          <motion.div
+          <m.div
             ref={ref}
             {...dialogProps}
             aria-labelledby={titleId}
@@ -191,7 +191,7 @@ export function Sheet({
                 {footer}
               </div>
             )}
-          </motion.div>
+          </m.div>
         </div>
       )}
     </AnimatePresence>,

@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { Ref } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { ArrowDown, RotateCw } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { CrisisHelplineCard } from "./CrisisHelplineCard";
@@ -124,12 +124,12 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
             </div>
           )}
 
-          {messages.map((m, i) => {
-            const time = m.timestamp.toLocaleTimeString([], timeFormat);
-            if (m.sender === "user") {
+          {messages.map((msg, i) => {
+            const time = msg.timestamp.toLocaleTimeString([], timeFormat);
+            if (msg.sender === "user") {
               return (
-                <motion.div
-                  key={m.id}
+                <m.div
+                  key={msg.id}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.15 }}
@@ -139,19 +139,19 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                   <p
                     className={cn(
                       "max-w-[85%] whitespace-pre-wrap rounded-3xl rounded-br-lg px-4 py-2.5 text-base leading-6 text-ink-900 [overflow-wrap:anywhere]",
-                      m.status === "failed" ? "border border-coral-300 bg-coral-50" : "bg-plum-100",
+                      msg.status === "failed" ? "border border-coral-300 bg-coral-50" : "bg-plum-100",
                     )}
                   >
-                    {m.text}
+                    {msg.text}
                   </p>
-                  {m.status === "failed" ? (
+                  {msg.status === "failed" ? (
                     <div className="mt-1 flex max-w-[85%] flex-col items-end gap-1">
                       <p role="alert" className="text-right text-sm text-danger">
-                        {m.error}
+                        {msg.error}
                       </p>
                       <button
                         type="button"
-                        onClick={() => onRetry(m.id)}
+                        onClick={() => onRetry(msg.id)}
                         disabled={isLoading}
                         className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-plum-700 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-50"
                       >
@@ -161,18 +161,18 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                     </div>
                   ) : (
                     <time
-                      dateTime={m.timestamp.toISOString()}
+                      dateTime={msg.timestamp.toISOString()}
                       className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
                     >
                       {time}
                     </time>
                   )}
-                </motion.div>
+                </m.div>
               );
             }
             return (
-              <motion.div
-                key={m.id}
+              <m.div
+                key={msg.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.15 }}
@@ -180,15 +180,15 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                 data-index={i}
               >
                 <span className="sr-only">WriteMindly said:</span>
-                <p className="whitespace-pre-wrap text-base leading-7 text-ink-800 [overflow-wrap:anywhere]">{m.text}</p>
-                {m.crisis && <CrisisHelplineCard />}
+                <p className="whitespace-pre-wrap text-base leading-7 text-ink-800 [overflow-wrap:anywhere]">{msg.text}</p>
+                {msg.crisis && <CrisisHelplineCard />}
                 <time
-                  dateTime={m.timestamp.toISOString()}
+                  dateTime={msg.timestamp.toISOString()}
                   className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
                 >
                   {time}
                 </time>
-              </motion.div>
+              </m.div>
             );
           })}
 

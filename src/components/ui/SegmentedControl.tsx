@@ -1,6 +1,6 @@
 import { useId, useRef } from "react";
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { spring } from "../../lib/motion";
 
@@ -140,7 +140,7 @@ export function SegmentedControl<T extends string>({
             )}
           >
             {selected && (
-              <motion.span
+              <m.span
                 aria-hidden
                 layoutId={`${groupId}-segment-indicator`}
                 transition={spring.snappy}
@@ -231,7 +231,7 @@ export function Tabs<T extends string>({
               </span>
             )}
             {selected && (
-              <motion.span
+              <m.span
                 aria-hidden
                 layoutId={`${groupId}-tabs-indicator`}
                 transition={spring.snappy}

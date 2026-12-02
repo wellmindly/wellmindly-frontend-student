@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { MOODS } from "../../lib/mood";
 import { cn } from "../../lib/cn";
 import { spring } from "../../lib/motion";
@@ -35,7 +35,7 @@ export function DailyCheckinPopup({ show, onClose, onSelect }: DailyCheckinPopup
     >
       <div className="grid grid-cols-5 gap-1.5 pt-1 pb-2 sm:gap-2.5">
         {MOODS.map((mood) => (
-          <motion.button
+          <m.button
             key={mood.rating}
             type="button"
             onClick={() => {
@@ -64,7 +64,7 @@ export function DailyCheckinPopup({ show, onClose, onSelect }: DailyCheckinPopup
               <MoodFace rating={mood.rating} className="h-7 w-7" />
             </span>
             <span className="text-2xs font-bold tracking-wide text-ink-600">{mood.label}</span>
-          </motion.button>
+          </m.button>
         ))}
       </div>
     </Sheet>

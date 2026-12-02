@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { useNavigate } from "react-router-dom";
@@ -43,29 +43,29 @@ export function AboutPage() {
         {/* Hero Section */}
         <section className="relative overflow-hidden py-20 px-6 bg-gradient-to-b from-paper-2/50 to-paper">
           <div className="max-w-4xl mx-auto text-center relative z-10">
-            <motion.span
+            <m.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               className="inline-block px-3 py-1 bg-plum/10 text-plum rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
             >
               Who We Are
-            </motion.span>
-            <motion.h1
+            </m.span>
+            <m.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink-900 font-display mb-5 leading-tight"
             >
               Support that fits alongside campus care
-            </motion.h1>
-            <motion.p
+            </m.h1>
+            <m.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
               className="text-lg text-ink-600 max-w-2xl mx-auto leading-relaxed mb-8"
             >
               WellMindly is a private, evidence-backed self-discovery space designed for university students.
-            </motion.p>
+            </m.p>
           </div>
         </section>
 
@@ -82,7 +82,7 @@ export function AboutPage() {
 
           <div className="grid md:grid-cols-3 gap-8">
             {corePillars.map((pillar, idx) => (
-              <motion.div
+              <m.div
                 key={idx}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -92,7 +92,7 @@ export function AboutPage() {
                 <div className="p-3 bg-paper-2 rounded-xl w-fit mb-6">{pillar.icon}</div>
                 <h3 className="text-lg font-bold text-ink-900 mb-3">{pillar.title}</h3>
                 <p className="text-sm text-ink-600 leading-relaxed">{pillar.description}</p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </section>

@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { tween } from "../../lib/motion";
 
@@ -75,7 +75,7 @@ export function ProgressBar({
           size === "xs" ? "h-1" : size === "sm" ? "h-2" : "h-3",
         )}
       >
-        <motion.div
+        <m.div
           className={cn("h-full rounded-full", FILL[tone])}
           initial={false}
           animate={{ width: `${pct}%` }}
@@ -141,7 +141,7 @@ export function ProgressRing({
           strokeWidth={thickness}
           className="stroke-ink-100"
         />
-        <motion.circle
+        <m.circle
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -190,7 +190,7 @@ export function StepDots({ total, current, label = "Progress", className }: Step
       aria-valuetext={`Step ${current + 1} of ${total}`}
     >
       {Array.from({ length: total }, (_, i) => (
-        <motion.span
+        <m.span
           key={i}
           aria-hidden
           layout

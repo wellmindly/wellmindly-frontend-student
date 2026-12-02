@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { useNavigate } from "react-router-dom";
@@ -24,28 +24,28 @@ export function UniversityPage() {
         {/* Hero Banner */}
         <section className="py-20 px-6 bg-gradient-to-r from-ink-900 to-ink-700 text-ink-50">
           <div className="max-w-4xl mx-auto text-center">
-            <motion.span
+            <m.span
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               className="inline-block px-3 py-1 bg-ink-50/10 text-gold rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
             >
               Partnerships
-            </motion.span>
-            <motion.h1
+            </m.span>
+            <m.h1
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-3xl sm:text-4xl md:text-5xl font-bold font-display leading-tight mb-5"
             >
               Wellbeing support your students will actually use
-            </motion.h1>
-            <motion.p
+            </m.h1>
+            <m.p
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
               className="text-base text-ink-300 max-w-2xl mx-auto leading-relaxed"
             >
               Onboard your university with WellMindly to offer students private self-reflection modules, AI companions, and moderated community support before they experience burnout.
-            </motion.p>
+            </m.p>
           </div>
         </section>
 

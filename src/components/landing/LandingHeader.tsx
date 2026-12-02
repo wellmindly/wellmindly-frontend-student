@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { useAuth } from "../../context/AuthContext";
 import { cn } from "../../lib/cn";
 import { CrisisBanner, Logo, SkipLink, buttonClasses } from "../ui";
@@ -134,7 +134,7 @@ export function LandingHeader({ onCrisisClick }: LandingHeaderProps) {
         {/* Mobile Navigation Drawer */}
         <AnimatePresence>
           {mobileMenuOpen && (
-            <motion.div
+            <m.div
               id="landing-mobile-nav"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -171,7 +171,7 @@ export function LandingHeader({ onCrisisClick }: LandingHeaderProps) {
                   </NavLink>
                 ))}
               </nav>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </header>

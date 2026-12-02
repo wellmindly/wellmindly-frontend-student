@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   Trash2,
   ShieldAlert,
@@ -111,25 +111,25 @@ export function DeleteAccountPage() {
             </p>
 
             {error && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-6 p-4 rounded-xl bg-coral/10 border border-coral/20 text-coral text-xs leading-relaxed flex items-start gap-2.5"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
-              </motion.div>
+              </m.div>
             )}
 
             {infoMsg && step === "enter-otp" && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-6 p-4 rounded-xl bg-teal/10 border border-teal/20 text-teal-800 text-xs leading-relaxed flex items-start gap-2.5"
               >
                 <Info className="w-4 h-4 shrink-0 mt-0.5 text-teal" />
                 <span>{infoMsg}</span>
-              </motion.div>
+              </m.div>
             )}
 
             {step === "enter-email" && (
@@ -228,7 +228,7 @@ export function DeleteAccountPage() {
             )}
 
             {step === "success" && (
-              <motion.div
+              <m.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center py-6"
@@ -248,7 +248,7 @@ export function DeleteAccountPage() {
                     Return to Homepage
                   </Link>
                 </div>
-              </motion.div>
+              </m.div>
             )}
           </div>
 

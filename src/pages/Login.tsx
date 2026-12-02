@@ -1,7 +1,7 @@
 import { prefetchDashboard } from "../lib/prefetch";
 import { useState, useEffect } from "react";
 import type { CredentialResponse } from '@react-oauth/google';
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import api, { apiErrorMessage } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -439,7 +439,7 @@ export function LoginPage() {
           <Logo size="sm" />
         </div>
 
-        <motion.div 
+        <m.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="w-full max-w-md bg-card lg:bg-transparent rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-line/60 lg:border-none p-8 lg:p-0 relative"
@@ -502,7 +502,7 @@ export function LoginPage() {
               onSendResetOtp={handleSendResetOtp}
             />
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </main>
     </>

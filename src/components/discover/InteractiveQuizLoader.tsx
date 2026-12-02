@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Sparkles, Heart, Wind, Gamepad2, BrainCircuit } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { PresenceSwap } from "../ui/PresenceSwap";
@@ -152,7 +152,7 @@ export function InteractiveQuizLoader({
             <span>{Math.round(((activeStep + 1) / STEPS.length) * 100)}%</span>
           </div>
           <div className="w-full h-2 rounded-full bg-ink-200/50 overflow-hidden">
-            <motion.div
+            <m.div
               className="h-full bg-gradient-to-r from-teal-500 via-plum-500 to-coral-500 rounded-full"
               initial={{ width: "15%" }}
               animate={{ width: `${((activeStep + 1) / STEPS.length) * 100}%` }}
@@ -211,7 +211,7 @@ export function InteractiveQuizLoader({
             <div className="relative w-full h-full">
               <AnimatePresence>
                 {bubbles.map((b) => (
-                  <motion.button
+                  <m.button
                     key={b.id}
                     type="button"
                     onClick={() => handlePopBubble(b.id)}
@@ -248,7 +248,7 @@ export function InteractiveQuizLoader({
                     <span className="text-2xs font-extrabold tracking-tight mt-0.5 leading-none">
                       {b.text}
                     </span>
-                  </motion.button>
+                  </m.button>
                 ))}
               </AnimatePresence>
             </div>
@@ -256,7 +256,7 @@ export function InteractiveQuizLoader({
         ) : (
           /* Paced Breathing Guide */
           <div className="flex flex-col items-center justify-center space-y-4">
-            <motion.div
+            <m.div
               animate={{
                 scale: breathPhase === "Inhale" ? 1.45 : breathPhase === "Hold" ? 1.45 : 0.85,
                 backgroundColor:
@@ -271,7 +271,7 @@ export function InteractiveQuizLoader({
             >
               <Wind className="w-6 h-6 text-plum-700 animate-spin" style={{ animationDuration: "12s" }} />
               <span className="text-sm font-black text-ink-900 mt-1">{breathPhase}</span>
-            </motion.div>
+            </m.div>
             <p className="text-xs font-bold text-ink-600">
               {breathPhase === "Inhale" && "Breathe in deeply through your nose..."}
               {breathPhase === "Hold" && "Hold and feel the stillness..."}
@@ -285,7 +285,7 @@ export function InteractiveQuizLoader({
       <div className="mt-5 p-3.5 rounded-2xl bg-plum-50/70 border border-plum-200/60 flex items-start gap-2.5 text-left">
         <Heart className="w-4 h-4 text-plum-600 shrink-0 mt-0.5" />
         <PresenceSwap>
-          <motion.p
+          <m.p
             key={affirmationIdx}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
@@ -294,7 +294,7 @@ export function InteractiveQuizLoader({
             className="text-xs font-semibold text-plum-900 leading-relaxed"
           >
             {ROTATING_AFFIRMATIONS[affirmationIdx]}
-          </motion.p>
+          </m.p>
         </PresenceSwap>
       </div>
     </div>

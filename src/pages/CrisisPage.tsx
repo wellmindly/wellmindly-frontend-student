@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { HelpCircle, Search, X } from "lucide-react";
 import api from "../services/api";
 import { LandingHeader } from "../components/landing/LandingHeader";
@@ -186,7 +186,7 @@ export function CrisisPage() {
               </div>
             ) : filteredHotlines.length > 0 ? (
               <PresenceSwap>
-                <motion.div
+                <m.div
                   key={selectedCountry}
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -197,7 +197,7 @@ export function CrisisPage() {
                   {filteredHotlines.map((hotline) => (
                     <HotlineCard key={hotline.id} hotline={hotline} />
                   ))}
-                </motion.div>
+                </m.div>
               </PresenceSwap>
             ) : hotlineSearchQuery ? (
               <EmptyState

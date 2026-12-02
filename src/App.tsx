@@ -1,6 +1,6 @@
 import { lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -62,6 +62,9 @@ const VerifySubscriptionPage = lazy(() =>
   import("./pages/VerifySubscriptionPage").then((m) => ({ default: m.VerifySubscriptionPage })),
 );
 
+// Loaded after the entry chunk so the animation engine is off the critical path.
+const loadMotionFeatures = () => import("./lib/motionFeatures").then((mod) => mod.default);
+
 function DiscoverRoute() {
   const { user } = useAuth();
   const location = useLocation();
@@ -116,6 +119,7 @@ function App() {
 
   return (
     <AuthProvider>
+      <LazyMotion features={loadMotionFeatures} strict>
       <MotionConfig reducedMotion="user">
         <ToastProvider>
           <ErrorBoundary>
@@ -153,6 +157,7 @@ function App() {
           </ErrorBoundary>
         </ToastProvider>
       </MotionConfig>
+      </LazyMotion>
     </AuthProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { PenTool, ArrowRight, MessageSquare, Users, LifeBuoy, Sparkles, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../../lib/cn";
@@ -103,7 +103,7 @@ export function ExploreToolsSection({
 
   return (
     <section className="py-16 sm:py-20 border-t border-ink-200/60" id="explore-tools">
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
@@ -212,7 +212,7 @@ export function ExploreToolsSection({
             In crisis right now? Get immediate confidential support
           </Link>
         </p>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

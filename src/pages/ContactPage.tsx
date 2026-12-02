@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { useNavigate } from "react-router-dom";
@@ -83,13 +83,13 @@ export function ContactPage() {
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-6xl mx-auto w-full px-6 py-12">
         {/* Page Title */}
         <div className="text-center mb-12">
-          <motion.span
+          <m.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="inline-block px-3 py-1 bg-teal/10 text-teal rounded-full text-xs font-semibold uppercase tracking-wider mb-3"
           >
             Get In Touch
-          </motion.span>
+          </m.span>
           <h1 className="text-3xl sm:text-4xl font-bold text-ink-900 font-display tracking-tight">
             Get in touch
           </h1>

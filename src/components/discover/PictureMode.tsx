@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { tween } from "../../lib/motion";
 import { DiscoverIcon } from "./DiscoverIcon";
 import type { PictureOption } from "./types";
@@ -18,7 +18,7 @@ export function PictureMode({ options, onPick }: PictureModeProps) {
       </h2>
       <div role="group" aria-labelledby={groupId} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-3.5">
         {options.map((opt) => (
-          <motion.button
+          <m.button
             key={opt.label}
             type="button"
             onClick={() => onPick(opt)}
@@ -34,7 +34,7 @@ export function PictureMode({ options, onPick }: PictureModeProps) {
               <DiscoverIcon name={opt.ic} className="h-9 w-9 text-on-primary" />
             </span>
             <span className="text-sm font-semibold text-ink-800">{opt.label}</span>
-          </motion.button>
+          </m.button>
         ))}
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import { IconButton } from "../ui";
 import { scrollToElement } from "../../lib/a11y";
@@ -30,7 +30,7 @@ export function AuthAlerts({ error, success, onClearError, onClearSuccess }: Aut
       <div ref={regionRef} aria-live="assertive" aria-atomic="true">
         <AnimatePresence>
           {error && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -48,7 +48,7 @@ export function AuthAlerts({ error, success, onClearError, onClearSuccess }: Aut
                   className="-mr-1.5 -mt-1.5 text-danger hover:bg-danger/10"
                 />
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
@@ -56,7 +56,7 @@ export function AuthAlerts({ error, success, onClearError, onClearSuccess }: Aut
       <div aria-live="polite" aria-atomic="true">
         <AnimatePresence>
           {success && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
@@ -74,7 +74,7 @@ export function AuthAlerts({ error, success, onClearError, onClearSuccess }: Aut
                   className="-mr-1.5 -mt-1.5 text-success hover:bg-success/10"
                 />
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

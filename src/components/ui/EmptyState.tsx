@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { fadeInUp } from "../../lib/motion";
 import { Button } from "./Button";
@@ -58,7 +58,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
   return (
-    <motion.div
+    <m.div
       variants={fadeInUp}
       initial="hidden"
       animate="show"
@@ -122,7 +122,7 @@ export function EmptyState({
           )}
         </div>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 

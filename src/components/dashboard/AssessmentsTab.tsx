@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   ClipboardList,
   Activity,
@@ -129,7 +129,7 @@ export function AssessmentsTab({
                       </span>
                     </div>
                     <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-plum-100">
-                      <motion.div
+                      <m.div
                         initial={{ width: 0 }}
                         animate={{ width: `${pct * 100}%` }}
                         transition={{ duration: 0.8, delay: 0.1 }}

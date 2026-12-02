@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Shield, Check, MessageCircleQuestion, MessagesSquare, Sparkles, Video, Star } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { MOODS, moodByRating } from "../../lib/mood";
@@ -105,7 +105,7 @@ export function HeroSection({
     <section className="pt-6 pb-12 sm:pt-16 sm:pb-24">
       <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-center lg:gap-16 gap-8 sm:gap-12">
         {/* Left Column: Typography, CTAs, Live Mood Tap */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
@@ -251,7 +251,7 @@ export function HeroSection({
               Private by default
             </span>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Right Column: Hero Art with Clearly Labelled Previews & Mobile Feature Chips */}
         <div className="relative flex w-full flex-col items-center gap-4 sm:min-h-[440px] sm:flex-row sm:justify-center sm:gap-0 order-1 lg:order-2">

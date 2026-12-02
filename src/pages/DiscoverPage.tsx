@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
@@ -181,7 +181,7 @@ export function DiscoverPage() {
           <PresenceSwap>
             {/* ═══ HUB VIEW ═══ */}
             {view === 'hub' && (
-              <motion.div 
+              <m.div 
                 key="hub" 
                 variants={fadeUp}
                 initial="hidden"
@@ -189,12 +189,12 @@ export function DiscoverPage() {
                 exit="exit"
               >
                 <HubView startTest={startTest} goTo={goTo} />
-              </motion.div>
+              </m.div>
             )}
 
             {/* ═══ TEST VIEW ═══ */}
             {view === 'test' && cur && (
-              <motion.div 
+              <m.div 
                 key="test" 
                 variants={fadeUp}
                 initial="hidden"
@@ -219,12 +219,12 @@ export function DiscoverPage() {
                   onPickPair={answerPair}
                   onPickLikert={answerLikert}
                 />
-              </motion.div>
+              </m.div>
             )}
 
             {/* ═══ RESULT VIEW ═══ */}
             {view === 'result' && cur && resultData && (
-              <motion.div 
+              <m.div 
                 key="result" 
                 variants={fadeUp}
                 initial="hidden"
@@ -253,12 +253,12 @@ export function DiscoverPage() {
                     />
                   )}
                 </div>
-              </motion.div>
+              </m.div>
             )}
 
             {/* ═══ COLLECTION VIEW ═══ */}
             {view === 'results' && (
-              <motion.div 
+              <m.div 
                 key="results" 
                 variants={fadeUp}
                 initial="hidden"
@@ -266,7 +266,7 @@ export function DiscoverPage() {
                 exit="exit"
               >
                 <CollectionView startTest={startTest} goTo={goTo} showToast={toast} />
-              </motion.div>
+              </m.div>
             )}
           </PresenceSwap>
         </main>

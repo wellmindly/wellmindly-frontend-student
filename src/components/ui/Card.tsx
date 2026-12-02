@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { HTMLMotionProps } from "framer-motion";
 import { cn } from "../../lib/cn";
 import { tween } from "../../lib/motion";
@@ -109,7 +109,7 @@ export const ActionCard = forwardRef<HTMLButtonElement, ActionCardProps>(
     ref,
   ) {
     return (
-      <motion.button
+      <m.button
         ref={ref}
         type="button"
         whileHover={{ y: -3 }}
@@ -130,7 +130,7 @@ export const ActionCard = forwardRef<HTMLButtonElement, ActionCardProps>(
         {...rest}
       >
         {children}
-      </motion.button>
+      </m.button>
     );
   },
 );

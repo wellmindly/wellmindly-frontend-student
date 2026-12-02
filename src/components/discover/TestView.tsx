@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { ArrowLeft, LifeBuoy, X } from "lucide-react";
 import { Button, Card, ConfirmSheet, IconButton, PresenceSwap, ProgressBar } from "../ui";
 import { cn } from "../../lib/cn";
@@ -202,7 +202,7 @@ export function TestView({
 
           {/* Question body */}
           <PresenceSwap>
-            <motion.div
+            <m.div
               key={qi}
               ref={questionRef}
               tabIndex={-1}
@@ -227,7 +227,7 @@ export function TestView({
                   scale={cur.scale}
                 />
               )}
-            </motion.div>
+            </m.div>
           </PresenceSwap>
         </div>
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Card, Button, ErrorState, Skeleton } from "../../ui";
 import type { LoadStatus } from "../../../lib/loadStatus";
 import { MoodReflection } from "./MoodReflection";
@@ -109,7 +109,7 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
 
             <div className="grid grid-cols-5 gap-1 sm:gap-3">
               {MOODS.map((mood) => (
-                <motion.button
+                <m.button
                   key={mood.rating}
                   type="button"
                   onClick={() => {
@@ -136,7 +136,7 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
                     <MoodFace rating={mood.rating} className="h-7 w-7 sm:h-9 sm:w-9" />
                   </span>
                   <span className="text-xs font-semibold text-ink-600">{mood.label}</span>
-                </motion.button>
+                </m.button>
               ))}
             </div>
           </div>

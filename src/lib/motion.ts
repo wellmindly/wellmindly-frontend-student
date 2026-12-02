@@ -7,7 +7,8 @@ import type { Transition, Variants } from "framer-motion";
    the same thing everywhere: enter is generous, exit is ~65% of enter, and
    nothing moves for longer than it takes to read.
 
-   Reduced motion is handled globally by <MotionConfig reducedMotion> in App.tsx
+   Components use `m.*` (not `motion.*`) under <LazyMotion strict> in App.tsx, which loads the
+   feature bundle after first paint. Reduced motion is handled globally by <MotionConfig reducedMotion> in App.tsx
    - it strips transform/layout animation and keeps opacity, so these presets are
    safe to use as-is. Use `useReducedMotion()` only for effects Framer can't
    neutralise on its own (autoplay, looping, parallax).

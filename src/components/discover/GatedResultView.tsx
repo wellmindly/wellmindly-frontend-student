@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { Lock, Sparkles, CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button, Badge } from "../ui";
@@ -131,7 +131,7 @@ export function GatedResultView({ curId, cur: _cur, data: _data, onBackClick }: 
         <div className="pointer-events-none absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-teal-500/15 blur-3xl" />
 
         {/* Lock Icon */}
-        <motion.div
+        <m.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           className="relative mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-tr from-plum-600 to-plum-500 text-plum-50 shadow-lg shadow-plum-500/25"
@@ -141,7 +141,7 @@ export function GatedResultView({ curId, cur: _cur, data: _data, onBackClick }: 
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-4 w-4 bg-gold-500" />
           </span>
-        </motion.div>
+        </m.div>
 
         {/* Badges & Header */}
         <Badge tone="primary" size="md" className="mb-3 font-bold" icon={<Sparkles className="w-3.5 h-3.5 text-gold-500" />}>

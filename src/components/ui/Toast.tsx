@@ -9,7 +9,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { toast as toastVariants } from "../../lib/motion";
@@ -160,7 +160,7 @@ function ToastCard({
   }, [item.duration, item.id, paused, onDismiss]);
 
   return (
-    <motion.div
+    <m.div
       layout
       variants={toastVariants}
       initial="hidden"
@@ -210,6 +210,6 @@ function ToastCard({
       >
         <X aria-hidden className="h-4 w-4" />
       </button>
-    </motion.div>
+    </m.div>
   );
 }

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { LandingHeader } from "../../components/landing/LandingHeader";
 import { LandingFooter } from "../../components/landing/LandingFooter";
 import type { LegalDoc } from "./legalContent";
@@ -21,13 +21,13 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
 
       <main id="main-content" tabIndex={-1} className="flex-1 max-w-3xl mx-auto w-full px-6 py-12">
         <div className="mb-8">
-          <motion.span
+          <m.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="inline-block px-3 py-1 bg-teal/10 text-teal rounded-full text-xs font-semibold uppercase tracking-wider mb-3"
           >
             Legal
-          </motion.span>
+          </m.span>
           <h1 className="text-3xl md:text-4xl font-extrabold text-ink-900 font-display tracking-tight">
             {doc.title}
           </h1>
