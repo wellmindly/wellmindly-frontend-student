@@ -7,5 +7,7 @@ export interface User {
   universityId: string | null;
   universityDomain: string | null;
   universityVerified: boolean;
+  /** IANA zone name when the API sends one; "UTC" is the server default, not a choice. */
+  timezone?: string;
 }
 

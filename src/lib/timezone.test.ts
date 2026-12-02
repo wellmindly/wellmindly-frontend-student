@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkinBody, checkinTimezoneParams, getLocalTimeZone } from "./timezone";
+import { checkinBody, checkinTimezoneParams, getLocalTimeZone, storedTimeZone } from "./timezone";
 
 function stubZone(timeZone: unknown) {
   vi.spyOn(Intl, "DateTimeFormat").mockImplementation(
@@ -30,5 +30,25 @@ describe("check-in time zone", () => {
     });
     expect(getLocalTimeZone()).toBeUndefined();
     expect(checkinBody(3)).toEqual({ rating: 3 });
+  });
+});
+
+describe("storedTimeZone", () => {
+  it("returns a real IANA zone from the account", () => {
+    expect(storedTimeZone({ timezone: "Asia/Kolkata" })).toBe("Asia/Kolkata");
+  });
+
+  it("treats the server default UTC as not chosen", () => {
+    expect(storedTimeZone({ timezone: "UTC" })).toBeUndefined();
+    expect(storedTimeZone({ timezone: "utc" })).toBeUndefined();
+  });
+
+  it("ignores missing, blank, non-string and invalid values", () => {
+    expect(storedTimeZone(undefined)).toBeUndefined();
+    expect(storedTimeZone(null)).toBeUndefined();
+    expect(storedTimeZone({})).toBeUndefined();
+    expect(storedTimeZone({ timezone: "  " })).toBeUndefined();
+    expect(storedTimeZone({ timezone: 5 })).toBeUndefined();
+    expect(storedTimeZone({ timezone: "Not/AZone" })).toBeUndefined();
   });
 });
