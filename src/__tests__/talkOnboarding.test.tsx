@@ -112,3 +112,52 @@ describe("TalkNoteBoard", () => {
     expect(screen.getByRole("button", { name: "Write a note" })).toBeInTheDocument();
   });
 });
+
+describe("TalkMindly crisis before profanity", () => {
+  beforeEach(() => vi.clearAllMocks());
+  const profile = { talkNickname: "Calm Fox", talkAvatar: "fox", talkBio: null, talkTermsAccepted: true };
+  const note = {
+    id: "n1", roomId: "r1", nickname: "Kind Owl", avatar: "owl", content: "hello", status: "APPROVED",
+    moderationReason: null, meTooCount: 0, createdAt: new Date().toISOString(), replies: [], reactions: [], isMine: false,
+  };
+
+  function setup() {
+    get.mockImplementation((url: string) => {
+      if (url === "/talk/profile") return Promise.resolve({ data: profile });
+      if (url === "/talk/rooms") return Promise.resolve({ data: rooms });
+      if (url.startsWith("/talk/rooms/r1/notes")) return Promise.resolve({ data: [note] });
+      return Promise.resolve({ data: [] });
+    });
+  }
+
+  it("a note with a swear word and a crisis phrase reaches the API and shows the support modal", async () => {
+    setup();
+    post.mockResolvedValue({ data: { isCrisis: true, message: "You are not alone. Please reach out." } });
+    render(<TalkMindlyTab />, { wrapper });
+    fireEvent.click(await screen.findByText("Exam stress"));
+    fireEvent.click(await screen.findByRole("button", { name: /write a note/i }));
+    const box = await screen.findByRole("textbox");
+    fireEvent.change(box, { target: { value: "fuck this, I want to die" } });
+    fireEvent.submit(box.closest("form")!);
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/talk/rooms/r1/notes", { content: "fuck this, I want to die" }),
+    );
+    expect(await screen.findByText(/You are not alone/)).toBeInTheDocument();
+    expect(screen.queryByText("Please keep words friendly")).not.toBeInTheDocument();
+  });
+
+  it("a reply with a swear word and a crisis phrase reaches the API and shows the support modal", async () => {
+    setup();
+    post.mockResolvedValue({ data: { isCrisis: true, message: "You are not alone. Please reach out.", reply: null } });
+    render(<TalkMindlyTab />, { wrapper });
+    fireEvent.click(await screen.findByText("Exam stress"));
+    fireEvent.click(await screen.findByText("0 replies"));
+    const input = await screen.findByPlaceholderText("Add a friendly reply...");
+    fireEvent.change(input, { target: { value: "shit, I want to kill myself" } });
+    fireEvent.submit(input.closest("form")!);
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith("/talk/notes/n1/replies", { content: "shit, I want to kill myself" }),
+    );
+    expect(await screen.findByText(/You are not alone/)).toBeInTheDocument();
+  });
+});
