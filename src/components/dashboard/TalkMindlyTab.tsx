@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 import { ErrorState } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
 import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
-import { ADJECTIVES, containsProfanity } from "../talk/types";
+import { ADJECTIVES } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
 import { TalkRoomList } from "../talk/TalkRoomList";
 import { forgetRoom, recallRoom, rememberRoom } from "../talk/roomMemory";
@@ -237,10 +237,9 @@ export function TalkMindlyTab() {
     e.preventDefault();
     if (!selectedRoom || !noteContent.trim()) return;
 
-    if (containsProfanity(noteContent)) {
-      setProfanityWarning(true);
-      return;
-    }
+    // No client-side word check: the server runs crisis detection before its
+    // civility filter, so a note that swears AND says the writer wants to die
+    // reaches the crisis path. Blocking here would hide it from that path.
     setProfanityWarning(false);
 
     try {
@@ -280,6 +279,7 @@ export function TalkMindlyTab() {
       // apiErrorMessage, not data.error directly: the v1 error shape is an
       // object, and rendering it as the alert text crashed the whole tab.
       const errMsg = apiErrorMessage(err, "Failed to post note.");
+      if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setProfanityWarning(true);
       setCustomAlert({
         show: true,
         type: "error",
@@ -301,10 +301,7 @@ export function TalkMindlyTab() {
     e.preventDefault();
     if (!selectedNote || !selectedRoom || !replyContent.trim()) return;
 
-    if (containsProfanity(replyContent)) {
-      setReplyProfanityWarning(true);
-      return;
-    }
+    // See handleDropNote: the server decides, crisis first.
     setReplyProfanityWarning(false);
 
     try {
@@ -338,6 +335,7 @@ export function TalkMindlyTab() {
     } catch (err: any) {
       console.error("Failed to post reply:", err);
       const errMsg = apiErrorMessage(err, "Failed to post reply.");
+      if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setReplyProfanityWarning(true);
       setCustomAlert({
         show: true,
         type: "error",

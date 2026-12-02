@@ -122,7 +122,11 @@ export function RepliesDrawer({
                         className="mb-2.5 px-3 py-1.5 bg-coral-50 border border-coral-200 text-coral-600 text-2xs rounded-lg flex items-center gap-1.5 font-bold"
                       >
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                        <span>Muted: Flagged by safety moderation. Reason: &quot;{reply.moderationReason}&quot;. Only visible to you.</span>
+                        <span>
+                          {reply.status === "FLAGGED"
+                            ? "Only you can see this. Someone on our team will read it."
+                            : "Muted by safety moderation. Only visible to you."}
+                        </span>
                       </div>
                     )}
 
