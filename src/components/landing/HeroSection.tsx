@@ -11,6 +11,7 @@ import { cn } from "../../lib/cn";
 import { scrollToElement } from "../../lib/a11y";
 import { trackEvent } from "../../lib/analytics";
 import api from "../../services/api";
+import { checkinBody, checkinTimezoneParams } from "../../lib/timezone";
 
 import studentPortraitClean from "../../assets/student_portrait_clean.webp";
 
@@ -39,7 +40,7 @@ export function HeroSection({
     if (!isAuthenticated) return;
     let cancelled = false;
     api
-      .get("/students/me/daily-checkin")
+      .get("/students/me/daily-checkin", { params: checkinTimezoneParams() })
       .then((res) => {
         const existing = res.data?.checkin;
         // A tap that landed first wins - don't overwrite it with server state.
@@ -74,7 +75,7 @@ export function HeroSection({
     // Same route as the dashboard check-in. It updates today's row instead of
     // inserting another, so re-tapping corrects the mood rather than stacking.
     api
-      .post("/students/me/daily-checkin", { rating: next })
+      .post("/students/me/daily-checkin", checkinBody(next))
       .then(() => {
         if (seq === tapSeq.current) setSaveState("saved");
       })

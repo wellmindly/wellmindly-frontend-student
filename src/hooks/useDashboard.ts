@@ -18,6 +18,7 @@ import {
 import type { PictureOption, TestDef, SavedResult } from "../components/discover/types";
 import { trackEvent } from "../lib/analytics";
 import type { LoadStatus } from "../lib/loadStatus";
+import { checkinBody, checkinTimezoneParams } from "../lib/timezone";
 
 export interface DiscoverResultData {
   resultId?: string | null;
@@ -237,7 +238,9 @@ export function useDashboard() {
   const fetchDailyMood = async (showLoading = false) => {
     if (showLoading) setMoodStatus("loading");
     try {
-      const response = await api.get("/students/me/daily-checkin");
+      const response = await api.get("/students/me/daily-checkin", {
+        params: checkinTimezoneParams(),
+      });
       if (response.data && response.data.checkin !== null) {
         setDailyMood(response.data.checkin);
         setShowCheckinPopup(false);
@@ -713,7 +716,7 @@ export function useDashboard() {
     const previousMood = dailyMood;
     try {
       setDailyMood(rating);
-      await api.post("/students/me/daily-checkin", { rating });
+      await api.post("/students/me/daily-checkin", checkinBody(rating));
       fetchCheckins();
 
       // Feedback is the reflection line on the Home hero plus this small toast.
