@@ -1,6 +1,7 @@
 import { lazy, useEffect, useState } from "react";
 import { loadTabs, prefetchTabs } from "../lib/prefetch";
 import { useDashboard } from "../hooks/useDashboard";
+import { storedTimeZone } from "../lib/timezone";
 import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
 import { ProfileTab } from "../components/dashboard/ProfileTab";
@@ -79,6 +80,7 @@ export function Dashboard() {
             checkinsStatus={db.checkinsStatus}
             resultsStatus={db.resultsStatus}
             onRetry={db.retryHome}
+            timeZone={storedTimeZone(db.user)}
           />
         )}
 
