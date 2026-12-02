@@ -216,7 +216,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
+        "relative isolate inline-flex shrink-0 items-center justify-center overflow-hidden",
         "rounded-2xl bg-plum-100 font-display font-bold text-plum-700 select-none",
         ring && "ring-2 ring-plum-300 ring-offset-2 ring-offset-card",
         AVATAR_SIZES[size],
@@ -233,7 +233,8 @@ export function Avatar({
           onError={handleError}
         />
       ) : null}
-      {/* Initials sit behind the image, so an error simply uncovers them. */}
+      {/* Initials sit behind the image, so an error simply uncovers them. The wrapper is `isolate`
+          so -z-10 stays above its own background instead of dropping behind it. */}
       <span aria-hidden className={cn("absolute inset-0 flex items-center justify-center", src && "-z-10")}>
         {fallback || "?"}
       </span>
