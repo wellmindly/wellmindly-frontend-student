@@ -1,3 +1,4 @@
+import { clearChat } from "../writemindly/chatStore";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -51,6 +52,7 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
     } catch {
       // storage unavailable: nothing was stored, so there is nothing to clear
     }
+    clearChat();
     setAiOn(false);
     toast("WriteMindly is off. We'll ask again before you use it.", { tone: "success" });
   };

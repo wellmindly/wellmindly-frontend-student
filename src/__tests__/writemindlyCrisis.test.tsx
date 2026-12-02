@@ -29,6 +29,7 @@ describe('WriteMindly crisis card', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    sessionStorage.clear();
     localStorage.setItem('writemindlyAiConsent.v1', 'granted');
   });
 
