@@ -30,7 +30,7 @@ export type { InputProps, TextareaProps, PasswordInputProps } from "./Field";
 export { Sheet, ConfirmSheet } from "./Sheet";
 export type { SheetProps, ConfirmSheetProps } from "./Sheet";
 
-export { ToastProvider, useToast } from "./Toast";
+export { ToastProvider, useToast, useOptionalToast } from "./Toast";
 export type { ToastTone } from "./Toast";
 
 export { Skeleton, SkeletonText, SkeletonCard, Loadable } from "./Skeleton";

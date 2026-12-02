@@ -53,6 +53,11 @@ export function useToast() {
   return ctx;
 }
 
+/** Like useToast, but null outside the provider, for leaf components that can live without one. */
+export function useOptionalToast() {
+  return useContext(ToastContext);
+}
+
 const TONES: Record<ToastTone, { cls: string; icon: ReactNode; role: "status" | "alert" }> = {
   success: {
     cls: "bg-card border-success/25 text-ink-900",

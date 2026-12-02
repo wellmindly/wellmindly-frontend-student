@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { jwtDecode } from 'jwt-decode';
 import type { User } from '../types';
 import { forgetRoom } from "../components/talk/roomMemory";
+import { forgetAllSeen } from "../lib/talkActivity";
 import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
 
@@ -94,6 +95,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             localStorage.removeItem(USER_KEY);
             clearChat();
             forgetRoom();
+            forgetAllSeen();
             setToken(null);
             setUser(null);
           }
@@ -107,6 +109,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       localStorage.removeItem(USER_KEY);
       clearChat();
       forgetRoom();
+      forgetAllSeen();
       const handle = setTimeout(() => {
         setIsLoading(false);
       }, 0);
@@ -127,6 +130,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     forgetRoom();
+    forgetAllSeen();
     clearChat();
     setToken(null);
     setUser(null);

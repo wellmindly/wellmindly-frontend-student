@@ -23,6 +23,11 @@ interface TalkNoteBoardProps {
   notesError?: boolean;
   onRetryNotes?: () => void;
   notes: TalkNote[];
+  /** The notes route pages; a full page means older notes may be waiting. */
+  hasOlderNotes?: boolean;
+  loadingOlder?: boolean;
+  olderError?: boolean;
+  onLoadOlder?: () => void;
   onReact: (noteId: string, type: string) => void;
   onSelectNote: (note: TalkNote) => void;
   onOpenDropNote: () => void;
@@ -42,6 +47,10 @@ export function TalkNoteBoard({
   notesError = false,
   onRetryNotes,
   notes,
+  hasOlderNotes = false,
+  loadingOlder = false,
+  olderError = false,
+  onLoadOlder,
   onReact,
   onSelectNote,
   onOpenDropNote,
@@ -266,6 +275,24 @@ export function TalkNoteBoard({
                   </motion.div>
                 );
               })}
+            </div>
+          )}
+          {!loadingNotes && !notesError && hasOlderNotes && notes.length > 0 && onLoadOlder && (
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                onClick={onLoadOlder}
+                disabled={loadingOlder}
+                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-ink-200 bg-card px-5 text-sm font-semibold text-ink-800 hover:bg-ink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:cursor-wait disabled:opacity-60"
+              >
+                {loadingOlder && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+                {loadingOlder ? "Loading" : olderError ? "Try again" : "Show older notes"}
+              </button>
+              {olderError && (
+                <p role="alert" className="mt-2 text-sm text-danger">
+                  We couldn&rsquo;t load older notes.
+                </p>
+              )}
             </div>
           )}
         </div>

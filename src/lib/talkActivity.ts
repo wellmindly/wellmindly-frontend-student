@@ -66,6 +66,20 @@ export function saveSeen(userId: string, state: TalkSeenState): void {
   }
 }
 
+/** Signing out (or a dead session) removes every student's marker on this device, not just the current one. */
+export function forgetAllSeen(): void {
+  try {
+    const stale: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(KEY_PREFIX)) stale.push(k);
+    }
+    stale.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* storage unavailable: nothing was kept */
+  }
+}
+
 /** Newest-first by the time they were seen, then trimmed. */
 export function withNoteSeen(state: TalkSeenState, noteId: string, at: string): TalkSeenState {
   const current = state.notes[noteId];

@@ -1,8 +1,9 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { Ref } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, RotateCw } from "lucide-react";
+import { ArrowDown, Copy, RotateCw } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useOptionalToast } from "../ui/Toast";
 import { CrisisHelplineCard } from "./CrisisHelplineCard";
 import { isNearBottom, scrollToBottom } from "./scroll";
 import { STARTERS, type ChatMessage } from "./types";
@@ -18,6 +19,30 @@ interface MessageListProps {
 }
 
 const timeFormat: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
+
+/** Copies one reply. Clipboard access can be refused (permissions, non-secure page), so say so instead of failing silently. */
+function CopyReplyButton({ text }: { text: string }) {
+  const toasts = useOptionalToast();
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toasts?.toast("Copied", { tone: "success", duration: 2000 });
+    } catch {
+      toasts?.toast("We couldn't copy that. You can select the text and copy it instead.", { tone: "error" });
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label="Copy this reply"
+      className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-ink-600 hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+    >
+      <Copy className="h-4 w-4" aria-hidden="true" />
+      Copy
+    </button>
+  );
+}
 
 export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function MessageList(
   { messages, isLoading, returning, onStarter, hideStarters = false, onRetry },
@@ -186,12 +211,15 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                 <span className="sr-only">WriteMindly said:</span>
                 <p className="whitespace-pre-wrap text-base leading-7 text-ink-800 [overflow-wrap:anywhere]">{m.text}</p>
                 {m.crisis && <CrisisHelplineCard />}
-                <time
-                  dateTime={m.timestamp.toISOString()}
-                  className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
-                >
-                  {time}
-                </time>
+                <div className="flex items-center gap-2">
+                  <CopyReplyButton text={m.text} />
+                  <time
+                    dateTime={m.timestamp.toISOString()}
+                    className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
+                  >
+                    {time}
+                  </time>
+                </div>
               </motion.div>
             );
           })}
