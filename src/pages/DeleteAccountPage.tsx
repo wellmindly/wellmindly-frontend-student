@@ -16,6 +16,7 @@ import {
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import api, { apiErrorMessage } from "../services/api";
+import { SLOW_REQUEST_TIMEOUT_MS } from "../services/requestTimeouts";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 
 export function DeleteAccountPage() {
@@ -43,7 +44,7 @@ export function DeleteAccountPage() {
     try {
       const res = await api.post("/auth/delete-account/send-otp", {
         email: email.trim().toLowerCase(),
-      });
+      }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
       setInfoMsg(res.data?.message || "Verification code sent to your email.");
       setStep("enter-otp");
     } catch (err) {

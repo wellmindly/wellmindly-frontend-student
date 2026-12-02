@@ -1,5 +1,6 @@
 import { useState } from "react";
 import api, { apiErrorMessage } from "../../services/api";
+import { SLOW_REQUEST_TIMEOUT_MS } from "../../services/requestTimeouts";
 import { Button, ConfirmSheet, Input, Sheet } from "../ui";
 
 export const OTP_RATE_LIMIT_MESSAGE = "Too many codes requested. Please wait 15 minutes and try again.";
@@ -41,7 +42,7 @@ export function DeleteAccountFlow({ open, email, onClose, onDeleted }: DeleteAcc
     setSending(true);
     setError(null);
     try {
-      await api.post("/auth/delete-account/send-otp", { email: email.trim().toLowerCase() });
+      await api.post("/auth/delete-account/send-otp", { email: email.trim().toLowerCase() }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
       setStep("code");
     } catch (err) {
       setError(

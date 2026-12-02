@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { ConfirmSheet } from "../ui";
 import { useKeyboardState } from "../../hooks/useKeyboardInset";
 import { ChatHeader } from "../writemindly/ChatHeader";
@@ -66,19 +67,28 @@ export function WriteMindlyTab({ onBack }: { onBack?: () => void }) {
         isLoading={chat.isLoading}
         returning={chat.returning}
         onStarter={(prompt) => chat.send(prompt)}
+        startersDisabled={out}
         onRetry={chat.retry}
       />
 
       <Composer
         onSend={(text) => chat.send(text)}
         sending={chat.isLoading}
+        disabled={out}
         keyboardOpen={keyboardOpen}
         notice={
           out ? (
-            <p role="status" className="mb-2 rounded-2xl bg-gold-50 px-3 py-2 text-center text-sm font-medium text-gold-800">
-              You&rsquo;ve used all of today&rsquo;s messages. Anything you write now gets a short standard reply, and your
-              full allowance is back tomorrow.
-            </p>
+            <div role="status" className="mb-2 rounded-2xl bg-gold-50 px-3 py-2.5 text-center text-sm text-gold-800">
+              <p className="font-medium">
+                You&rsquo;ve used all of today&rsquo;s messages. Your full allowance is back tomorrow.
+              </p>
+              <p className="mt-1">
+                If things feel heavy in the meantime, there are people you can talk to right now.{" "}
+                <Link to="/crisis" className="font-semibold underline underline-offset-2">
+                  See helplines near you
+                </Link>
+              </p>
+            </div>
           ) : low ? (
             <p role="status" className="mb-2 text-center text-sm text-ink-600">
               About {chat.remainingPercent}% of today&rsquo;s messages left

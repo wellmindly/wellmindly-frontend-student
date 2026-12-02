@@ -110,11 +110,11 @@ export function TalkOnboardingScreen({
 
             <Input
               label="Your nickname"
-              hint="We picked one for you. You can't change your nickname or avatar later."
+              hint="We picked one for you. Don't use your real name or email. You can change your nickname later, but not your avatar."
               value={nicknameInput}
               onChange={(e) => setNicknameInput(e.target.value)}
               placeholder="e.g. Quiet Panda"
-              maxLength={25}
+              maxLength={24}
               required
               trailing={
                 <IconButton

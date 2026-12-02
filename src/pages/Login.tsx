@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import type { CredentialResponse } from '@react-oauth/google';
 import { motion } from "framer-motion";
 import api, { apiErrorMessage } from '../services/api';
+import { SLOW_REQUEST_TIMEOUT_MS } from '../services/requestTimeouts';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Logo, SkipLink } from '../components/ui';
@@ -262,7 +263,7 @@ export function LoginPage() {
 
     setSubmitting(true);
     try {
-      await api.post("/auth/send-otp", { email });
+      await api.post("/auth/send-otp", { email }, { timeout: SLOW_REQUEST_TIMEOUT_MS });
       setOtpSent(true);
       setGlobalSuccess(
         isResend

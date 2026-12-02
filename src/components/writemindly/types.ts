@@ -1,3 +1,6 @@
+/** What the chat field accepts. The server's own cap is higher (4000), so this never rejects. */
+export const CHAT_MAX_CHARS = 2000;
+
 export interface ChatMessage {
   id: string;
   sender: "user" | "model";

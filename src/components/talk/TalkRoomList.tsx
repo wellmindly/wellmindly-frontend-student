@@ -11,6 +11,8 @@ interface TalkRoomListProps {
   roomsError?: boolean;
   onRetryRooms?: () => void;
   onSelectRoom: (room: TalkRoom) => void;
+  /** Opens the nickname editor. Left out, the entry is not shown. */
+  onChangeNickname?: () => void;
 }
 
 export function TalkRoomList({
@@ -20,6 +22,7 @@ export function TalkRoomList({
   roomsError = false,
   onRetryRooms,
   onSelectRoom,
+  onChangeNickname,
 }: TalkRoomListProps) {
   return (
     <div className="mx-auto max-w-2xl space-y-4 text-left animate-fade-in">
@@ -34,6 +37,15 @@ export function TalkRoomList({
             <span>
               Posting as <span className="font-semibold text-ink-800">{profile.talkNickname}</span>
             </span>
+            {onChangeNickname && (
+              <button
+                type="button"
+                onClick={onChangeNickname}
+                className="-my-3 ml-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+              >
+                Change nickname
+              </button>
+            )}
           </p>
         )}
       </header>

@@ -12,13 +12,15 @@ interface MessageListProps {
   isLoading: boolean;
   returning: boolean;
   onStarter: (prompt: string) => void;
+  /** Starters are off (for example today's messages are used up). */
+  startersDisabled?: boolean;
   onRetry: (id: string) => void;
 }
 
 const timeFormat: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function MessageList(
-  { messages, isLoading, returning, onStarter, onRetry },
+  { messages, isLoading, returning, onStarter, startersDisabled = false, onRetry },
   forwardedRef,
 ) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -113,7 +115,7 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                   <button
                     key={s.label}
                     type="button"
-                    disabled={isLoading}
+                    disabled={isLoading || startersDisabled}
                     onClick={() => onStarter(s.prompt)}
                     className="min-h-12 cursor-pointer rounded-2xl border border-ink-200 bg-card px-3 py-2 text-left text-sm font-medium leading-snug text-ink-800 transition-colors hover:border-plum-300 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-50"
                   >

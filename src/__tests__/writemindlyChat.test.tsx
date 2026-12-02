@@ -216,7 +216,7 @@ describe("useChatSession", () => {
     expect(post).not.toHaveBeenCalled();
     expect(result.current.hasPending).toBe(true);
     act(() => result.current.allowAi());
-    await waitFor(() => expect(post).toHaveBeenCalledWith("/chat/message", expect.objectContaining({ message: "picked starter" })));
+    await waitFor(() => expect(post).toHaveBeenCalledWith("/chat/message", expect.objectContaining({ message: "picked starter" }), { timeout: 30_000 }));
     expect(trackEvent).toHaveBeenCalledWith("writemindly_ai_consent_granted");
   });
 
