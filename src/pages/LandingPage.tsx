@@ -83,14 +83,12 @@ export function LandingPage() {
   const handleCheckInClick = () => {
     // Non-sensitive generic hero engagement; check-in mood/answers are never sent
     trackEvent("primary_cta_clicked", { cta_id: "landing_hero_cta" });
-    // Signed in, so use the check-in that actually reaches their account: the
-    // public /discover flow only ever writes results to localStorage.
+    // The check-in lives in the dashboard; signed-out visitors sign in first.
     if (isAuthenticated) {
       navigate("/dashboard?tab=checkin");
       return;
     }
-    sessionStorage.setItem("last_test_started", "checkin");
-    navigate("/discover?start=checkin");
+    navigate(`/login?redirect=${encodeURIComponent("/dashboard?tab=checkin")}`);
   };
 
   const handleCoachingScroll = () => {

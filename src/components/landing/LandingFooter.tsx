@@ -16,6 +16,7 @@ const SOCIAL_LINKS: SocialLinksProps["links"] = [
 ];
 
 const COMPANY_LINKS = [
+  { label: "Student resources", path: "/resources" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
   { label: "For Universities", path: "/university" },

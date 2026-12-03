@@ -34,8 +34,8 @@ const LoginPage = lazy(() =>
 );
 
 const Dashboard = lazy(() => loadDashboard().then((m) => ({ default: m.Dashboard })));
-const DiscoverPage = lazy(() =>
-  import("./pages/DiscoverPage").then((m) => ({ default: m.DiscoverPage })),
+const ResourcesPage = lazy(() =>
+  import("./pages/ResourcesPage").then((m) => ({ default: m.ResourcesPage })),
 );
 const AboutPage = lazy(() =>
   import("./pages/AboutPage").then((m) => ({ default: m.AboutPage })),
@@ -62,20 +62,27 @@ const VerifySubscriptionPage = lazy(() =>
   import("./pages/VerifySubscriptionPage").then((m) => ({ default: m.VerifySubscriptionPage })),
 );
 
+/**
+ * /discover is no longer a public page: the quizzes and "My collection" only
+ * make sense with an account. Old links (and `?start=` / `?showResult=` deep
+ * links) go to the dashboard; signed-out visitors sign in first and land there.
+ */
 function DiscoverRoute() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const location = useLocation();
 
-  if (user) {
-    const params = new URLSearchParams(location.search);
-    const showResult = params.get("showResult") || params.get("testId");
-    const tab = showResult === "checkin" ? "checkin" : "discover";
-    const redirectUrl = showResult
-      ? `/dashboard?tab=${tab}&showResult=${encodeURIComponent(showResult)}`
-      : "/dashboard?tab=discover";
-    return <Navigate to={redirectUrl} replace />;
-  }
-  return <DiscoverPage />;
+  if (isLoading) return <AppSplash label="Loading" />;
+
+  const params = new URLSearchParams(location.search);
+  const showResult = params.get("showResult") || params.get("testId");
+  const wantsCheckin = showResult === "checkin" || params.get("start") === "checkin";
+  const tab = wantsCheckin ? "checkin" : "discover";
+  const target = showResult
+    ? `/dashboard?tab=${tab}&showResult=${encodeURIComponent(showResult)}`
+    : `/dashboard?tab=${tab}`;
+
+  if (user) return <Navigate to={target} replace />;
+  return <Navigate to={`/login?redirect=${encodeURIComponent(target)}`} replace />;
 }
 
 function ScrollToTopOnNavigate() {
@@ -129,6 +136,7 @@ function App() {
                   <Route path="/" element={<HomeRoute landing={<LandingPage />} />} />
                   <Route path="/login" element={<LoginRoute />} />
                   <Route path="/discover" element={<DiscoverRoute />} />
+                  <Route path="/resources" element={<ResourcesPage />} />
                   <Route path="/crisis" element={<CrisisPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
