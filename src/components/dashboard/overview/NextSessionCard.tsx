@@ -4,7 +4,7 @@ import { Card, buttonClasses } from "../../ui";
 import { useNow } from "../../../hooks/useNow";
 import api from "../../../services/api";
 import { formatWhen } from "../../booking/time";
-import { canJoinSession, pickNextSession } from "../../booking/upcoming";
+import { canJoinSession, pickNextSession, safeMeetingUrl } from "../../booking/upcoming";
 import type { BookedSession } from "../../booking/types";
 
 export interface NextSessionCardProps {
@@ -72,7 +72,7 @@ export function NextSessionCard({ onOpenSessions }: NextSessionCardProps) {
           </button>
           {joinable && (
             <a
-              href={next.meetingLink}
+              href={safeMeetingUrl(next.meetingLink) ?? undefined}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("primary", "sm")}
