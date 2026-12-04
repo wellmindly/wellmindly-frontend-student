@@ -16,7 +16,7 @@ import { emotionalLabelFor } from "./checkinCopy";
 
    A five-item subset with invented bands is not a validated instrument, and
    labelling its output "Severe Depression" is a diagnosis this product is not
-   in a position to make. HubView and DiscoverPage already say the honest thing
+   in a position to make. HubView already says the honest thing
    out loud - "a non-clinical self-reflection tool, not a medical or
    psychological assessment. It doesn't diagnose anything" - so the clinical
    framing was drift, and this module is where it stops.

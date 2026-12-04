@@ -53,9 +53,10 @@ export const PAGE_META = {
     description:
       "If you or someone near you is in danger or in crisis, find helplines by country and who to call right now.",
   },
-  discover: {
-    title: "Discover",
-    description: "Short self-reflection quizzes. Sign up free to see your full results.",
+  resources: {
+    title: "Student resources",
+    description:
+      "Free guide for students: spot when stress is more, talk to a struggling friend, build a safety plan and find help.",
   },
   privacy: {
     title: "Privacy policy",

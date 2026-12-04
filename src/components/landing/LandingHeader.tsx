@@ -11,7 +11,7 @@ interface LandingHeaderProps {
 }
 
 const navLinks = [
-  { label: "Explore", path: "/discover" },
+  { label: "Resources", path: "/resources" },
   { label: "For Universities", path: "/university" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },

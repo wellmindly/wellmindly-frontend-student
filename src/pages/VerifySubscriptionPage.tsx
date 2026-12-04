@@ -125,8 +125,8 @@ export function VerifySubscriptionPage() {
                   <span>Back to Home</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
-                <Button variant="secondary" size="md" onClick={() => navigate("/discover")}>
-                  <span>Explore Mental Wellbeing Tools</span>
+                <Button variant="secondary" size="md" onClick={() => navigate("/resources")}>
+                  <span>Read student resources</span>
                 </Button>
               </div>
             </div>

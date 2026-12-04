@@ -27,7 +27,7 @@ const VIEWPORTS = [
 const PUBLIC_ROUTES = [
   { path: "/", name: "Landing" },
   { path: "/login", name: "Login" },
-  { path: "/discover", name: "Discover" },
+  { path: "/resources", name: "Resources" },
   { path: "/crisis", name: "Crisis" },
   { path: "/about", name: "About" },
   { path: "/contact", name: "Contact" },
