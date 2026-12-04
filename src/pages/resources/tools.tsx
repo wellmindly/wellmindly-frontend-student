@@ -3,6 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { Check, Copy, Printer, RotateCcw } from "lucide-react";
 import { Button } from "../../components/ui";
 import { cn } from "../../lib/cn";
+import { isNativeApp } from "../../lib/native";
 import { ANGLES, GROUNDING, MYTHS, PLAN_STEPS, QUESTS } from "./content";
 
 /* ============================================================================
@@ -277,9 +278,12 @@ export function SafetyPlan() {
         ))}
       </ol>
       <div className="mt-5 flex flex-wrap gap-2">
-        <Button size="sm" onClick={print} leadingIcon={<Printer className="h-4 w-4" />}>
-          Print or save as PDF
-        </Button>
+        {/* The Android/iOS web view cannot open a print window; copy works everywhere. */}
+        {!isNativeApp() && (
+          <Button size="sm" onClick={print} leadingIcon={<Printer className="h-4 w-4" />}>
+            Print or save as PDF
+          </Button>
+        )}
         <Button size="sm" variant="secondary" onClick={copy} leadingIcon={<Copy className="h-4 w-4" />}>
           Copy as text
         </Button>

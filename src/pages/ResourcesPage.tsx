@@ -106,7 +106,7 @@ function useSupportLinks() {
       Icon: MessageCircle,
       title: "Get guidance from a human",
       product: "Human coach",
-      text: "Want to talk it through with a real person? Book a confidential session with a coach who listens and helps you find your next step. University students only for now.",
+      text: "Want to talk it through with a real person? Book a private session with a coach who listens and helps you find your next step. University students only for now.",
       cta: "Book a human coach",
       href: to("/dashboard?tab=sessionbooking"),
       tone: "bg-gold-50 border-gold-200/70 hover:border-gold-300",
