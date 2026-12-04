@@ -2,6 +2,7 @@ import { CheckCircle2, Video } from "lucide-react";
 import { Button, Sheet, buttonClasses } from "../ui";
 import { formatClockRange, formatDay, zoneLabel } from "./time";
 import type { Counselor } from "./types";
+import { safeMeetingUrl } from "./upcoming";
 
 export interface BookingSuccessModalProps {
   bookingSuccess: any | null;
@@ -33,9 +34,9 @@ export function BookingSuccessModal({
       size="sm"
       footer={
         <div className="flex flex-col gap-2">
-          {startsSoon && bookingSuccess?.meetingLink && (
+          {startsSoon && safeMeetingUrl(bookingSuccess?.meetingLink) && (
             <a
-              href={bookingSuccess.meetingLink}
+              href={safeMeetingUrl(bookingSuccess?.meetingLink) ?? undefined}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("primary", "md", "w-full")}
