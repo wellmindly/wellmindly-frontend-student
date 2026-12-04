@@ -6,6 +6,7 @@ import { LandingFooter } from "../components/landing/LandingFooter";
 import { Button, Input } from "../components/ui";
 import api, { apiErrorMessage } from "../services/api";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { useFormToken } from "../hooks/useFormToken";
 
 export function VerifySubscriptionPage() {
   usePageMeta(PAGE_META.verifySubscription);
@@ -20,6 +21,8 @@ export function VerifySubscriptionPage() {
   const [resendEmail, setResendEmail] = useState("");
   const [resendStatus, setResendStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [resendFeedback, setResendFeedback] = useState("");
+  // Only needed once the resend form is on screen (the link failed).
+  const takeFormToken = useFormToken(state === "error");
 
   const handleCrisisClick = () => {
     navigate("/crisis");
@@ -66,9 +69,11 @@ export function VerifySubscriptionPage() {
 
     setResendStatus("sending");
     try {
+      const formToken = await takeFormToken();
       const res = await api.post("/contacts/resend-verification", {
         email: resendEmail.trim(),
         subject: "Waitlist: Human Counselling for All Students",
+        formToken,
       });
       setResendStatus("sent");
       setResendFeedback(res.data?.message || "A new verification email has been sent if a pending subscription exists.");

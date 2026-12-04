@@ -12,6 +12,11 @@ vi.mock('../services/api', () => ({
   apiErrorMessage: vi.fn((err: any, fallback: string) => err?.response?.data?.error || fallback),
 }));
 
+// useFormToken's own timing is covered in useFormToken.test.ts.
+vi.mock('../hooks/useFormToken', () => ({
+  useFormToken: () => async () => 'test-form-token',
+}));
+
 vi.mock('../lib/analytics', () => ({
   trackEvent: vi.fn(),
 }));
@@ -63,7 +68,7 @@ describe('Frontend Waitlist & Bot Protection Safeguards', () => {
       fireEvent.click(submitButton);
 
       // Verify api.post was only called once
-      expect(api.post).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
       expect(api.post).toHaveBeenCalledWith(
         '/contacts/general',
         expect.objectContaining({
@@ -72,6 +77,7 @@ describe('Frontend Waitlist & Bot Protection Safeguards', () => {
           subject: 'Waitlist: Human Counselling for All Students',
           hp_confirm: '',
           _t: expect.any(Number),
+          formToken: 'test-form-token',
         })
       );
 
@@ -107,7 +113,7 @@ describe('Frontend Waitlist & Bot Protection Safeguards', () => {
   });
 
   describe('EligibilityModal component', () => {
-    it('disables submit button while submitting and sends honeypot and timing payload', async () => {
+    it('disables submit button while submitting and sends honeypot and form token', async () => {
       let resolveApi: (value: any) => void;
       const apiPromise = new Promise((resolve) => {
         resolveApi = resolve;
@@ -126,7 +132,11 @@ describe('Frontend Waitlist & Bot Protection Safeguards', () => {
       fireEvent.click(submitButton);
 
       expect(submitButton).toBeDisabled();
-      expect(api.post).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1));
+      expect(api.post).toHaveBeenCalledWith(
+        '/contacts/general',
+        expect.objectContaining({ hp_confirm: '', formToken: 'test-form-token' })
+      );
 
       resolveApi!({ data: { success: true, message: "You're on the list!" } });
 

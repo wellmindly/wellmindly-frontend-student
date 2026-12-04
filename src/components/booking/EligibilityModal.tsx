@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Sparkles, Check, Bell, MessageSquare, PenTool, AlertCircle } from "lucide-react";
 import { Sheet, Button } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
+import { useFormToken } from "../../hooks/useFormToken";
 import { trackEvent } from "../../lib/analytics";
 
 export interface EligibilityModalProps {
@@ -14,6 +15,7 @@ export function EligibilityModal({ open, onClose, onNavigateTab }: EligibilityMo
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [mountedAt] = useState(() => Date.now());
+  const takeFormToken = useFormToken(open);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -27,6 +29,7 @@ export function EligibilityModal({ open, onClose, onNavigateTab }: EligibilityMo
     setErrorMessage("");
 
     try {
+      const formToken = await takeFormToken();
       const res = await api.post("/contacts/general", {
         name: "Newsletter Subscriber",
         email: email.trim(),
@@ -34,6 +37,7 @@ export function EligibilityModal({ open, onClose, onNavigateTab }: EligibilityMo
         message: "Requested newsletter notification when human coaching opens up to all students.",
         hp_confirm: honeypot,
         _t: mountedAt,
+        formToken,
       });
       trackEvent("newsletter_signup_submitted", { source: "eligibility_modal" });
       setStatus("success");
