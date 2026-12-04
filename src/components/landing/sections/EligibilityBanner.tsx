@@ -3,6 +3,7 @@ import { Sparkles, Check, ArrowRight, Bell, AlertCircle } from "lucide-react";
 import { cn } from "../../../lib/cn";
 import { Button } from "../../ui";
 import api, { apiErrorMessage } from "../../../services/api";
+import { useFormToken } from "../../../hooks/useFormToken";
 import { trackEvent } from "../../../lib/analytics";
 
 export interface EligibilityBannerProps {
@@ -13,6 +14,7 @@ export function EligibilityBanner({ className }: EligibilityBannerProps) {
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [mountedAt] = useState(() => Date.now());
+  const takeFormToken = useFormToken();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -26,6 +28,7 @@ export function EligibilityBanner({ className }: EligibilityBannerProps) {
     setErrorMessage("");
 
     try {
+      const formToken = await takeFormToken();
       const res = await api.post("/contacts/general", {
         name: "Newsletter Subscriber",
         email: email.trim(),
@@ -33,6 +36,7 @@ export function EligibilityBanner({ className }: EligibilityBannerProps) {
         message: "Requested newsletter notification when human coaching opens up to all students.",
         hp_confirm: honeypot,
         _t: mountedAt,
+        formToken,
       });
       trackEvent("newsletter_signup_submitted", { source: "eligibility_banner" });
       setStatus("success");
