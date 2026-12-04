@@ -6,6 +6,7 @@ describe("safeMeetingUrl", () => {
   it.each([
     ["https://meet.jit.si/wellmindly-counseling-abc", "https://meet.jit.si/wellmindly-counseling-abc"],
     ["  https://meet.jit.si/room  ", "https://meet.jit.si/room"],
+    ["https://meet.jit.si/wellmindly-counseling-abc?jwt=a.b.c", "https://meet.jit.si/wellmindly-counseling-abc?jwt=a.b.c"],
   ])("keeps an https link %j", (raw, want) => {
     expect(safeMeetingUrl(raw)).toBe(want);
   });

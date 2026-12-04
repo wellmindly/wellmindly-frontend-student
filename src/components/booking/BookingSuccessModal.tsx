@@ -24,6 +24,7 @@ export function BookingSuccessModal({
     counselors.find((c) => c.id === bookingSuccess?.counselorId)?.name || selectedCounselor?.name;
   const startsSoon =
     bookingSuccess && new Date(bookingSuccess.startTime).getTime() - Date.now() <= JOIN_LEAD_MS;
+  const joinUrl = safeMeetingUrl(bookingSuccess?.meetingLink);
 
   return (
     <Sheet
@@ -34,9 +35,9 @@ export function BookingSuccessModal({
       size="sm"
       footer={
         <div className="flex flex-col gap-2">
-          {startsSoon && safeMeetingUrl(bookingSuccess?.meetingLink) && (
+          {startsSoon && joinUrl && (
             <a
-              href={safeMeetingUrl(bookingSuccess?.meetingLink) ?? undefined}
+              href={joinUrl}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("primary", "md", "w-full")}
