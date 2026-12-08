@@ -47,7 +47,7 @@ export function ReportDetailModal({ report, onClose }: ReportDetailModalProps) {
       {shown && (
         <>
           <ReportScorePanels report={shown} />
-          <ReportInsights report={shown} />
+          <ReportInsights report={shown} onNavigate={onClose} />
         </>
       )}
     </Sheet>
