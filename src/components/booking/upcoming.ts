@@ -15,7 +15,23 @@ const sessionEnd = (s: BookedSession, start: number) =>
  * session never loses its link. Needs a link from the backend.
  */
 export function canJoinSession(s: BookedSession, now: number): boolean {
-  return !!s.meetingLink && inJoinWindow(s, now);
+  return !!safeMeetingUrl(s.meetingLink) && inJoinWindow(s, now);
+}
+
+/**
+ * The meeting link as an absolute https URL, or null. The link comes from the
+ * API and is put straight into an <a href>, so anything else (javascript:,
+ * data:, http:, relative paths) is refused and the session shows
+ * "Link not ready yet" instead of a Join button.
+ */
+export function safeMeetingUrl(raw: string | null | undefined): string | null {
+  if (typeof raw !== "string" || raw.trim() === "") return null;
+  try {
+    const url = new URL(raw.trim());
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 /** A confirmed session inside its join window, whether or not a link exists yet. */

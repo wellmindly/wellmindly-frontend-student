@@ -2,7 +2,7 @@ import { Calendar as CalendarIcon, Check, Star, Video } from "lucide-react";
 import { Avatar, Badge, Button, ErrorState, Skeleton, buttonClasses } from "../ui";
 import { useNow } from "../../hooks/useNow";
 import { formatWhen, zoneLabel } from "./time";
-import { canJoinSession, inJoinWindow } from "./upcoming";
+import { canJoinSession, inJoinWindow, safeMeetingUrl } from "./upcoming";
 import type { BookedSession } from "./types";
 
 export interface MySessionsListProps {
@@ -101,7 +101,7 @@ export function MySessionsList({
 
           {r.canJoin && (
             <a
-              href={session.meetingLink}
+              href={safeMeetingUrl(session.meetingLink) ?? undefined}
               target="_blank"
               rel="noreferrer"
               className={buttonClasses("primary", "sm")}
