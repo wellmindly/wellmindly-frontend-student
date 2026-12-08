@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
@@ -115,20 +116,29 @@ function useSupportLinks() {
   return links.filter(Boolean) as Exclude<(typeof links)[number], false>[];
 }
 
-/** Height of the site header block above, so the jump links stick right under it. */
-function useStickyHeaderHeight() {
-  const [h, setH] = useState(0);
+/**
+ * Heights of the sticky site header block (crisis banner + header, which is two
+ * lines tall on a 375px phone) and of the jump-link bar under it. Used to place
+ * the bar and to keep section headings clear of both when a jump lands.
+ */
+function useStickyOffsets(barRef: React.RefObject<HTMLElement | null>) {
+  const [o, setO] = useState({ top: 0, bar: 0 });
   useEffect(() => {
-    const el = document.querySelector<HTMLElement>("[data-landing-sticky]");
-    if (!el) return;
-    const measure = () => setH(Math.round(el.getBoundingClientRect().height));
+    const head = document.querySelector<HTMLElement>("[data-landing-sticky]");
+    const bar = barRef.current;
+    const measure = () =>
+      setO({
+        top: head ? Math.round(head.getBoundingClientRect().height) : 0,
+        bar: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
+      });
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    if (head) ro.observe(head);
+    if (bar) ro.observe(bar);
     return () => ro.disconnect();
-  }, []);
-  return h;
+  }, [barRef]);
+  return o;
 }
 
 function Section({
@@ -147,7 +157,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className={cn("scroll-mt-40 py-14 sm:py-16", alt && "bg-ink-50/50")}>
+    <section id={id} aria-labelledby={`${id}-h`} className={cn("scroll-mt-[var(--res-offset,10rem)] py-14 sm:py-16", alt && "bg-ink-50/50")}>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold uppercase tracking-wider text-teal-700">{kicker}</p>
         <h2 id={`${id}-h`} className="mt-1 font-display text-2xl font-bold text-ink-900 sm:text-3xl text-balance">
@@ -227,7 +237,8 @@ export function ResourcesPage() {
   usePageMeta(PAGE_META.resources);
   const navigate = useNavigate();
   const support = useSupportLinks();
-  const stickyTop = useStickyHeaderHeight();
+  const barRef = useRef<HTMLDivElement>(null);
+  const { top: stickyTop, bar: barH } = useStickyOffsets(barRef);
   // A link like /resources#res-help (from a result) should land on that section.
   const { hash } = useLocation();
   useEffect(() => {
@@ -237,7 +248,10 @@ export function ResourcesPage() {
   }, [hash]);
 
   return (
-    <div className="min-h-screen bg-paper font-sans text-ink">
+    <div
+      className="min-h-screen bg-paper font-sans text-ink"
+      style={{ "--res-offset": `${stickyTop + barH + 16}px` } as React.CSSProperties}
+    >
       <LandingHeader onCrisisClick={() => navigate("/crisis")} />
 
       <main id="main-content" tabIndex={-1}>
@@ -259,6 +273,7 @@ export function ResourcesPage() {
             (it is a long page: about 3,900 words). One row that scrolls sideways
             on phones so it costs a single line of height. */}
         <div
+          ref={barRef}
           className="sticky z-[var(--z-sticky)] border-b border-ink-200/60 bg-paper/95 backdrop-blur-md"
           style={{ top: stickyTop }}
         >

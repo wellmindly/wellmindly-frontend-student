@@ -46,6 +46,17 @@ describe("since last time", () => {
       "New in your top two values: Growth. Moved out: Security.",
     );
   });
+  it("a tie at the cut never shows up as new or moved out", () => {
+    // Last time: Hope clear first, then Curiosity and Humour tied for 2nd.
+    const prev = Object.fromEntries(names.map((n) => [n, n === "Hope" ? 100 : n === "Curiosity" || n === "Humour" ? 75 : 25]));
+    // This time: same scores, but the tied pair was answered in the other order.
+    const cur = { ...Object.fromEntries(Object.keys(prev).reverse().map((k) => [k, prev[k]])) };
+    const notes = sinceLast("values", { scores: cur }, { scores: prev });
+    expect(notes.join(" ")).not.toMatch(/New in your|Moved out/);
+    // A real change next to a tie is still reported.
+    const moved = { ...prev, Hope: 25, Kindness: 100 };
+    expect(sinceLast("values", { scores: moved }, { scores: prev })[0]).toBe("New in your top two values: Kindness. Moved out: Hope.");
+  });
   it("mood compares the picked label", () => {
     expect(sinceLast("picture", { label: "Bright" }, { label: "Tangled" })).toEqual(["Last time you picked tangled."]);
   });
@@ -115,6 +126,9 @@ describe("/resources content", () => {
     render(<MemoryRouter><ResourcesPage /></MemoryRouter>);
     const nav = screen.getByRole("navigation", { name: "On this page" });
     expect(nav.parentElement!.parentElement!.className).toMatch(/sticky/);
+    // Section headings clear the measured header block plus the jump bar.
+    expect(document.querySelector("section#res-help")!.className).toContain("scroll-mt-[var(--res-offset");
+    expect((document.querySelector(".min-h-screen") as HTMLElement).style.getPropertyValue("--res-offset")).toMatch(/px$/);
     expect(screen.getAllByText(/counselor/i).length).toBeGreaterThan(0);
     expect(document.body.textContent).not.toMatch(/\bcoach/i);
   });
@@ -136,8 +150,10 @@ const ratio = (bg: string) => 1.05 / (lum(bg) + 0.05);
 
 describe("share card contrast", () => {
   const t = tokens();
-  it("white text is at least 4.5:1 on both ends of every shareable gradient", () => {
-    for (const id of ["strengths", "bigfive", "values", "strengthshadow"]) {
+  it("white text is at least 4.5:1 on both ends of every result-card gradient", () => {
+    // Every test, not only the shareable ones: the on-page card draws small
+    // white text on each (Wellbeing check-in teal, Mood snapshot rose, ...).
+    for (const id of Object.keys(TESTS)) {
       const def = TESTS[id];
       for (const v of [def.accent, def.accentTo]) {
         const key = /--color-([a-z]+-\d+)/.exec(v)![1];

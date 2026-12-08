@@ -10,6 +10,8 @@
    and a different day gives a different picture.
    ========================================================================= */
 
+import { levelAtCut, rankProfile } from "./rank";
+
 export type SinceKind = "strengths" | "bigfive" | "values" | "picture";
 
 export interface Snapshot {
@@ -25,15 +27,20 @@ export const MOVE_THRESHOLD = 25;
 const joinNames = (xs: string[]) =>
   xs.length <= 1 ? xs[0] ?? "" : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
-function topOf(s: Snapshot, n: number): string[] | null {
+/**
+ * The top N, split into names that are clearly inside it and the group tied at
+ * the cut (some inside, some outside), using the same rule as the result screen
+ * (discover/rank.ts): equal scores are level, and question order is only the
+ * order shown. A tied group is never reported as "new" or "moved out".
+ */
+function topOf(s: Snapshot, n: number): { sure: string[]; tie: string[] } | null {
   if (s.scores && Object.keys(s.scores).length) {
-    const e = Object.entries(s.scores).map(([name, v], i) => ({ name, v, i }));
-    // Every dimension equal: there is no top group to compare.
-    if (e.length > 1 && e.every((x) => x.v === e[0].v)) return null;
-    // Score first; equal scores keep question order (key order).
-    return e.sort((x, y) => y.v - x.v || x.i - y.i).slice(0, n).map((x) => x.name);
+    const r = rankProfile(s.scores);
+    if (r.every((x) => x.tier === "level")) return null;
+    const tie = levelAtCut(r, n) ?? [];
+    return { sure: r.slice(0, n).map((x) => x.name).filter((x) => !tie.includes(x)), tie };
   }
-  return s.top && s.top.length ? s.top.slice(0, n) : null;
+  return s.top && s.top.length ? { sure: s.top.slice(0, n), tie: [] } : null;
 }
 
 export function sinceLast(kind: SinceKind, cur: Snapshot, prev: Snapshot | null | undefined): string[] {
@@ -52,17 +59,23 @@ export function sinceLast(kind: SinceKind, cur: Snapshot, prev: Snapshot | null 
   const a = topOf(cur, n);
   const b = topOf(prev, n);
   if (a && b) {
-    const added = a.filter((x) => !b.includes(x));
-    const removed = b.filter((x) => !a.includes(x));
-    if (!added.length && !removed.length) {
+    const aAll = [...a.sure, ...a.tie];
+    const bAll = [...b.sure, ...b.tie];
+    const added = a.sure.filter((x) => !bAll.includes(x));
+    const removed = b.sure.filter((x) => !aAll.includes(x));
+    if (added.length || removed.length) {
+      notes.push(
+        [added.length && `New in your ${noun}: ${joinNames(added)}.`, removed.length && `Moved out: ${joinNames(removed)}.`]
+          .filter(Boolean)
+          .join(" "),
+      );
+    } else if (!a.tie.length && !b.tie.length) {
       notes.push(`Your ${noun} is the same as last time.`);
-    } else {
-      notes.push(`New in your ${noun}: ${joinNames(added)}. Moved out: ${joinNames(removed)}.`);
     }
   }
 
   if (cur.scores && prev.scores) {
-    const curTop = new Set(a ?? []);
+    const curTop = new Set(a ? [...a.sure, ...a.tie] : []);
     const moves = Object.keys(cur.scores)
       .filter((k) => typeof prev.scores![k] === "number")
       .map((k) => ({ k, d: cur.scores![k] - prev.scores![k] }))

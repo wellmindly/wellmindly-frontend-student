@@ -52,7 +52,8 @@ export const TESTS: Record<string, TestDef> = {
   // lib/wellbeing.ts for why the title and bands are what they are.
   phq9: {
     title: "Wellbeing check-in",
-    accent: "var(--color-teal-500)",
+    // White text on the result card: teal-500 was 3.6:1, teal-600 clears 4.5:1.
+    accent: "var(--color-teal-600)",
     accentTo: "var(--color-teal-700)",
     accentInk: "var(--color-teal-700)",
     accentSoft: "var(--color-teal-50)",
@@ -101,7 +102,8 @@ export const TESTS: Record<string, TestDef> = {
   },
   mood: { 
     title: "Mood snapshot", 
-    accent: "var(--color-rose-500)",
+    // White text on the result card: rose-500 was 4.1:1.
+    accent: "var(--color-rose-600)",
     accentTo: "var(--color-rose-700)",
     accentInk: "var(--color-rose-700)",
     accentSoft: "var(--color-rose-50)",
