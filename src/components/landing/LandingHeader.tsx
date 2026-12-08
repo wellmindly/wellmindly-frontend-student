@@ -49,7 +49,7 @@ export function LandingHeader({ onCrisisClick }: LandingHeaderProps) {
           status bar clears the crisis bar (native) and there is no empty gap
           between the two bars. Kept as one sticky block so the safe inset always
           sits at the true viewport top, scrolled or not. */}
-      <div className="sticky top-0 z-[var(--z-nav)] w-full">
+      <div data-landing-sticky className="sticky top-0 z-[var(--z-nav)] w-full">
         {/* Crisis banner owns the status-bar clearance (raw inset, no extra gap). */}
         <CrisisBanner onAction={onCrisisClick} className="pt-[var(--safe-area-top)]" />
 

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, MessageCircle, PenLine } from "lucide-react";
 import { trackEvent } from "../../lib/analytics";
 
@@ -84,6 +85,15 @@ export function NextSteps({
           aria-hidden="true"
         />
       </button>
+      <p className="mt-2.5 px-1 text-sm text-ink-600">
+        {supportFirst ? "Want more ideas and places to turn? " : "Want more to read? "}
+        <Link
+          to={supportFirst ? "/resources#res-help" : "/resources"}
+          className="font-semibold text-plum-700 underline underline-offset-2 hover:text-plum-800"
+        >
+          {supportFirst ? "Student resources: get help" : "Student resources"}
+        </Link>
+      </p>
     </section>
   );
 }

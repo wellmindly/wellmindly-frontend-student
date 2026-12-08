@@ -175,7 +175,8 @@ export function drawShareCard(
   ctx.fillText("WellMindly", PAD, 150);
 
   // Title.
-  ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+  // Solid white: translucent white fell under 4.5:1 on the lighter end of the gradient.
+  ctx.fillStyle = white;
   ctx.font = `700 38px ${DISPLAY}`;
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "6px";
   const label = spec.label.toUpperCase();
@@ -215,7 +216,7 @@ export function drawShareCard(
   }
 
   // Footer: the card's own line, then the address.
-  ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+  ctx.fillStyle = white;
   ctx.font = `700 30px ${BODY}`;
   (ctx as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = "4px";
   fitFont(ctx, spec.footer.toUpperCase(), 700, BODY, 30, 22, inner);

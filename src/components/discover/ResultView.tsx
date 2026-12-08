@@ -12,6 +12,7 @@ import type { TestDef, PictureOption, TestTone } from "./types";
 import { FeedbackForm } from "./FeedbackForm";
 import { checkinCopy, checkinDimWord, isEmotionalCheckin } from "../../lib/checkinCopy";
 import { NextSteps } from "./NextSteps";
+import { sinceLast, type SinceKind } from "./sinceLast";
 import { Button, Card, ProgressBar, Skeleton } from "../ui";
 import { useResultInsight } from "../../lib/resultInsight";
 import { trackEvent } from "../../lib/analytics";
@@ -119,6 +120,28 @@ export function ResultView({
     return null;
   }, [historyAttempts, isWellbeing, cur.title]);
 
+  // "Since last time" for the Discover quizzes: this result against the previous
+  // one of the same quiz, from the scores stored with each. Check-ins have their
+  // own trend line above.
+  const sinceNotes = useMemo(() => {
+    const kind: SinceKind | null =
+      data.kind === "strengths" || data.kind === "bigfive" || data.kind === "values"
+        ? data.kind
+        : data.kind === "picture"
+          ? "picture"
+          : null;
+    if (!kind || cur.overall) return [];
+    const earlier = historyAttempts.filter((a: any) => !data.resultId || a.id !== data.resultId);
+    const prev = earlier[earlier.length - 1];
+    if (!prev) return [];
+    const pa = prev.answers ?? {};
+    return sinceLast(
+      kind,
+      { scores: data.scores, top: data.top, label: data.pictureOption?.label },
+      { scores: pa.scores, top: pa.top, label: prev.classification ?? pa.label },
+    );
+  }, [data.kind, data.scores, data.top, data.pictureOption, data.resultId, historyAttempts, cur.overall]);
+
   // Fixed, band-based copy for the two check-ins. The score decides the tone;
   // the AI never writes the headline here (see lib/checkinCopy.ts).
   const copy = useMemo(() => {
@@ -189,7 +212,7 @@ export function ResultView({
 
   // Each layout answers with a lead (the headline, always visible) and sections
   // (everything else, one line each until opened).
-  type Section = { id: string; title: string; node: React.ReactNode };
+  type Section = { id: string; title: string; node: React.ReactNode; open?: boolean };
   const renderContent = (): { lead: React.ReactNode; notice?: React.ReactNode; sections: Section[] } | null => {
     if (data.kind === 'picture' && data.pictureOption) {
       const opt = data.pictureOption;
@@ -356,7 +379,7 @@ export function ResultView({
         <div className="space-y-5">
           <div className="flex items-end justify-between gap-4 rounded-2xl border border-ink-200/70 bg-ink-50 p-3 sm:p-4">
             <div>
-              <span className="mb-1.5 block text-2xs font-bold uppercase tracking-widest text-ink-400">
+              <span className="mb-1.5 block text-2xs font-bold uppercase tracking-widest text-ink-500">
                 Where this sits
               </span>
               <span className={`inline-flex items-center rounded-xl border px-3 py-1.5 text-xs font-bold ${chipTone}`}>
@@ -367,9 +390,9 @@ export function ResultView({
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
                   <span className="text-3xl font-black tracking-tighter text-ink-900">{checkinTotal}</span>
-                  <span className="text-sm font-bold text-ink-400">/ {checkinMax}</span>
+                  <span className="text-sm font-bold text-ink-500">/ {checkinMax}</span>
                 </div>
-                <span className="whitespace-nowrap text-2xs font-semibold text-ink-400">
+                <span className="whitespace-nowrap text-2xs font-semibold text-ink-500">
                   {isWellbeing ? 'lower is lighter' : 'higher is better'}
                 </span>
               </div>
@@ -401,7 +424,7 @@ export function ResultView({
   };
 
   const content = renderContent();
-  const allSections: Array<{ id: string; title: string; node: React.ReactNode }> = [
+  const allSections: Array<{ id: string; title: string; node: React.ReactNode; open?: boolean }> = [
     ...(content?.sections ?? []),
     ...(insights.length > 0
       ? [{
@@ -414,6 +437,20 @@ export function ResultView({
                   <Sparkle className="mt-0.5 h-4 w-4 shrink-0 text-plum-500" aria-hidden="true" />
                   <span>{ins}</span>
                 </li>
+              ))}
+            </ul>
+          ),
+        }]
+      : []),
+    ...(sinceNotes.length > 0
+      ? [{
+          id: 'since-last',
+          title: 'Since last time',
+          open: true,
+          node: (
+            <ul className="space-y-2 text-sm font-medium text-ink-600">
+              {sinceNotes.map((n, i) => (
+                <li key={i} className="leading-relaxed">{n}</li>
               ))}
             </ul>
           ),
@@ -469,7 +506,7 @@ export function ResultView({
       {allSections.length > 0 && (
         <div className="divide-y divide-ink-200/70 rounded-2xl border border-ink-200/70 bg-card">
           {allSections.map((sec) => (
-            <ResultSection key={sec.id} id={sec.id} title={sec.title}>
+            <ResultSection key={sec.id} id={sec.id} title={sec.title} defaultOpen={sec.open}>
               {sec.node}
             </ResultSection>
           ))}
@@ -495,17 +532,17 @@ export function ResultView({
           >
             <span className="text-sm font-semibold text-ink-800">
               Your past results
-              <span className="ml-2 text-xs font-medium text-ink-400">
+              <span className="ml-2 text-xs font-medium text-ink-500">
                 {historyAttempts.length} {historyAttempts.length === 1 ? 'time' : 'times'}
               </span>
             </span>
-            <ChevronDown className={`h-4 w-4 text-ink-400 transition-transform ${showHistory ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <ChevronDown className={`h-4 w-4 text-ink-500 transition-transform ${showHistory ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
           {showHistory && (<>
 
-          {trendInfo && (
+          {(trendInfo || sinceNotes.length > 0) && (
             <p className="rounded-xl border border-plum-100 bg-plum-50 p-3.5 text-sm font-semibold italic leading-relaxed text-ink-600">
-              {trendInfo}
+              {trendInfo ?? sinceNotes.join(" ")}
             </p>
           )}
 
@@ -690,8 +727,8 @@ function RankingPanel({
 }
 
 // ─── Layout Helper: one expandable line ────────────────────────────
-function ResultSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+function ResultSection({ id, title, children, defaultOpen = false }: { id: string; title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <section>
       <h3>
@@ -703,7 +740,7 @@ function ResultSection({ id, title, children }: { id: string; title: string; chi
           className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-3 px-4 text-left text-sm font-semibold text-ink-800 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-plum-400"
         >
           {title}
-          <ChevronDown className={`h-4 w-4 shrink-0 text-ink-400 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <ChevronDown className={`h-4 w-4 shrink-0 text-ink-500 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
       </h3>
       {open && (
@@ -752,7 +789,7 @@ function ResultCard({
   return (
     <div className="space-y-3">
       <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
-        <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
+        <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em]">
           {spec.label}
         </h3>
         {spec.lines ? (
@@ -769,7 +806,7 @@ function ResultCard({
         ) : (
           <p className="mb-3 font-display text-4xl font-bold leading-tight">{spec.headline}</p>
         )}
-        <p className="mt-5 text-2xs font-bold uppercase tracking-wider opacity-75">{spec.footer}</p>
+        <p className="mt-5 text-2xs font-bold uppercase tracking-wider">{spec.footer}</p>
       </ShareCard>
       {shareable && <CardShareActions spec={spec} accent={accent} accentTo={accentTo} quizId={quizId} />}
     </div>

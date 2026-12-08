@@ -54,9 +54,9 @@ export const PAGE_META = {
       "If you or someone near you is in danger or in crisis, find helplines by country and who to call right now.",
   },
   resources: {
-    title: "Student resources",
+    title: "Student resource hub: stress, safety plan, finding help",
     description:
-      "Free guide for students: spot when stress is more, talk to a struggling friend, build a safety plan and find help.",
+      "A plain guide for students: spot when stress is more than usual, talk to a struggling friend, build a safety plan and find help.",
   },
   privacy: {
     title: "Privacy policy",
