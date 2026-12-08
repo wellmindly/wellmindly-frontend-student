@@ -10,6 +10,9 @@ export async function downloadAssessmentPdf(params: {
   narrative?: string;
   tip?: string;
   insights?: string[];
+  /** AI-written paragraph and two short lines, when the student has them. */
+  aiSummary?: string;
+  aiNoticing?: string[];
   /** [name, 0-100] pairs, already ranked. */
   dimensions?: [string, number][];
   dimensionWord?: (v: number) => string;
@@ -176,6 +179,28 @@ export async function downloadAssessmentPdf(params: {
       y += 7;
     }
     y += 2;
+  }
+
+  if (params.aiSummary) {
+    heading("Your summary");
+    para(params.aiSummary);
+    for (const n of params.aiNoticing ?? []) {
+      doc.setFont("Helvetica", "normal");
+      doc.setFontSize(10.5);
+      doc.setTextColor(...BODY);
+      const lines = doc.splitTextToSize(n, CW - 6);
+      ensure(lines.length * 5.6 + 2);
+      doc.setFillColor(...PLUM);
+      doc.circle(M + 1.2, y - 1.3, 0.9, "F");
+      doc.text(lines, M + 6, y, { lineHeightFactor: 1.5 });
+      y += lines.length * 5.4 + 1.5;
+    }
+    ensure(8);
+    doc.setFont("Helvetica", "italic");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...MUTED);
+    doc.text("Written by AI from your answers. A reflection, not a diagnosis.", M, y);
+    y += 9;
   }
 
   if (params.insights?.length) {
