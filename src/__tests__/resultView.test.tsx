@@ -8,7 +8,12 @@ import { THUMB_RATING } from '../components/discover/FeedbackForm';
 
 const post = vi.fn();
 vi.mock('../services/api', () => ({
-  default: { post: (...a: unknown[]) => post(...a), get: vi.fn() },
+  // "Your summary" is covered in resultInsight.test.tsx; here it is simply absent.
+  default: {
+    post: (url: string, ...a: unknown[]) =>
+      url.endsWith('/insight') ? Promise.resolve({ data: { available: false } }) : post(url, ...a),
+    get: vi.fn(),
+  },
   apiErrorMessage: vi.fn(),
 }));
 vi.mock('../lib/analytics', () => ({ trackEvent: vi.fn() }));

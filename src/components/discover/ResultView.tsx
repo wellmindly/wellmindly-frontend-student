@@ -12,7 +12,8 @@ import type { TestDef, PictureOption, TestTone } from "./types";
 import { FeedbackForm } from "./FeedbackForm";
 import { checkinCopy, checkinDimWord, isEmotionalCheckin } from "../../lib/checkinCopy";
 import { NextSteps } from "./NextSteps";
-import { Button, Card, ProgressBar } from "../ui";
+import { Button, Card, ProgressBar, Skeleton } from "../ui";
+import { useResultInsight } from "../../lib/resultInsight";
 import { trackEvent } from "../../lib/analytics";
 import {
   canShareImageFiles,
@@ -141,6 +142,14 @@ export function ResultView({
     ? copy.tip
     : data.aiFeedback?.tip || cur.types?.[data.top?.[0] || ""]?.tip;
 
+  // "Your summary": asked for when the result is saved, and never for the mood
+  // picture or a result that leads with support (the server decides too).
+  const insightState = useResultInsight(
+    data.resultId,
+    !!data.resultId && data.kind !== "picture" && !copy?.supportFirst,
+  );
+  const insight = insightState.status === "ready" ? insightState.insight : null;
+
   const savePdf = async () => {
               const { downloadAssessmentPdf } = await import("./assessmentPdf");
               await downloadAssessmentPdf({
@@ -156,6 +165,8 @@ export function ResultView({
                 narrative: copy?.narrative ?? data.aiFeedback?.narrative,
                 tip: tipText,
                 insights,
+                aiSummary: insight?.summary,
+                aiNoticing: insight?.noticing,
                 dimensions: ranked.length ? ranked : undefined,
                 dimensionWord: (v: number) =>
                   isWellbeing ? frequencyLabel(v) : data.kind === "checkin" ? checkinDimWord(v) : toneWord(v),
@@ -452,6 +463,8 @@ export function ResultView({
 
       {content?.notice}
 
+      {insightState.status !== "hidden" && <YourSummary state={insightState} />}
+
       {/* Everything else, one line each until opened. */}
       {allSections.length > 0 && (
         <div className="divide-y divide-ink-200/70 rounded-2xl border border-ink-200/70 bg-card">
@@ -564,6 +577,50 @@ export function ResultView({
         <Button variant="ghost" onClick={onRetake}>Take again</Button>
       </div>
     </Card>
+  );
+}
+
+// ─── Layout Helper: "Your summary" (AI) ───────────────────────────
+function YourSummary({ state }: { state: Exclude<ReturnType<typeof useResultInsight>, { status: "hidden" }> }) {
+  return (
+    <section
+      aria-labelledby="your-summary-title"
+      aria-busy={state.status === "loading"}
+      className="no-print space-y-3 rounded-2xl border border-ink-200/70 bg-paper-2 p-4 sm:p-5"
+    >
+      <h3 id="your-summary-title" className="text-xs font-bold uppercase tracking-widest text-ink-600">
+        Your summary
+      </h3>
+      {state.status === "loading" ? (
+        <div className="space-y-2.5" role="status" aria-label="Writing your summary">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+      ) : (
+        <>
+          <p className="text-sm font-medium leading-relaxed text-ink-700 sm:text-base">{state.insight.summary}</p>
+          {state.insight.noticing.length > 0 && (
+            <div>
+              <h4 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-ink-500">Worth noticing</h4>
+              <ul className="space-y-2 text-sm font-medium text-ink-600">
+                {state.insight.noticing.map((n) => (
+                  <li key={n} className="flex items-start gap-3 leading-relaxed">
+                    <Sparkle className="mt-0.5 h-4 w-4 shrink-0 text-plum-500" aria-hidden="true" />
+                    <span>{n}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+      <p className="text-xs font-medium leading-relaxed text-ink-500">
+        Written by AI from your answers. A reflection, not a diagnosis.
+      </p>
+    </section>
   );
 }
 
