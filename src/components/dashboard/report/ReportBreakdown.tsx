@@ -1,5 +1,5 @@
 import { Info } from "lucide-react";
-import { frequencyLabel, hasRealScore, isWellbeingCheckin } from "../../../lib/wellbeing";
+import { frequencyLabel, frequencyStep, hasRealScore, isWellbeingCheckin } from "../../../lib/wellbeing";
 import { checkinDimWord } from "../../../lib/checkinCopy";
 import type { TimelinePoint } from "../../../types/student";
 import { DimensionBar } from "./DimensionBar";
@@ -55,11 +55,11 @@ export function ReportBreakdown({ report }: { report: TimelinePoint }) {
             : checkinDimWord(value);
 
           const statusColor = isPhq9
-            ? (value >= 75 ? 'text-rose-700' : value >= 55 ? 'text-coral-700' : value >= 35 ? 'text-gold-700' : 'text-sage-700')
+            ? ['text-sage-700', 'text-gold-700', 'text-coral-700', 'text-rose-700'][frequencyStep(value)]
             : (value >= 70 ? 'text-sage-700' : value >= 45 ? 'text-plum-700' : 'text-gold-700');
 
           const barColor = isPhq9
-            ? (value >= 75 ? 'bg-rose-500' : value >= 55 ? 'bg-coral-500' : value >= 35 ? 'bg-gold-500' : 'bg-sage-500')
+            ? ['bg-sage-500', 'bg-gold-500', 'bg-coral-500', 'bg-rose-500'][frequencyStep(value)]
             : (value >= 70 ? 'bg-sage-500' : value >= 45 ? 'bg-plum-500' : 'bg-gold-500');
 
           return (

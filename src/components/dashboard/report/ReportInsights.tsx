@@ -7,7 +7,7 @@ import { checkinCopy } from "../../../lib/checkinCopy";
 import { isWellbeingCheckin } from "../../../lib/wellbeing";
 import { fallbackFeedback, fallbackMood, kindForTitle } from "../../discover/insights";
 
-export function ReportInsights({ report }: { report: TimelinePoint }) {
+export function ReportInsights({ report, onNavigate }: { report: TimelinePoint; onNavigate?: () => void }) {
   // Check-ins use the same fixed, band-based copy as the result screen, so an
   // old row whose AI text contradicted its score now reads correctly too.
   const scores = report.answers?.scores as Record<string, number> | undefined;
@@ -105,6 +105,14 @@ export function ReportInsights({ report }: { report: TimelinePoint }) {
                   If you need someone right now,{" "}
                   <Link to="/crisis" className="font-bold underline hover:text-rose-900">
                     free helplines are here
+                  </Link>
+                  . You can also{" "}
+                  <Link
+                    to="/dashboard?tab=sessionbooking"
+                    onClick={onNavigate}
+                    className="font-bold underline hover:text-rose-900"
+                  >
+                    book a time with a counselor
                   </Link>
                   .
                 </p>

@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
 import api from "../services/api";
-import { bandFor } from "../lib/wellbeing";
+import { bandForAnswers } from "../lib/wellbeing";
 import { emotionalLabelFor } from "../lib/checkinCopy";
 import { useToast } from "../components/ui";
 
@@ -655,7 +655,7 @@ export function useDashboard() {
         // "Escalated Anxiety / Stress" at 13+ while the server wrote
         // "Severe Depression" for the same score - a diagnosis neither side
         // was in a position to make. See lib/wellbeing.ts.
-        classText = bandFor(sum).label;
+        classText = bandForAnswers(sum, scores).label;
       }
 
       const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(

@@ -16,7 +16,7 @@
    sync.
    ========================================================================= */
 
-import { bandFor, isWellbeingCheckin } from "./wellbeing";
+import { bandForAnswers, frequencyStep, isWellbeingCheckin, needsSupportFloor } from "./wellbeing";
 
 export const EMOTIONAL_CHECKIN_TITLE = "Emotional check-in";
 
@@ -175,14 +175,36 @@ const WELLBEING_HEADLINES: Record<string, string> = {
 };
 
 function wellbeingCopy(total: number, scores: Record<string, number>): CheckinCopy {
-  const band = bandFor(total);
+  const band = bandForAnswers(total, scores);
+  const floored = needsSupportFloor(scores);
   const ranked = rank(scores);
   const [worstName, worstVal] = ranked[0] ?? ["", 0];
   const insights: string[] = [];
+  const map: Record<string, CheckinBandId> = { steady: "steady", patchy: "okay", demanding: "low", heavy: "heavy" };
+
+  // A single answer on the low-mood item outranks the total (see
+  // SUPPORT_FLOOR_DIMENSIONS). Whatever the band, lead with support. Totals
+  // already in the demanding or heavy bands keep their own headline.
+  if (floored) {
+    const often = frequencyStep(scores.Mood ?? 0) === 3 ? "nearly every day" : "more than half the days";
+    const lifted = band.id === "steady" || band.id === "patchy";
+    insights.push(`Feeling down or hopeless has been with you ${often}.`);
+    return {
+      band: lifted ? "low" : map[band.id],
+      label: band.label,
+      headline: lifted ? "One of your answers stood out." : WELLBEING_HEADLINES[band.id],
+      narrative: lifted
+        ? `You said you've felt down or hopeless ${often}. That deserves some care, whatever the rest of your answers add up to. Talking it through with someone usually helps.`
+        : band.support,
+      tip: "Tell one person you trust how the last couple of weeks have felt, or book a time with a counselor. You don't have to explain it all.",
+      insights,
+      supportFirst: true,
+    };
+  }
+
   if (worstName && worstVal >= 34) {
     insights.push(`${cap(WELLBEING_NAMES[worstName] ?? worstName)} has been showing up the most for you.`);
   }
-  const map: Record<string, CheckinBandId> = { steady: "steady", patchy: "okay", demanding: "low", heavy: "heavy" };
   return {
     band: map[band.id],
     label: band.label,

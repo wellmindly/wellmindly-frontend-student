@@ -178,6 +178,7 @@ export function displayClassification(
   quizTitle: string | null | undefined,
   classification: string | null | undefined,
   score: number,
+  scores?: Record<string, number> | null,
 ): string {
   // Emotional check-in rows written before lib/checkinCopy.ts say
   // "Strongest: Good spirits" even at 12 / 30. Show the band instead.
@@ -185,7 +186,10 @@ export function displayClassification(
     return emotionalLabelFor(score);
   }
   if (!isWellbeingCheckin(quizTitle)) return classification ?? "";
-  return bandForResult(score, classification).label;
+  const band = bandForResult(score, classification);
+  // Rows saved before the item-level floor still say "steady" when one answer
+  // said otherwise; the answers are stored, so show what they say.
+  return band.id === "steady" && needsSupportFloor(scores) ? WELLBEING_BANDS[1].label : band.label;
 }
 
 /**
@@ -281,14 +285,57 @@ export function isCheckinResult(quizTitle?: string | null): boolean {
 }
 
 /**
+ * Which answer on the 0-3 frequency scale a 0-100 per-question value is:
+ * 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day.
+ *
+ * `scoreProfile` normalises 0/1/2/3 to 0/33/67/100. The thresholds sit halfway
+ * between those four values (17 / 50 / 84). They used to be 35 / 55 / 75, which
+ * put 33 ("Several days") below the first line and printed it as "Not at all".
+ */
+export function frequencyStep(pct: number): 0 | 1 | 2 | 3 {
+  if (pct >= 84) return 3;
+  if (pct >= 50) return 2;
+  if (pct >= 17) return 1;
+  return 0;
+}
+
+/**
  * Answer wording for the 0-3 frequency scale, given a 0-100 normalised
  * per-question value. Matches the scale in `TESTS.phq9.scale`.
  */
 export function frequencyLabel(pct: number): string {
-  if (pct >= 75) return "Nearly every day";
-  if (pct >= 55) return "More than half the days";
-  if (pct >= 35) return "Several days";
-  return "Not at all";
+  return ["Not at all", "Several days", "More than half the days", "Nearly every day"][frequencyStep(pct)];
+}
+
+/**
+ * Item-level support floor for the Wellbeing check-in.
+ *
+ * The band is the total only, so one answer of "Nearly every day" on the
+ * low-mood / hopelessness question with every other answer 0 totals 3 and used
+ * to read "A steady couple of weeks", with "check in again in 2 weeks" and no
+ * support link. A single item can matter more than the sum, so these items
+ * override the total: answered "More than half the days" or "Nearly every day"
+ * (step 2 or 3), the result always shows the support block and is never called
+ * steady.
+ *
+ * The list holds dimension names (`TESTS.phq9.items[].d`). The check-in has no
+ * self-harm item today; if one is ever added, add its dimension here and it gets
+ * the same floor. Recall wins: this only ever adds support, never removes it.
+ */
+export const SUPPORT_FLOOR_DIMENSIONS: readonly string[] = ["Mood"];
+
+export function needsSupportFloor(scores?: Record<string, number> | null): boolean {
+  if (!scores) return false;
+  return SUPPORT_FLOOR_DIMENSIONS.some((d) => {
+    const v = scores[d];
+    return typeof v === "number" && Number.isFinite(v) && frequencyStep(v) >= 2;
+  });
+}
+
+/** The band for a total, lifted to "Some rough patches" when the floor applies. */
+export function bandForAnswers(score: number, scores?: Record<string, number> | null): WellbeingBand {
+  const band = bandFor(score);
+  return band.id === "steady" && needsSupportFloor(scores) ? WELLBEING_BANDS[1] : band;
 }
 
 /**

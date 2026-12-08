@@ -8,6 +8,7 @@ import {
   isWellbeingCheckin,
   displayClassification,
   frequencyLabel,
+  frequencyStep,
   displayMaxScore,
 } from "../../lib/wellbeing";
 import type { TestDef, PictureOption, TestTone } from "./types";
@@ -245,7 +246,7 @@ export function ResultView({
   const renderContent = (): { lead: React.ReactNode; notice?: React.ReactNode; sections: Section[] } | null => {
     if (data.kind === 'picture' && data.pictureOption) {
       const opt = data.pictureOption;
-      return { sections: [], lead: (
+      return { sections: [], notice: isHeavyMood(data.pictureOption) ? <SupportNotice /> : undefined, lead: (
         <div className="space-y-5">
           <div
             className="mx-auto mb-6 h-20 w-20 rounded-full shadow-md"
@@ -259,7 +260,7 @@ export function ResultView({
                 data.aiFeedback.narrative
               ) : (
                 <>
-                  Noted. Today felt <b className="font-bold text-plum-500">{opt.label.toLowerCase()}</b>. That's a tile on your moodboard now. The pattern across days tells the real story.
+                  Noted. Today felt <b className="font-bold text-plum-500">{opt.label.toLowerCase()}</b>. It's saved in <Link to="/dashboard?tab=assessments" className="font-semibold underline hover:text-plum-700">My results</Link>. The pattern across days tells the real story.
                 </>
               )
             }
@@ -447,19 +448,7 @@ export function ResultView({
           <ResultHeadline headline={copy.headline} narrative={copy.narrative} />
 
         </div>
-      ), notice: copy.supportFirst ? (
-            <div className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
-              <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-              <p className="text-sm leading-relaxed">
-                You don't have to wait until it gets worse to talk to someone. A counselor is
-                a tap away below, and if you need someone right now,{" "}
-                <Link to="/crisis" className="font-semibold underline hover:text-rose-900">
-                  free helplines are here
-                </Link>
-                .
-              </p>
-            </div>
-           ) : null,
+      ), notice: copy.supportFirst ? <SupportNotice /> : null,
       sections: [
         { id: 'ranking', title: 'Your dimensions', open: true, node: <RankingPanel bare title="Your dimensions" ranked={ranked} words={words} tone={cur.tone} isWellbeing={isWellbeing} emotional={data.kind === 'checkin'} /> },
       ] };
@@ -547,7 +536,7 @@ export function ResultView({
 
       {/* One next step */}
       {onComingSoonClick && (
-        <NextSteps supportFirst={!!copy?.supportFirst} onOpen={onComingSoonClick} />
+        <NextSteps supportFirst={!!copy?.supportFirst || isHeavyMood(data.pictureOption)} onOpen={onComingSoonClick} />
       )}
 
       {/* Was this helpful? */}
@@ -806,10 +795,34 @@ function ResultSection({ id, title, children, defaultOpen = false }: { id: strin
  */
 function dimTone(value: number, isWellbeing: boolean | undefined, fallback: TestTone): TestTone {
   if (!isWellbeing) return fallback;
-  if (value >= 75) return "coral";
-  if (value >= 55) return "rose";
-  if (value >= 35) return "gold";
-  return "sage";
+  // Same four answers as frequencyLabel, so a bar's colour and its word agree.
+  return (["sage", "gold", "rose", "coral"] as const)[frequencyStep(value)];
+}
+
+/** The one Mood snapshot picture that leads with support. */
+function isHeavyMood(opt?: PictureOption | null): boolean {
+  return opt?.label === "Heavy";
+}
+
+/**
+ * The support step: shown when a result leads with support (a check-in whose
+ * answers say so, or a Heavy mood). Helplines and a counselor, in plain words.
+ * The counselor card sits in "next step" right below.
+ */
+function SupportNotice() {
+  return (
+    <div className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800" data-testid="support-notice">
+      <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+      <p className="text-sm leading-relaxed">
+        You don't have to wait until it gets worse to talk to someone. A counselor is
+        a tap away below, and if you need someone right now,{" "}
+        <Link to="/crisis" className="font-semibold underline hover:text-rose-900">
+          free helplines are here
+        </Link>
+        .
+      </p>
+    </div>
+  );
 }
 
 // ─── Layout Helper: the result card, and its Share button ──────────
