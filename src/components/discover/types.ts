@@ -52,7 +52,8 @@ export const TESTS: Record<string, TestDef> = {
   // lib/wellbeing.ts for why the title and bands are what they are.
   phq9: {
     title: "Wellbeing check-in",
-    accent: "var(--color-teal-500)",
+    // White text on the result card: teal-500 was 3.6:1, teal-600 clears 4.5:1.
+    accent: "var(--color-teal-600)",
     accentTo: "var(--color-teal-700)",
     accentInk: "var(--color-teal-700)",
     accentSoft: "var(--color-teal-50)",
@@ -101,7 +102,8 @@ export const TESTS: Record<string, TestDef> = {
   },
   mood: { 
     title: "Mood snapshot", 
-    accent: "var(--color-rose-500)",
+    // White text on the result card: rose-500 was 4.1:1.
+    accent: "var(--color-rose-600)",
     accentTo: "var(--color-rose-700)",
     accentInk: "var(--color-rose-700)",
     accentSoft: "var(--color-rose-50)",
@@ -121,8 +123,10 @@ export const TESTS: Record<string, TestDef> = {
   },
   strengths: { 
     title: "Signature strengths", 
-    accent: "var(--color-gold-600)",
-    accentTo: "var(--color-gold-800)",
+    // White text sits on this gradient (the share card, on the page and as a
+    // picture). gold-600 gave 2.73:1; gold-800 to gold-900 is 6.2:1 or better.
+    accent: "var(--color-gold-800)",
+    accentTo: "var(--color-gold-900)",
     accentInk: "var(--color-gold-800)",
     accentSoft: "var(--color-gold-50)",
     tone: "gold",
@@ -149,8 +153,9 @@ export const TESTS: Record<string, TestDef> = {
   },
   bigfive: { 
     title: "Personality profile", 
-    accent: "var(--color-sage-500)",
-    accentTo: "var(--color-sage-700)",
+    // Share card text is white on this gradient, so start at sage-600 (6.5:1).
+    accent: "var(--color-sage-600)",
+    accentTo: "var(--color-sage-800)",
     accentInk: "var(--color-sage-700)",
     accentSoft: "var(--color-sage-50)",
     tone: "sage",
@@ -175,8 +180,9 @@ export const TESTS: Record<string, TestDef> = {
   },
   values: { 
     title: "What matters most", 
-    accent: "var(--color-coral-500)",
-    accentTo: "var(--color-coral-700)",
+    // Share card text is white on this gradient: coral-500 was 3.7:1.
+    accent: "var(--color-coral-700)",
+    accentTo: "var(--color-coral-800)",
     accentInk: "var(--color-coral-700)",
     accentSoft: "var(--color-coral-50)",
     tone: "coral",

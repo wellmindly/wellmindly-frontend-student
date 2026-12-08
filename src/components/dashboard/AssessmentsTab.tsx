@@ -125,7 +125,7 @@ export function AssessmentsTab({
                       <span className="text-ink-600">Score</span>
                       <span className="font-semibold text-ink-900">
                         {latestScore}
-                        <span className="font-normal text-ink-400"> / {latestMaxScore}</span>
+                        <span className="font-normal text-ink-500"> / {latestMaxScore}</span>
                       </span>
                     </div>
                     <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-plum-100">
@@ -202,7 +202,7 @@ export function AssessmentsTab({
                                 <h4 className="font-bold text-ink-800 leading-snug group-hover:text-plum transition-colors">
                                   {displayQuizTitle(report.quizTitle)}
                                 </h4>
-                                <p className="text-xs text-ink-400 font-medium mt-1">
+                                <p className="text-xs text-ink-500 font-medium mt-1">
                                   Completed on {dateStr} ·{" "}
                                   <span className="font-semibold text-ink-500">
                                     {displayClassification(
@@ -220,12 +220,12 @@ export function AssessmentsTab({
                                   <span className="text-lg font-black text-ink-800">
                                     {report.score}
                                   </span>
-                                  <span className="text-xs text-ink-400 font-bold">
+                                  <span className="text-xs text-ink-500 font-bold">
                                     /{displayMaxScore(report.quizTitle, report.maxScore)}
                                   </span>
                                 </div>
                               )}
-                              <ChevronRight className="h-4 w-4 text-ink-400 group-hover:translate-x-0.5 transition-transform" />
+                              <ChevronRight className="h-4 w-4 text-ink-500 group-hover:translate-x-0.5 transition-transform" />
                             </div>
                           </button>
                         );

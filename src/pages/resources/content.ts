@@ -29,9 +29,9 @@ export const JUMP_LINKS = [
 ] as const;
 
 export const STATS = [
-  { value: "2 min", text: "is all a WellMindly check-in takes. No labels, no forms to fill in." },
+  { value: "2 min", text: "is all a WellMindly check-in takes. No forms to fill in, and nothing to pass or fail." },
   { value: "2 weeks", text: "of feeling flat, numb or constantly worried is a good moment to talk to someone." },
-  { value: "1 person", text: "is all you need to tell to get started. A friend, a tutor, a coach, a doctor." },
+  { value: "1 person", text: "is all you need to tell to get started. A friend, a tutor, a counselor, a doctor." },
   { value: "Any hour", text: "is when WriteMindly is open. Private by default, whatever the time." },
 ];
 
@@ -232,9 +232,9 @@ export interface Sign {
 
 export const SIGNS: Sign[] = [
   { title: "Constant worry", text: "A racing mind, restlessness, a tense body, stomach trouble, poor sleep, avoiding things.", next: "Try a reflection with WriteMindly. Slow breathing and steady routines help in the meantime. Tell someone you trust." },
-  { title: "Low mood", text: "Sadness or numbness, tiredness, irritability, low confidence, losing interest, trouble concentrating.", next: "Tell one person you trust. A TalkMindly circle or a coach can help you work out what comes next." },
-  { title: "Food habits", text: "Skipping meals, strict food rules, strong guilt after eating, secrecy around meals.", next: "Talk to someone you trust early, before it settles in. A coach can help you find the right support." },
-  { title: "Alcohol and substances", text: "Using to cope or sleep, using more than before, missing commitments, hiding how much.", next: "Talk to a coach or someone you trust. What you share stays private." },
+  { title: "Low mood", text: "Sadness or numbness, tiredness, irritability, low confidence, losing interest, trouble concentrating.", next: "Tell one person you trust. A TalkMindly circle or a counselor can help you work out what comes next." },
+  { title: "Food habits", text: "Skipping meals, strict food rules, strong guilt after eating, secrecy around meals.", next: "Talk to someone you trust early, before it settles in. A counselor can help you find the right support." },
+  { title: "Alcohol and substances", text: "Using to cope or sleep, using more than before, missing commitments, hiding how much.", next: "Talk to a counselor or someone you trust. What you share stays private." },
   { title: "Self-harm", text: "Unexplained marks, covering up, withdrawing, strong emotional swings.", next: "Respond with care, not alarm. Open the crisis lines together.", crisis: true },
   { title: "High-energy stretches", text: "Very little sleep, racing thoughts, nonstop talking, risky choices, feeling unstoppable.", next: "Slow down and talk to someone soon. Stretches like this can drop into a crash." },
   { title: "A critical moment", text: "Talking about being a burden, wanting to disappear, giving things away, saying goodbye.", next: "Take it seriously. Stay with the person and open the crisis lines now.", crisis: true, critical: true },
@@ -295,21 +295,21 @@ export const BARRIERS = [
 
 export const LEARN_LINKS = [
   { kind: "Short course", title: "Managing Study, Stress and Mental Health at University", text: "A free-to-audit, self-paced course from CurtinX on handling study stress and looking out for yourself and the people around you.", meta: "About 2 weeks, 1 to 3 hours a week", href: "https://www.edx.org/learn/mental-health/curtin-university-managing-study-stress-and-mental-health-at-university" },
-  { kind: "Podcast", title: "The Future Of: Self-Injury Recovery", text: "A researcher breaks down common myths about self-injury, what to say when you are not sure how to help, and why getting back on your feet is not a straight line.", meta: "24 minute episode", href: "https://news.curtin.edu.au/podcasts/self-injury-recovery/" },
+  { kind: "Podcast", title: "The Future Of: Self-Injury Recovery", text: "A researcher breaks down common myths about self-injury, what to say when you are not sure how to help, and why getting back on your feet is not a straight line.", meta: "24 minute episode", href: "https://www.curtin.edu.au/news/podcasts/self-injury-recovery/" },
   { kind: "Tool", title: "Beyond Now safety planning", text: "A free web tool and app from Lifeline Australia. Seven steps, and you can print or email your finished plan.", meta: "Works anywhere, written for Australia", href: "https://www.lifeline.org.au/get-help/support-toolkit/safety-planning/beyond-now" },
   { kind: "Website", title: "Act Belong Commit", text: "An Australian campaign built on everyday habits: stay active, belong to a group, and commit to something that matters to you.", meta: "Everyday tips", href: "https://www.actbelongcommit.org.au/" },
   { kind: "Website", title: "International Society for the Study of Self-Injury", text: "Research-backed information on self-injury for people who want to understand it, and for the people around them.", meta: "Reading and research", href: "https://itriples.org/" },
   { kind: "Website", title: "Self-Injury Outreach and Support", text: "Information and support resources for people who self-injure and for friends and family who want to help.", meta: "Support resources", href: "https://sioutreach.org/" },
-  { kind: "UK students", title: "Student Space", text: "Support for students in the UK, including groups for specific communities.", meta: "studentspace.org.uk", href: "https://www.studentspace.org.uk/" },
+  { kind: "UK students", title: "Student Minds: get support", text: "Support for students in the UK, including groups for specific communities.", meta: "studentminds.org.uk", href: "https://www.studentminds.org.uk/get-support/" },
   { kind: "Worldwide", title: "Find a Helpline", text: "Verified helplines in most countries. Pick yours and filter by what you need.", meta: "findahelpline.com", href: "https://findahelpline.com/" },
 ];
 
 export const FAQS = [
-  { q: "Is WellMindly a clinical service?", a: "No. WellMindly is a non-clinical space to check in, reflect, talk with other students and book sessions with coaches. It does not diagnose or treat anything. If something needs more than a coach can offer, we point you to the right help. It is not a crisis service, so use the crisis lines if you are in a critical moment." },
+  { q: "Is WellMindly a clinical service?", a: "No. WellMindly is a non-clinical space to check in, reflect, talk with other students and book sessions with counselors. It does not diagnose or treat anything. If something needs more than a counselor can offer, we point you to the right help. It is not a crisis service, so use the crisis lines if you are in a critical moment." },
   { q: "Will my university see what I write?", a: "No. WellMindly does not share individual check-ins, messages or identities with your university. Partner campuses see overall trends for large groups of students only." },
-  { q: "When should I reach out for more support?", a: "If a low or worried patch has lasted about two weeks, is getting in the way of sleep, food or study, or you are leaning on alcohol to cope, talk to someone. That could be a peer, a coach, a person you trust or your university's student support team. If you feel unsafe or are thinking about hurting yourself, open the crisis lines straight away." },
+  { q: "When should I reach out for more support?", a: "If a low or worried patch has lasted about two weeks, is getting in the way of sleep, food or study, or you are leaning on alcohol to cope, talk to someone. That could be a peer, a counselor, a person you trust or your university's student support team. If you feel unsafe or are thinking about hurting yourself, open the crisis lines straight away." },
   { q: "Do I have to be in crisis to use the crisis lines?", a: "No. They are for anyone who wants to talk, including bad evenings, big decisions and feelings you cannot name. If you are not sure, reach out anyway." },
   { q: "My friend will not talk to me. What now?", a: "Leave the door open. Send a low-pressure message, check in again in a few days and keep it simple. If you are worried about their safety, tell someone who can help, such as a student support service, and use the crisis lines or call emergency services if the risk is immediate. You do not have to carry it alone either." },
-  { q: "I am not at a university. Can I use WellMindly?", a: "Yes. Anyone can create a free account to check in, reflect with WriteMindly and join TalkMindly. Sessions with a human coach are for university students for now. The crisis page is open to everyone, no account needed." },
+  { q: "I am not at a university. Can I use WellMindly?", a: "Yes. Anyone can create a free account to check in, reflect with WriteMindly and join TalkMindly. Sessions with a human counselor are for university students for now. The crisis page is open to everyone, no account needed." },
   { q: "Can I use this page to help someone else?", a: "Yes. The sections on talking to a friend, the signs, and the helplines are written for that. Share the page with someone who might need it." },
 ];

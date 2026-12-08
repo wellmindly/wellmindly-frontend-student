@@ -113,6 +113,20 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
         </div>
       </Group>
 
+      <Group title="Help">
+        <Link to="/resources" className={cn(rowBase, "hover:bg-paper")}>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-ink-900">Student resources</span>
+            <span className="block text-xs text-ink-500">Guides for heavy weeks, a safety plan, and where to get help.</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-ink-300" aria-hidden="true" />
+        </Link>
+        <Link to="/crisis" className={cn(rowBase, "hover:bg-paper")}>
+          <span className="flex-1 font-semibold text-ink-900">Helplines</span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-ink-300" aria-hidden="true" />
+        </Link>
+      </Group>
+
       <Group title="About">
         <Link to="/privacy" className={cn(rowBase, "hover:bg-paper")}>
           <span className="flex-1 font-semibold text-ink-900">Privacy policy</span>

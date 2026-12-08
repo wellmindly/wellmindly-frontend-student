@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
   Apple,
@@ -102,17 +103,42 @@ function useSupportLinks() {
       tone: "bg-plum-50 border-plum-200/70 hover:border-plum-300",
     },
     {
-      key: "coach",
+      key: "counselor",
       Icon: MessageCircle,
       title: "Get guidance from a human",
-      product: "Human coach",
-      text: "Want to talk it through with a real person? Book a private session with a coach who listens and helps you find your next step. University students only for now.",
-      cta: "Book a human coach",
+      product: "Human counselor",
+      text: "Want to talk it through with a real person? Book a private session with a counselor who listens and helps you find your next step. University students only for now.",
+      cta: "Book a human counselor",
       href: to("/dashboard?tab=sessionbooking"),
       tone: "bg-gold-50 border-gold-200/70 hover:border-gold-300",
     },
   ];
   return links.filter(Boolean) as Exclude<(typeof links)[number], false>[];
+}
+
+/**
+ * Heights of the sticky site header block (crisis banner + header, which is two
+ * lines tall on a 375px phone) and of the jump-link bar under it. Used to place
+ * the bar and to keep section headings clear of both when a jump lands.
+ */
+function useStickyOffsets(barRef: React.RefObject<HTMLElement | null>) {
+  const [o, setO] = useState({ top: 0, bar: 0 });
+  useEffect(() => {
+    const head = document.querySelector<HTMLElement>("[data-landing-sticky]");
+    const bar = barRef.current;
+    const measure = () =>
+      setO({
+        top: head ? Math.round(head.getBoundingClientRect().height) : 0,
+        bar: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
+      });
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    if (head) ro.observe(head);
+    if (bar) ro.observe(bar);
+    return () => ro.disconnect();
+  }, [barRef]);
+  return o;
 }
 
 function Section({
@@ -131,7 +157,7 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className={cn("scroll-mt-28 py-14 sm:py-16", alt && "bg-ink-50/50")}>
+    <section id={id} aria-labelledby={`${id}-h`} className={cn("scroll-mt-[var(--res-offset,10rem)] py-14 sm:py-16", alt && "bg-ink-50/50")}>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-xs font-bold uppercase tracking-wider text-teal-700">{kicker}</p>
         <h2 id={`${id}-h`} className="mt-1 font-display text-2xl font-bold text-ink-900 sm:text-3xl text-balance">
@@ -211,9 +237,21 @@ export function ResourcesPage() {
   usePageMeta(PAGE_META.resources);
   const navigate = useNavigate();
   const support = useSupportLinks();
+  const barRef = useRef<HTMLDivElement>(null);
+  const { top: stickyTop, bar: barH } = useStickyOffsets(barRef);
+  // A link like /resources#res-help (from a result) should land on that section.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const t = window.setTimeout(() => scrollToElement(document.getElementById(hash.slice(1))), 150);
+    return () => window.clearTimeout(t);
+  }, [hash]);
 
   return (
-    <div className="min-h-screen bg-paper font-sans text-ink">
+    <div
+      className="min-h-screen bg-paper font-sans text-ink"
+      style={{ "--res-offset": `${stickyTop + barH + 16}px` } as React.CSSProperties}
+    >
       <LandingHeader onCrisisClick={() => navigate("/crisis")} />
 
       <main id="main-content" tabIndex={-1}>
@@ -228,7 +266,19 @@ export function ResourcesPage() {
               A plain guide for the weeks that feel heavy. Work out what is going on, find the words for a friend, build
               a plan for bad nights, and know where to turn.
             </p>
-            <nav aria-label="On this page" className="mt-6 flex flex-wrap gap-2">
+          </div>
+        </header>
+
+        {/* Jump links stay on screen under the site header while the page scrolls
+            (it is a long page: about 3,900 words). One row that scrolls sideways
+            on phones so it costs a single line of height. */}
+        <div
+          ref={barRef}
+          className="sticky z-[var(--z-sticky)] border-b border-ink-200/60 bg-paper/95 backdrop-blur-md"
+          style={{ top: stickyTop }}
+        >
+          <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+            <nav aria-label="On this page" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible">
               {JUMP_LINKS.map((j) => (
                 <a
                   key={j.id}
@@ -238,14 +288,14 @@ export function ResourcesPage() {
                     const el = document.getElementById(j.id);
                     scrollToElement(el);
                   }}
-                  className="inline-flex min-h-9 items-center rounded-full border border-ink-200 bg-card px-3 text-sm font-medium text-ink-700 hover:border-teal-300 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+                  className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full border border-ink-200 bg-card px-3 text-sm font-medium text-ink-700 hover:border-teal-300 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
                 >
                   {j.label}
                 </a>
               ))}
             </nav>
           </div>
-        </header>
+        </div>
 
         {/* Urgent */}
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
