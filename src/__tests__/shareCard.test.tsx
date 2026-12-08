@@ -32,9 +32,10 @@ vi.mock('../lib/native', () => ({
   hapticSuccess: () => {},
 }));
 const writeFile = vi.fn();
+const deleteFile = vi.fn();
 const nativeShare = vi.fn();
 vi.mock('@capacitor/filesystem', () => ({
-  Filesystem: { writeFile: (...a: unknown[]) => writeFile(...a) },
+  Filesystem: { writeFile: (...a: unknown[]) => writeFile(...a), deleteFile: (...a: unknown[]) => deleteFile(...a) },
   Directory: { Cache: 'CACHE' },
 }));
 vi.mock('@capacitor/share', () => ({ Share: { share: (...a: unknown[]) => nativeShare(...a) } }));
@@ -189,8 +190,10 @@ describe('sharing', () => {
     native = true;
     writeFile.mockResolvedValue({ uri: 'file:///cache/wellmindly-my-signature-strengths.png' });
     nativeShare.mockResolvedValue({});
+    deleteFile.mockResolvedValue({});
     const r = await shareCardImage(blob, spec);
     expect(r).toEqual({ outcome: 'shared', method: 'native' });
+    expect(deleteFile).toHaveBeenCalledWith({ path: 'wellmindly-my-signature-strengths.png', directory: 'CACHE' });
     expect(writeFile.mock.calls[0][0].path).toBe('wellmindly-my-signature-strengths.png');
     expect(nativeShare.mock.calls[0][0]).toMatchObject({
       text: 'My signature strengths on WellMindly',
@@ -254,6 +257,18 @@ describe('the Share button on the result page', () => {
     expect(await screen.findByText(/image saved/i)).toBeInTheDocument();
     expect(track).toHaveBeenCalledWith('result_card_shared', { feature_id: 'strengths', method: 'download' });
     click.mockRestore();
+  });
+
+  it('draws the picture when the card opens, so the tap calls share without waiting', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.assign(nav, { share, canShare: () => true });
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob');
+    toBlob.mockClear();
+    strengthsView();
+    await waitFor(() => expect(toBlob).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(toBlob).toHaveBeenCalledTimes(1); // reused, not drawn again
   });
 
   it('offers Share, and Save image beside it, where files can be shared', async () => {

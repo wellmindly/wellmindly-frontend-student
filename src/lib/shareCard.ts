@@ -312,7 +312,12 @@ export async function shareCardImage(
         data: await blobToBase64(blob),
         directory: Directory.Cache,
       });
-      await Share.share({ title: spec.label, text, url: uri, dialogTitle: "Share your card" });
+      try {
+        await Share.share({ title: spec.label, text, url: uri, dialogTitle: "Share your card" });
+      } finally {
+        // Best effort: do not leave the picture in the app cache.
+        Filesystem.deleteFile({ path: fileName, directory: Directory.Cache }).catch(() => {});
+      }
       return { outcome: "shared", method: "native" };
     } catch (err) {
       if (isAbort(err)) return { outcome: "cancelled", method: "native" };

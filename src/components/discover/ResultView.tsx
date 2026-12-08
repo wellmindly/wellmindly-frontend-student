@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Download, LifeBuoy, Printer, Share2, Sparkle } from "lucide-react";
 import { rankDims, toneWord, VALUE_DESC } from "./types";
@@ -734,12 +734,33 @@ function CardShareActions({
   const [busy, setBusy] = useState<"share" | "save" | null>(null);
   const [note, setNote] = useState("");
 
+  // Draw the picture as soon as the card is on screen (this mounts when the
+  // "Your card" row is opened), so a tap on Share can call the share sheet
+  // straight away. Waiting for fonts and drawing after the tap can lose the
+  // browser's "user gesture" on iOS Safari, and the share is then refused.
+  const pngRef = useRef<Promise<Blob> | null>(null);
+  const prepare = () => {
+    if (!pngRef.current) {
+      const p = renderShareCardPng(spec, accent, accentTo);
+      pngRef.current = p;
+      p.catch(() => {
+        if (pngRef.current === p) pngRef.current = null; // retry on tap
+      });
+    }
+    return pngRef.current;
+  };
+  useEffect(() => {
+    pngRef.current = null; // a different card: draw again
+    prepare().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spec.label, spec.footer, spec.headline, spec.lines?.join("|"), accent, accentTo]);
+
   const run = async (mode: "share" | "save") => {
     if (busy) return;
     setBusy(mode);
     setNote("");
     try {
-      const blob = await renderShareCardPng(spec, accent, accentTo);
+      const blob = await prepare();
       if (mode === "save") {
         saveCardImage(blob, spec);
         setNote("Image saved. Check your downloads.");
