@@ -15,7 +15,7 @@ export async function downloadAssessmentPdf(params: {
   aiNoticing?: string[];
   /** [name, 0-100] pairs, already ranked. */
   dimensions?: [string, number][];
-  dimensionWord?: (v: number) => string;
+  dimensionWord?: (name: string, v: number) => string;
 }): Promise<void> {
   const { jsPDF } = await import("jspdf");
   const { isNativeApp } = await import("../../lib/native");
@@ -168,7 +168,7 @@ export async function downloadAssessmentPdf(params: {
       doc.setFontSize(10);
       doc.setTextColor(...BODY);
       doc.text(name, M, y);
-      const word = params.dimensionWord ? params.dimensionWord(value) : "";
+      const word = params.dimensionWord ? params.dimensionWord(name, value) : "";
       doc.setTextColor(...MUTED);
       doc.text(word, W - M, y, { align: "right" });
       const bx = M + 45, bw = CW - 45 - 38, pct = Math.max(0, Math.min(1, value / 100));

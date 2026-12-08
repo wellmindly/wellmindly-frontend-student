@@ -52,12 +52,14 @@ describe('result screen', () => {
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
   });
 
-  it('keeps explanations collapsed until opened', () => {
-    view();
-    const btn = screen.getByRole('button', { name: 'Your dimensions' });
-    expect(btn).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(btn);
-    expect(btn).toHaveAttribute('aria-expanded', 'true');
+  it('opens the ranking and "What stood out" by default, and keeps the rest collapsed until opened', () => {
+    view({ low: true });
+    expect(screen.getByRole('button', { name: 'Your dimensions' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'What stood out' })).toHaveAttribute('aria-expanded', 'true');
+    const tip = screen.getByRole('button', { name: 'Try this next' });
+    expect(tip).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(tip);
+    expect(tip).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('offers exactly one next step', () => {
@@ -74,14 +76,14 @@ describe('result screen', () => {
     expect(onOpen).toHaveBeenCalledWith('sessionbooking');
   });
 
-  it('shows strengths-style results with the ranking behind a section', () => {
+  it('shows strengths-style results with the ranking open', () => {
     render(
       <MemoryRouter>
         <ResultView cur={strengths} data={{ kind: 'strengths', top: ['Curiosity'], scores: { Curiosity: 90, Humour: 40 } }}
           accent="red" cardRef={{ current: null }} onRetake={() => {}} goTo={() => {}} />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: 'Full ranking' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Your 12 strengths' })).toHaveAttribute('aria-expanded', 'true');
   });
 });
 

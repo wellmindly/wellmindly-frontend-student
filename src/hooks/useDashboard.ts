@@ -15,6 +15,7 @@ import {
   loadAll,
   saveAll,
 } from "../components/discover/types";
+import { scoreValues } from "../components/discover/rank";
 import type { PictureOption, TestDef, SavedResult } from "../components/discover/types";
 import { trackEvent } from "../lib/analytics";
 import type { LoadStatus } from "../lib/loadStatus";
@@ -25,6 +26,8 @@ export interface DiscoverResultData {
   kind: string;
   scores?: Record<string, number>;
   top?: string[];
+  /** Values: groups of values that came out equal. */
+  levels?: string[][];
   archetype?: { name: string; desc: string };
   pictureOption?: PictureOption;
   aiFeedback?: { headline: string; narrative: string; tip: string; insights?: string[]; bandSafe?: boolean } | null;
@@ -187,6 +190,7 @@ export function useDashboard() {
                       : "type",
           scores: latest.scores,
           top: latest.top,
+          levels: latest.levels,
           archetype: showResult === "bigfive" && latest.scores ? pickArchetype(latest.scores) : undefined,
           pictureOption: showResult === "mood" && (latest.label || latest.summary)
             ? TESTS.mood.options?.find((o: any) => o.label === (latest.label || latest.summary))
@@ -397,6 +401,7 @@ export function useDashboard() {
                     : "type",
         scores: latestGuest.scores,
         top: latestGuest.top,
+        levels: latestGuest.levels,
         archetype: showResult === "bigfive" && latestGuest.scores
           ? pickArchetype(latestGuest.scores)
           : undefined,
@@ -447,6 +452,7 @@ export function useDashboard() {
             scores: latest.answers?.scores || latest.scores,
             total: typeof latest.score === "number" ? latest.score : undefined,
             top: latest.answers?.top || latest.top,
+            levels: latest.answers?.levels || latest.levels,
             archetype: showResult === "bigfive" && (latest.answers?.scores || latest.scores)
               ? pickArchetype(latest.answers?.scores || latest.scores)
               : undefined,
@@ -582,18 +588,15 @@ export function useDashboard() {
     const category = test.tag?.split(" · ")[0] || "General";
 
     if (test.kind === "pairs") {
-      const tally: Record<string, number> = {};
-      responses.forEach((v) => {
-        tally[v as string] = (tally[v as string] || 0) + 1;
-      });
-      const ranked = Object.entries(tally).sort((a, b) => b[1] - a[1]);
-      const top = ranked.slice(0, 2).map((x) => x[0]);
+      // Head-to-head tie-break and "these sit level" groups: see discover/rank.ts.
+      const { scores, order, levels } = scoreValues(responses as string[], test.pairs!.map((p) => p.map((o) => ({ v: o.v }))));
+      const top = order.slice(0, 2);
       const summary = top.join(" + ");
 
-      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, 100, 100, summary, { top, summary, responses });
+      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, 100, 100, summary, { top, summary, responses, scores, levels });
 
-      keepLocallyIfUnsaved(saved, id, { t: Date.now(), summary, top, aiFeedback });
-      setDiscoverResultData({ resultId, kind: "values", top, aiFeedback });
+      keepLocallyIfUnsaved(saved, id, { t: Date.now(), summary, top, scores, levels, aiFeedback });
+      setDiscoverResultData({ resultId, kind: "values", top, scores, levels, aiFeedback });
       setDiscoverView("result");
       return;
     }

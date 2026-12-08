@@ -5,12 +5,24 @@ import { ReportBreakdown } from "./ReportBreakdown";
 import { ReportNarrative } from "./ReportNarrative";
 import { checkinCopy } from "../../../lib/checkinCopy";
 import { isWellbeingCheckin } from "../../../lib/wellbeing";
+import { fallbackFeedback, fallbackMood, kindForTitle } from "../../discover/insights";
 
 export function ReportInsights({ report }: { report: TimelinePoint }) {
   // Check-ins use the same fixed, band-based copy as the result screen, so an
   // old row whose AI text contradicted its score now reads correctly too.
   const scores = report.answers?.scores as Record<string, number> | undefined;
   const copy = scores ? checkinCopy(report.quizTitle, report.score, scores) : null;
+  // Strengths, traits, values and the mood picture: without the AI text, the same
+  // "What stood out" and "Try this" as the result screen (discover/insights.ts).
+  const kind = copy ? null : kindForTitle(report.quizTitle);
+  const answers = report.answers as { levels?: string[][] } | null;
+  const profileFb = !copy && !report.aiFeedback && kind
+    ? kind === "mood"
+      ? fallbackMood(report.classification)
+      : fallbackFeedback(kind, scores, { topN: kind === "strengths" ? 5 : undefined, levels: answers?.levels })
+    : null;
+  const shownInsights = report.aiFeedback?.insights?.length ? report.aiFeedback.insights : profileFb?.insights ?? [];
+  const moodHeavy = kind === "mood" && report.classification === "Heavy";
   const fb = copy
     ? {
         headline: copy.headline,
@@ -31,6 +43,17 @@ export function ReportInsights({ report }: { report: TimelinePoint }) {
             {copy.insights.length > 0 && (
               <ul className="space-y-2">
                 {copy.insights.map((insight, idx) => (
+                  <li key={idx} className="text-sm font-medium text-ink-700">{insight}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : kind ? (
+          <div className="space-y-4">
+            <ReportBreakdown report={report} />
+            {shownInsights.length > 0 && (
+              <ul className="space-y-2">
+                {shownInsights.map((insight, idx) => (
                   <li key={idx} className="text-sm font-medium text-ink-700">{insight}</li>
                 ))}
               </ul>
@@ -95,9 +118,31 @@ export function ReportInsights({ report }: { report: TimelinePoint }) {
           // heavy couple of weeks".
           <ReportNarrative classification={report.classification} score={report.score} />
         ) : (
-          <p className="text-xs sm:text-sm text-ink-600 leading-relaxed font-medium">
-            This one is a snapshot of how you answered, not a score to measure yourself by.
-          </p>
+          <div className="space-y-2.5">
+            <p className="text-xs sm:text-sm text-ink-600 leading-relaxed font-medium">
+              This one is a snapshot of how you answered, not a score to measure yourself by.
+            </p>
+            {profileFb?.tip && (
+              <p className="text-xs text-plum font-semibold bg-plum/5 p-3 rounded-lg border border-plum/10 leading-relaxed flex items-center gap-1.5">
+                <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  <b>Tip</b>: {profileFb.tip}
+                </span>
+              </p>
+            )}
+          </div>
+        )}
+        {moodHeavy && (
+          <div className="mt-4 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800">
+            <LifeBuoy className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+            <p className="text-xs font-semibold leading-relaxed">
+              If you need someone right now,{" "}
+              <Link to="/crisis" className="font-bold underline hover:text-rose-900">
+                free helplines are here
+              </Link>
+              .
+            </p>
+          </div>
         )}
       </div>
     </div>

@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Download, LifeBuoy, Printer, Share2, Sparkle } from "lucide-react";
-import { rankDims, toneWord, VALUE_DESC } from "./types";
+import { dimWords, rankDims, VALUE_DESC } from "./types";
+import { isFullyLevel, levelAtCut, rankProfile } from "./rank";
+import { dimInfo, fallbackFeedback, fallbackMood, type ProfileKind } from "./insights";
 import {
   isWellbeingCheckin,
   displayClassification,
@@ -25,6 +27,10 @@ import {
 } from "../../lib/shareCard";
 import type { ShareCardSpec } from "../../lib/shareCard";
 
+const STRENGTHS_NARRATIVE =
+  "These are the qualities you lead with. Leaning into your signature strengths, on purpose this week, is one of the most reliable ways to feel more like yourself.";
+const ARCHETYPE_TIE_NOTE = " A few of your traits sit level for second place, so this is one of a few fits.";
+
 interface ResultViewProps {
   cur: TestDef;
   curId?: string;
@@ -33,6 +39,8 @@ interface ResultViewProps {
     kind: string;
     scores?: Record<string, number>;
     top?: string[];
+    /** Values: groups of values that came out equal. */
+    levels?: string[][];
     archetype?: { name: string; desc: string };
     pictureOption?: PictureOption;
     aiFeedback?: { headline: string; narrative: string; tip: string; insights?: string[]; bandSafe?: boolean } | null;
@@ -65,6 +73,8 @@ export function ResultView({
   const [showAllAttempts, setShowAllAttempts] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const ranked = data.scores ? rankDims(data.scores) : [];
+  // Words for strengths / traits / values bars: rank within the student's own profile.
+  const words = useMemo(() => (data.scores ? dimWords(data.scores) : {}), [data.scores]);
 
   const isWellbeing = isWellbeingCheckin(cur.title);
 
@@ -135,12 +145,54 @@ export function ResultView({
   // the band (older rows and other tests never qualify).
   const extraInsight =
     copy && data.aiFeedback?.bandSafe ? data.aiFeedback.insights?.[0] : undefined;
+  // Without the AI paragraph, "What stood out" and "Try this next" are built
+  // from where this student's own dimensions sit (discover/insights.ts).
+  const profileKind: ProfileKind | null =
+    data.kind === "strengths" || data.kind === "bigfive" || data.kind === "values" ? data.kind : null;
+  const fallback = useMemo(() => {
+    if (copy || data.aiFeedback) return null;
+    if (profileKind) return fallbackFeedback(profileKind, data.scores, { topN: cur.topN, levels: data.levels });
+    if (data.kind === "picture") return fallbackMood(data.pictureOption?.label);
+    return null;
+  }, [copy, data.aiFeedback, data.kind, data.scores, data.levels, data.pictureOption, profileKind, cur.topN]);
   const insights = copy
     ? [...copy.insights, ...(extraInsight ? [extraInsight] : [])]
-    : data.aiFeedback?.insights ?? [];
+    : data.aiFeedback?.insights ?? fallback?.insights ?? [];
   const tipText = copy
     ? copy.tip
-    : data.aiFeedback?.tip || cur.types?.[data.top?.[0] || ""]?.tip;
+    : data.aiFeedback?.tip || cur.types?.[data.top?.[0] || ""]?.tip || fallback?.tip;
+  // Every dimension the same: there is no ranking to show or to share.
+  const fullyLevel = data.scores && profileKind ? isFullyLevel(rankProfile(data.scores)) : false;
+  const topLevel = data.levels?.find((g) => data.top?.[0] && g.includes(data.top[0]));
+  const secondLevel = data.levels?.find((g) => data.top?.[1] && g.includes(data.top[1]) && !g.includes(data.top?.[0] ?? ""));
+  const nameList = (xs: string[]) => (xs.length <= 1 ? xs[0] ?? "" : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
+  const archetypeTie = data.scores && data.kind === "bigfive" && !fullyLevel ? levelAtCut(rankProfile(data.scores), 2) : null;
+
+  // The words that are on screen when there is no AI paragraph, as plain text,
+  // so the PDF carries the same result and not "Open WellMindly to see it".
+  const plainLead = (): { headline?: string; narrative?: string } => {
+    if (data.aiFeedback) return { headline: data.aiFeedback.headline, narrative: data.aiFeedback.narrative };
+    if (data.kind === "picture" && data.pictureOption) {
+      return { headline: `${data.pictureOption.label}.`, narrative: `Noted. Today felt ${data.pictureOption.label.toLowerCase()}. The pattern across days tells the real story.` };
+    }
+    if (data.kind === "values" && data.top) {
+      return topLevel
+        ? { headline: `${nameList(topLevel)} sit level for you.`, narrative: "These came out equal, so no single value leads. Each is a real part of what matters to you." }
+        : { headline: `You lead with ${data.top[0]}.`, narrative: [VALUE_DESC[data.top[0]], data.top[1] ? `Second: ${data.top[1]}. ${VALUE_DESC[data.top[1]] ?? ""}` : ""].filter(Boolean).join(" ") };
+    }
+    if (data.kind === "strengths" && data.top) {
+      return fullyLevel
+        ? { headline: "Your strengths sit level.", narrative: "You answered every strength the same way, so there is no top five to show. That is a real answer." }
+        : { headline: `Your top strengths: ${data.top.join(", ")}.`, narrative: STRENGTHS_NARRATIVE };
+    }
+    if (data.kind === "type" && data.top) {
+      return { headline: `${cur.reveal || "You're"} ${data.top[0]}.`, narrative: cur.types?.[data.top[0]]?.desc };
+    }
+    if (data.kind === "bigfive" && data.archetype) {
+      return { headline: `You're ${data.archetype.name}.`, narrative: data.archetype.desc + (archetypeTie ? ARCHETYPE_TIE_NOTE : "") };
+    }
+    return {};
+  };
 
   // "Your summary": asked for when the result is saved, and never for the mood
   // picture or a result that leads with support (the server decides too).
@@ -161,15 +213,15 @@ export function ResultView({
                 maxScore: copy ? checkinMax : undefined,
                 lowerIsBetter: isWellbeing,
                 classification: copy?.label,
-                headline: copy?.headline ?? data.aiFeedback?.headline,
-                narrative: copy?.narrative ?? data.aiFeedback?.narrative,
+                headline: copy?.headline ?? plainLead().headline,
+                narrative: copy?.narrative ?? plainLead().narrative,
                 tip: tipText,
                 insights,
                 aiSummary: insight?.summary,
                 aiNoticing: insight?.noticing,
                 dimensions: ranked.length ? ranked : undefined,
-                dimensionWord: (v: number) =>
-                  isWellbeing ? frequencyLabel(v) : data.kind === "checkin" ? checkinDimWord(v) : toneWord(v),
+                dimensionWord: (name: string, v: number) =>
+                  isWellbeing ? frequencyLabel(v) : data.kind === "checkin" ? checkinDimWord(v) : words[name] ?? "",
               });
               trackEvent("report_downloaded");
               // downloadAssessmentPdf already produces the file (browser download on
@@ -184,12 +236,12 @@ export function ResultView({
     accentTo,
     cardRef,
     quizId: curId,
-    shareable: isShareableResult(cur, resultKind),
+    shareable: isShareableResult(cur, resultKind) && !fullyLevel,
   });
 
   // Each layout answers with a lead (the headline, always visible) and sections
   // (everything else, one line each until opened).
-  type Section = { id: string; title: string; node: React.ReactNode };
+  type Section = { id: string; title: string; node: React.ReactNode; open?: boolean };
   const renderContent = (): { lead: React.ReactNode; notice?: React.ReactNode; sections: Section[] } | null => {
     if (data.kind === 'picture' && data.pictureOption) {
       const opt = data.pictureOption;
@@ -224,25 +276,33 @@ export function ResultView({
               data.aiFeedback ? (
                 data.aiFeedback.headline
               ) : (
-                <>
-                  You lead with <em className="italic text-plum-500">{data.top[0]}</em>.
-                </>
+                topLevel ? (
+                  <>
+                    <em className="italic text-plum-500">{nameList(topLevel)}</em> sit level for you.
+                  </>
+                ) : (
+                  <>
+                    You lead with <em className="italic text-plum-500">{data.top[0]}</em>.
+                  </>
+                )
               )
             }
-            narrative={data.aiFeedback ? data.aiFeedback.narrative : (VALUE_DESC[data.top[0]] || '')}
+            narrative={data.aiFeedback ? data.aiFeedback.narrative : topLevel ? 'These came out equal, so no single value leads. Each is a real part of what matters to you.' : (VALUE_DESC[data.top[0]] || '')}
           />
       ), sections: [
-        ...(!data.aiFeedback && data.top[1] ? [{ id: 'second', title: 'Your second value', node: (
+        ...(!data.aiFeedback && data.top[1] && !topLevel ? [{ id: 'second', title: 'Your second value', node: (
             <InsightBlock
               borderColor="var(--color-plum-500)"
               label="Your second value"
               text={
                 <>
                   <b className="font-bold text-ink-900">{data.top[1]}</b>: {VALUE_DESC[data.top[1]] || ''}
+                  {secondLevel ? ` ${nameList(secondLevel)} came out level for second place.` : ''}
                 </>
               }
             />
         ) }] : []),
+        ...(data.scores ? [{ id: 'ranking', title: 'All six values', open: true, node: <RankingPanel bare title="All six values" ranked={ranked} words={words} info="values" tone={cur.tone} /> }] : []),
         { id: 'card', title: 'Your card', node: (
           <ResultCard
             spec={{ label: 'What matters most', lines: data.top, footer: 'WellMindly · Discover' }}
@@ -260,25 +320,33 @@ export function ResultView({
               data.aiFeedback ? (
                 data.aiFeedback.headline
               ) : (
-                <>
-                  Your top <em className="italic text-plum-500">strengths.</em>
-                </>
+                fullyLevel ? (
+                  <>
+                    Your strengths <em className="italic text-plum-500">sit level.</em>
+                  </>
+                ) : (
+                  <>
+                    Your top <em className="italic text-plum-500">strengths.</em>
+                  </>
+                )
               )
             }
             narrative={
               data.aiFeedback
                 ? data.aiFeedback.narrative
-                : "These are the qualities you lead with. Leaning into your signature strengths, on purpose this week, is one of the most reliable ways to feel more like yourself."
+                : fullyLevel
+                  ? "You answered every strength the same way, so there is no top five to show. That is a real answer."
+                  : STRENGTHS_NARRATIVE
             }
           />
       ), sections: [
-        { id: 'ranking', title: 'Full ranking', node: <RankingPanel bare title="Full ranking" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
-        { id: 'card', title: 'Your card', node: (
+        { id: 'ranking', title: 'Your 12 strengths', open: true, node: <RankingPanel bare title="Your 12 strengths" ranked={ranked} words={words} info="strengths" tone={cur.tone} isWellbeing={isWellbeing} /> },
+        ...(fullyLevel ? [] : [{ id: 'card', title: 'Your card', node: (
           <ResultCard
             spec={{ label: 'My signature strengths', lines: data.top, footer: 'WellMindly · Discover' }}
             {...cardProps(data.kind)}
           />
-        ) },
+        ) }]),
       ] };
     }
 
@@ -306,7 +374,7 @@ export function ResultView({
             {typeInfo?.b && <InsightBlock borderColor="var(--color-coral-700)" label={typeInfo.b.label} text={typeInfo.b.text} />}
           </div>
         ) }] : []),
-        { id: 'ranking', title: 'How it broke down', node: <RankingPanel bare title="How it broke down" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
+        { id: 'ranking', title: 'How it broke down', open: true, node: <RankingPanel bare title="How it broke down" ranked={ranked} words={words} tone={cur.tone} isWellbeing={isWellbeing} /> },
         ...(cur.card ? [{ id: 'card', title: 'Your card', node: (
           <ResultCard
             spec={{ label: cur.cardLabel || 'My result', headline: topType, footer: `${typeInfo?.tag || cur.title} · WellMindly` }}
@@ -330,10 +398,10 @@ export function ResultView({
                 </>
               )
             }
-            narrative={data.aiFeedback ? data.aiFeedback.narrative : arch.desc}
+            narrative={data.aiFeedback ? data.aiFeedback.narrative : arch.desc + (archetypeTie ? ARCHETYPE_TIE_NOTE : '')}
           />
       ), sections: [
-        { id: 'ranking', title: 'Your five traits', node: <RankingPanel bare title="Your five traits" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
+        { id: 'ranking', title: 'Your five traits', open: true, node: <RankingPanel bare title="Your five traits" ranked={ranked} words={words} info="bigfive" tone={cur.tone} isWellbeing={isWellbeing} /> },
         { id: 'card', title: 'Your card', node: (
           <ResultCard
             spec={{ label: 'My personality archetype', headline: arch.name, footer: 'WellMindly · Discover' }}
@@ -393,7 +461,7 @@ export function ResultView({
             </div>
            ) : null,
       sections: [
-        { id: 'ranking', title: 'Your dimensions', node: <RankingPanel bare title="Your dimensions" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} emotional={data.kind === 'checkin'} /> },
+        { id: 'ranking', title: 'Your dimensions', open: true, node: <RankingPanel bare title="Your dimensions" ranked={ranked} words={words} tone={cur.tone} isWellbeing={isWellbeing} emotional={data.kind === 'checkin'} /> },
       ] };
     }
 
@@ -401,12 +469,13 @@ export function ResultView({
   };
 
   const content = renderContent();
-  const allSections: Array<{ id: string; title: string; node: React.ReactNode }> = [
+  const allSections: Array<{ id: string; title: string; node: React.ReactNode; open?: boolean }> = [
     ...(content?.sections ?? []),
     ...(insights.length > 0
       ? [{
           id: 'stood-out',
           title: 'What stood out',
+          open: true,
           node: (
             <ul className="space-y-3 text-sm font-medium text-ink-600">
               {insights.map((ins, idx) => (
@@ -469,7 +538,7 @@ export function ResultView({
       {allSections.length > 0 && (
         <div className="divide-y divide-ink-200/70 rounded-2xl border border-ink-200/70 bg-card">
           {allSections.map((sec) => (
-            <ResultSection key={sec.id} id={sec.id} title={sec.title}>
+            <ResultSection key={sec.id} id={sec.id} title={sec.title} defaultOpen={sec.open}>
               {sec.node}
             </ResultSection>
           ))}
@@ -655,6 +724,8 @@ function RankingPanel({
   tone,
   isWellbeing,
   emotional,
+  words,
+  info,
   bare = false,
 }: {
   bare?: boolean;
@@ -663,19 +734,32 @@ function RankingPanel({
   tone: TestTone;
   isWellbeing?: boolean;
   emotional?: boolean;
+  /** Word per dimension (strengths / traits / values): where it sits in this profile. */
+  words?: Record<string, string>;
+  /** Which glossary explains each dimension. */
+  info?: ProfileKind;
 }) {
   const bars = (
       <div className="flex flex-col gap-4">
-        {ranked.map(([label, value]) => (
-          <ProgressBar
-            key={label}
-            size="md"
-            value={value}
-            tone={dimTone(value, isWellbeing, tone)}
-            label={label}
-            valueText={isWellbeing ? frequencyLabel(value) : emotional ? checkinDimWord(value) : toneWord(value)}
-          />
-        ))}
+        {ranked.map(([label, value]) => {
+          const dim = info ? dimInfo(info, label) : undefined;
+          return (
+            <div key={label}>
+              <ProgressBar
+                size="md"
+                value={value}
+                tone={dimTone(value, isWellbeing, tone)}
+                label={label}
+                valueText={isWellbeing ? frequencyLabel(value) : emotional ? checkinDimWord(value) : words?.[label] ?? ""}
+              />
+              {dim && (
+                <p className="mt-1.5 text-xs leading-relaxed text-ink-600">
+                  {dim.what} <span className="text-ink-500">{dim.student}</span>
+                </p>
+              )}
+            </div>
+          );
+        })}
       </div>
   );
   if (bare) return bars;
@@ -690,8 +774,8 @@ function RankingPanel({
 }
 
 // ─── Layout Helper: one expandable line ────────────────────────────
-function ResultSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+function ResultSection({ id, title, children, defaultOpen = false }: { id: string; title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <section>
       <h3>
