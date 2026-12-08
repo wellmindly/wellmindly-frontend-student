@@ -101,7 +101,7 @@ export const TESTS: Record<string, TestDef> = {
     accentSoft: "var(--color-rose-50)",
     tone: "rose",
     icon: "cloudSun", 
-    blurb: "A one-tap picture check. Fast, honest, and it adds a tile to your moodboard.", 
+    blurb: "A one-tap picture check. Fast, honest, and saved in My results.", 
     kind: "picture", 
     tag: "Quick · 15 sec", 
     options: [

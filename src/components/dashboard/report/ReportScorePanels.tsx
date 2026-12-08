@@ -46,7 +46,8 @@ export function ReportScorePanels({ report }: { report: TimelinePoint }) {
           {displayClassification(
             report.quizTitle,
             report.classification,
-            report.score
+            report.score,
+            report.answers?.scores as Record<string, number> | undefined
           )}
         </span>
         {showScore && (
