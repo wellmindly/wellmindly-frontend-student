@@ -139,7 +139,7 @@ export function AssessmentsTab({
                   </div>
                 )}
                 <p className="mt-4 text-xs leading-relaxed text-ink-500">
-                  A reflection, not a diagnosis. Tap any result below to see your answers.
+                  A reflection, not a diagnosis. Tap any result below to open it.
                 </p>
               </div>
             </>
@@ -275,7 +275,7 @@ export function AssessmentsTab({
               </h3>
               <p className="text-plum-50/90 text-sm font-medium mb-6 leading-relaxed">
                 Deepen your insights! Explore interactive tests on signature strengths, core values,
-                and how you think under stress.
+                and what matters most to you.
               </p>
               <Button
                 variant="secondary"

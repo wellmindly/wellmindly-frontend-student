@@ -2,7 +2,7 @@ import { Check, ChevronRight } from "lucide-react";
 import { Chip } from "../ui";
 import { cn } from "../../lib/cn";
 import { DiscoverIcon } from "./DiscoverIcon";
-import { TESTS, DISCOVER_TEST_ORDER, loadAll } from "./types";
+import { TESTS, DISCOVER_TEST_ORDER, HUB_TAGLINE, loadAll } from "./types";
 
 interface HubViewProps {
   startTest: (id: string) => void;
@@ -48,7 +48,7 @@ export function HubView({ startTest, goTo, as = "h1", doneIds, lastResults }: Hu
             Get to know <em className="italic text-plum-500">yourself.</em>
           </Heading>
           <p className="mt-1 text-sm text-ink-soft">
-            Five short tests, private to you. Never a diagnosis.
+            {HUB_TAGLINE}
           </p>
         </header>
       )}

@@ -1,6 +1,12 @@
+import { rankProfile, TIER_WORD, type Tier } from "./rank";
+
 // ─── Helpers ─────────────────────────────────────────────────────
-export function toneWord(p: number): string {
-  return p >= 75 ? 'a real strength' : p >= 55 ? 'solid' : p >= 35 ? 'developing' : 'room to grow';
+/**
+ * The word for one dimension of a profile (strengths, traits, values): where it
+ * sits among the student's OTHER dimensions, not an absolute grade. See rank.ts.
+ */
+export function dimWords(scores: Record<string, number>): Record<string, string> {
+  return Object.fromEntries(rankProfile(scores).map((r) => [r.name, TIER_WORD[r.tier as Tier]]));
 }
 
 // ─── Types ───────────────────────────────────────────────────────
@@ -34,7 +40,7 @@ export interface TestDef {
   options?: PictureOption[];
   scale?: [string, number][];
 }
-export interface SavedResult { t: number; summary: string; scores?: Record<string, number>; top?: string[]; tone?: number; label?: string; aiFeedback?: { headline: string; narrative: string; tip: string; insights?: string[] } }
+export interface SavedResult { t: number; summary: string; scores?: Record<string, number>; top?: string[]; levels?: string[][]; tone?: number; label?: string; aiFeedback?: { headline: string; narrative: string; tip: string; insights?: string[] } }
 
 // ─── Test Data ──────────────────────────────────────────────────
 export const TESTS: Record<string, TestDef> = {
@@ -178,15 +184,21 @@ export const TESTS: Record<string, TestDef> = {
     blurb: "A quick this-or-that that reveals the values you quietly lead with.", 
     kind: "pairs", 
     tag: "Values · 90 sec", 
+    // Nine pairs, so each of the six values appears exactly three times and
+    // each meets three different others (no pair repeats). With eight pairs
+    // Security and Freedom appeared twice and the rest three times, and two
+    // pairs were the same pairing reworded, which capped Security and Freedom
+    // below the others before the student answered anything.
     pairs: [
       [{ label: "A surprising adventure", v: "Adventure" }, { label: "A safe, settled plan", v: "Security" }], 
       [{ label: "Deep time with one friend", v: "Connection" }, { label: "Winning at something hard", v: "Achievement" }], 
       [{ label: "Total freedom to choose", v: "Freedom" }, { label: "Learning and growing", v: "Growth" }], 
       [{ label: "Trying something risky", v: "Adventure" }, { label: "Helping someone you love", v: "Connection" }], 
       [{ label: "Being recognised for your work", v: "Achievement" }, { label: "A calm, secure week", v: "Security" }], 
-      [{ label: "Mastering a new skill", v: "Growth" }, { label: "Doing it your own way", v: "Freedom" }], 
-      [{ label: "A loyal close circle", v: "Connection" }, { label: "An open road, no plan", v: "Adventure" }], 
-      [{ label: "Becoming wiser", v: "Growth" }, { label: "Achieving a big goal", v: "Achievement" }]
+      [{ label: "A loyal close circle", v: "Connection" }, { label: "Becoming wiser", v: "Growth" }], 
+      [{ label: "Doing it your own way", v: "Freedom" }, { label: "A steady routine you can rely on", v: "Security" }], 
+      [{ label: "Mastering a new skill", v: "Growth" }, { label: "Achieving a big goal", v: "Achievement" }], 
+      [{ label: "Nobody telling you what to do", v: "Freedom" }, { label: "An open road, no plan", v: "Adventure" }]
     ] 
   },
   strengthshadow: { 
@@ -247,13 +259,21 @@ export const TESTS: Record<string, TestDef> = {
   },
 };
 
+/**
+ * One archetype for every pair of the five traits (10 pairs), so no student
+ * lands on a generic fallback. Matching is by the two highest traits.
+ */
 const ARCHETYPE = [
   { when: ["Openness", "Extraversion"], name: "The Explorer", desc: "Curious and outgoing, chasing new experiences and bringing people along." },
   { when: ["Conscientiousness", "Steadiness"], name: "The Anchor", desc: "Reliable and calm, the steady one others lean on." },
   { when: ["Warmth", "Extraversion"], name: "The Connector", desc: "Warm and social, building bridges and bringing energy to a room." },
   { when: ["Openness", "Conscientiousness"], name: "The Architect", desc: "Imaginative and disciplined, turning big ideas into real things." },
   { when: ["Warmth", "Steadiness"], name: "The Harmoniser", desc: "Caring and even-keeled, keeping things calm and kind." },
-  { when: ["Openness"], name: "The Seeker", desc: "Endlessly curious: ideas are your playground." },
+  { when: ["Openness", "Steadiness"], name: "The Seeker", desc: "Curious and unhurried: ideas are your playground, and you explore them from a calm place." },
+  { when: ["Openness", "Warmth"], name: "The Storyteller", desc: "Imaginative and warm, drawn to people's stories and the ideas behind them." },
+  { when: ["Conscientiousness", "Extraversion"], name: "The Driver", desc: "Organised and outgoing, getting things moving and bringing people with you." },
+  { when: ["Conscientiousness", "Warmth"], name: "The Caretaker", desc: "Dependable and kind, the one who remembers and follows through for others." },
+  { when: ["Extraversion", "Steadiness"], name: "The Spark", desc: "Outgoing and hard to rattle, bringing energy that stays steady under pressure." },
 ];
 
 export const VALUE_DESC: Record<string, string> = {
@@ -268,6 +288,9 @@ export const VALUE_DESC: Record<string, string> = {
 /** Discovery hub order, excludes 'checkin' which lives on its own dedicated tab */
 export const DISCOVER_TEST_ORDER = ["mood", "strengths", "bigfive", "values", "strengthshadow"];
 export const STORAGE_KEY = "wm-discover";
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+/** "Five short tests", from the list the hub really shows. */
+export const HUB_TAGLINE = `${COUNT_WORDS[DISCOVER_TEST_ORDER.length] ?? DISCOVER_TEST_ORDER.length} short tests, private to you. Never a diagnosis.`;
 
 // ─── Storage ─────────────────────────────────────────────────────
 export function loadAll(): Record<string, SavedResult[]> {
@@ -304,11 +327,18 @@ export function scoreProfile(items: TestItem[], resp: number[], scale?: [string,
   });
   return o;
 }
+/** Score first; equal scores keep question order. See rank.ts for the tie rule. */
 export function rankDims(sc: Record<string, number>): [string, number][] {
-  return Object.entries(sc).sort((a, b) => b[1] - a[1]);
+  return rankProfile(sc).map((r) => [r.name, r.score]);
 }
 export function pickArchetype(sc: Record<string, number>) {
-  const r = rankDims(sc), top = [r[0][0], r[1][0]];
+  const r = rankProfile(sc);
+  // Every trait the same: nothing leads, so do not invent a leader.
+  if (r.length > 1 && r.every((x) => x.tier === "level")) {
+    return { name: "The All-rounder", desc: "Your five traits sit level, so none of them leads. You can flex to whatever the day needs." };
+  }
+  const top = [r[0]?.name, r[1]?.name];
   for (const a of ARCHETYPE) { if (a.when.every(w => top.includes(w))) return a; }
-  return { name: "The " + r[0][0], desc: "You lead with " + r[0][0].toLowerCase() + "." };
+  // Only reachable with trait names this table does not know (older saved rows).
+  return { name: "Your own mix", desc: "You lead with " + top.filter(Boolean).map(t => t.toLowerCase()).join(" and ") + "." };
 }
