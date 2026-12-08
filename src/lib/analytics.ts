@@ -130,6 +130,7 @@ export const ALLOWED_EVENTS = new Set([
   'writemindly_ai_consent_granted',
   'talk_note_posted',
   'report_downloaded',
+  'result_card_shared',
   'result_next_step',
   'hero_mood_selected',
   'session_booked_successfully',

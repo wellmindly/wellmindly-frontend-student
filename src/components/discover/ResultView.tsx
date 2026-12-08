@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, LifeBuoy, Printer, Sparkle } from "lucide-react";
+import { ChevronDown, Download, LifeBuoy, Printer, Share2, Sparkle } from "lucide-react";
 import { rankDims, toneWord, VALUE_DESC } from "./types";
 import {
   isWellbeingCheckin,
@@ -14,6 +14,15 @@ import { checkinCopy, checkinDimWord, isEmotionalCheckin } from "../../lib/check
 import { NextSteps } from "./NextSteps";
 import { Button, Card, ProgressBar } from "../ui";
 import { trackEvent } from "../../lib/analytics";
+import {
+  canShareImageFiles,
+  isShareableResult,
+  renderShareCardPng,
+  saveCardImage,
+  shareCardImage,
+  SHARE_SITE,
+} from "../../lib/shareCard";
+import type { ShareCardSpec } from "../../lib/shareCard";
 
 interface ResultViewProps {
   cur: TestDef;
@@ -41,6 +50,7 @@ interface ResultViewProps {
 
 export function ResultView({
   cur,
+  curId,
   data,
   accent,
   accentTo = cur.accentTo,
@@ -157,6 +167,15 @@ export function ResultView({
               // in the Android WebView. Removed so one tap = one clear action.
             };
 
+  // What every layout's "Your card" needs besides its own words.
+  const cardProps = (resultKind: string) => ({
+    accent,
+    accentTo,
+    cardRef,
+    quizId: curId,
+    shareable: isShareableResult(cur, resultKind),
+  });
+
   // Each layout answers with a lead (the headline, always visible) and sections
   // (everything else, one line each until opened).
   type Section = { id: string; title: string; node: React.ReactNode };
@@ -214,24 +233,10 @@ export function ResultView({
             />
         ) }] : []),
         { id: 'card', title: 'Your card', node: (
-          <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
-            <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
-              What matters most
-            </h3>
-            <div className="flex flex-col gap-2.5">
-              {data.top.map((s, i) => (
-                <div key={s} className="flex items-center gap-3 text-base font-bold">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-on-primary/20 text-xs font-bold">
-                    {i + 1}
-                  </span>
-                  {s}
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 text-2xs font-bold uppercase tracking-wider opacity-75">
-              WellMindly · Discover
-            </p>
-          </ShareCard>
+          <ResultCard
+            spec={{ label: 'What matters most', lines: data.top, footer: 'WellMindly · Discover' }}
+            {...cardProps(data.kind)}
+          />
         ) },
       ] };
     }
@@ -258,24 +263,10 @@ export function ResultView({
       ), sections: [
         { id: 'ranking', title: 'Full ranking', node: <RankingPanel bare title="Full ranking" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
         { id: 'card', title: 'Your card', node: (
-          <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
-            <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
-              My signature strengths
-            </h3>
-            <div className="flex flex-col gap-2.5">
-              {data.top.map((s, i) => (
-                <div key={s} className="flex items-center gap-3 text-base font-bold">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-on-primary/20 text-xs font-bold">
-                    {i + 1}
-                  </span>
-                  {s}
-                </div>
-              ))}
-            </div>
-            <p className="mt-5 text-2xs font-bold uppercase tracking-wider opacity-75">
-              WellMindly · Discover
-            </p>
-          </ShareCard>
+          <ResultCard
+            spec={{ label: 'My signature strengths', lines: data.top, footer: 'WellMindly · Discover' }}
+            {...cardProps(data.kind)}
+          />
         ) },
       ] };
     }
@@ -306,15 +297,10 @@ export function ResultView({
         ) }] : []),
         { id: 'ranking', title: 'How it broke down', node: <RankingPanel bare title="How it broke down" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
         ...(cur.card ? [{ id: 'card', title: 'Your card', node: (
-            <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
-              <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
-                {cur.cardLabel || 'My result'}
-              </h3>
-              <p className="mb-3 font-display text-4xl font-bold leading-tight">{topType}</p>
-              <p className="mt-5 text-2xs font-bold uppercase tracking-wider opacity-75">
-                {typeInfo?.tag || cur.title} · WellMindly
-              </p>
-            </ShareCard>
+          <ResultCard
+            spec={{ label: cur.cardLabel || 'My result', headline: topType, footer: `${typeInfo?.tag || cur.title} · WellMindly` }}
+            {...cardProps(data.kind)}
+          />
         ) }] : []),
       ] };
     }
@@ -338,15 +324,10 @@ export function ResultView({
       ), sections: [
         { id: 'ranking', title: 'Your five traits', node: <RankingPanel bare title="Your five traits" ranked={ranked} tone={cur.tone} isWellbeing={isWellbeing} /> },
         { id: 'card', title: 'Your card', node: (
-          <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
-            <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
-              My personality archetype
-            </h3>
-            <p className="mb-3 font-display text-4xl font-bold leading-tight">{arch.name}</p>
-            <p className="mt-5 text-2xs font-bold uppercase tracking-wider opacity-75">
-              WellMindly · Discover
-            </p>
-          </ShareCard>
+          <ResultCard
+            spec={{ label: 'My personality archetype', headline: arch.name, footer: 'WellMindly · Discover' }}
+            {...cardProps(data.kind)}
+          />
         ) },
       ] };
     }
@@ -690,7 +671,148 @@ function dimTone(value: number, isWellbeing: boolean | undefined, fallback: Test
   return "sage";
 }
 
-// ─── Layout Helper: Svg Icons Share Card ──────────────────────────
+// ─── Layout Helper: the result card, and its Share button ──────────
+/**
+ * The card as shown on the page, drawn from the same spec the shared picture
+ * is drawn from (lib/shareCard.ts), with Share / Save image underneath when
+ * the result is one that is meant to be posted.
+ */
+function ResultCard({
+  spec,
+  accent,
+  accentTo,
+  cardRef,
+  quizId,
+  shareable,
+}: {
+  spec: ShareCardSpec;
+  accent: string;
+  accentTo?: string;
+  cardRef: React.RefObject<HTMLDivElement | null>;
+  quizId?: string;
+  shareable: boolean;
+}) {
+  return (
+    <div className="space-y-3">
+      <ShareCard accent={accent} accentTo={accentTo} cardRef={cardRef}>
+        <h3 className="mb-3 font-display text-xs font-bold uppercase tracking-[0.16em] opacity-80">
+          {spec.label}
+        </h3>
+        {spec.lines ? (
+          <div className="flex flex-col gap-2.5">
+            {spec.lines.map((s, i) => (
+              <div key={s} className="flex items-center gap-3 text-base font-bold">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-on-primary/20 text-xs font-bold">
+                  {i + 1}
+                </span>
+                {s}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="mb-3 font-display text-4xl font-bold leading-tight">{spec.headline}</p>
+        )}
+        <p className="mt-5 text-2xs font-bold uppercase tracking-wider opacity-75">{spec.footer}</p>
+      </ShareCard>
+      {shareable && <CardShareActions spec={spec} accent={accent} accentTo={accentTo} quizId={quizId} />}
+    </div>
+  );
+}
+
+function CardShareActions({
+  spec,
+  accent,
+  accentTo,
+  quizId,
+}: {
+  spec: ShareCardSpec;
+  accent: string;
+  accentTo?: string;
+  quizId?: string;
+}) {
+  const [canShare] = useState(() => canShareImageFiles());
+  const [busy, setBusy] = useState<"share" | "save" | null>(null);
+  const [note, setNote] = useState("");
+
+  // Draw the picture as soon as the card is on screen (this mounts when the
+  // "Your card" row is opened), so a tap on Share can call the share sheet
+  // straight away. Waiting for fonts and drawing after the tap can lose the
+  // browser's "user gesture" on iOS Safari, and the share is then refused.
+  const pngRef = useRef<Promise<Blob> | null>(null);
+  const prepare = () => {
+    if (!pngRef.current) {
+      const p = renderShareCardPng(spec, accent, accentTo);
+      pngRef.current = p;
+      p.catch(() => {
+        if (pngRef.current === p) pngRef.current = null; // retry on tap
+      });
+    }
+    return pngRef.current;
+  };
+  useEffect(() => {
+    pngRef.current = null; // a different card: draw again
+    prepare().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spec.label, spec.footer, spec.headline, spec.lines?.join("|"), accent, accentTo]);
+
+  const run = async (mode: "share" | "save") => {
+    if (busy) return;
+    setBusy(mode);
+    setNote("");
+    try {
+      const blob = await prepare();
+      if (mode === "save") {
+        saveCardImage(blob, spec);
+        setNote("Image saved. Check your downloads.");
+        trackEvent("result_card_shared", { feature_id: quizId, method: "download" });
+        return;
+      }
+      const { outcome, method } = await shareCardImage(blob, spec);
+      if (outcome === "saved") setNote("Image saved. Check your downloads.");
+      if (outcome !== "cancelled") trackEvent("result_card_shared", { feature_id: quizId, method });
+    } catch {
+      setNote("Couldn't make the image. Please try again.");
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <div className="no-print space-y-2">
+      <div className="flex gap-2.5">
+        <Button
+          className="flex-1"
+          loading={busy === (canShare ? "share" : "save")}
+          disabled={busy !== null}
+          onClick={() => run(canShare ? "share" : "save")}
+          leadingIcon={canShare ? <Share2 className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+        >
+          {canShare ? "Share" : "Save image"}
+        </Button>
+        {canShare && (
+          <Button
+            variant="outline"
+            className="flex-1"
+            loading={busy === "save"}
+            disabled={busy !== null}
+            onClick={() => run("save")}
+            leadingIcon={<Download className="h-4 w-4" />}
+          >
+            Save image
+          </Button>
+        )}
+      </div>
+      <p className="text-xs font-medium leading-relaxed text-ink-500">
+        The picture is just this card and {SHARE_SITE}. No name, no scores.
+      </p>
+      <p role="status" aria-live="polite" className="min-h-4 text-xs font-semibold text-ink-600">
+        {note}
+      </p>
+    </div>
+  );
+}
+
+// ─── Layout Helper: Share Card Surface ───────────────────────────
 function ShareCard({
   accent,
   accentTo,
