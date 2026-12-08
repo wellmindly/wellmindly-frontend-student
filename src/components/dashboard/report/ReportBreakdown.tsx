@@ -1,9 +1,11 @@
 import { Info } from "lucide-react";
-import { frequencyLabel, frequencyStep, isWellbeingCheckin } from "../../../lib/wellbeing";
+import { frequencyLabel, frequencyStep, hasRealScore, isWellbeingCheckin } from "../../../lib/wellbeing";
 import { checkinDimWord } from "../../../lib/checkinCopy";
 import type { TimelinePoint } from "../../../types/student";
 import { DimensionBar } from "./DimensionBar";
-import { toneWord } from "../../discover/types";
+import { rankProfile, TIER_WORD, type Tier } from "../../discover/rank";
+import { dimInfo, kindForTitle } from "../../discover/insights";
+import { VALUE_DESC } from "../../discover/types";
 
 export function ReportBreakdown({ report }: { report: TimelinePoint }) {
   const title = report?.quizTitle || "";
@@ -18,15 +20,39 @@ export function ReportBreakdown({ report }: { report: TimelinePoint }) {
     const isPhq9 = isWellbeingCheckin(title);
     const isCheckin = !isPhq9 && (t.includes("check-in") || t.includes("checkin"));
 
+    // Strengths, traits, values, Strength & shadow: ranked bars, worded by where
+    // each sits in this student's own profile (same words as the result screen).
+    if (!isPhq9 && !isCheckin) {
+      const kind = kindForTitle(title);
+      const numeric = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Number(v)]));
+      return (
+        <div className="space-y-4">
+          {rankProfile(numeric).map((r) => {
+            const info = kind && kind !== "mood" ? dimInfo(kind, r.name) : undefined;
+            return (
+              <div key={r.name}>
+                <DimensionBar
+                  label={r.name}
+                  status={TIER_WORD[r.tier as Tier]}
+                  statusColor={r.tier === "high" ? "text-plum-700" : "text-ink-600"}
+                  barColor={r.tier === "high" ? "bg-plum-500" : r.tier === "mid" ? "bg-plum-300" : "bg-ink-300"}
+                  width={`${r.score}%`}
+                />
+                {info && <p className="mt-1.5 text-xs leading-relaxed text-ink-600">{info.what}</p>}
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
     return (
       <div className="space-y-4">
         {Object.entries(scores).map(([label, val]) => {
           const value = Number(val);
           const status = isPhq9
             ? frequencyLabel(value)
-            : isCheckin
-              ? checkinDimWord(value)
-              : toneWord(value);
+            : checkinDimWord(value);
 
           const statusColor = isPhq9
             ? ['text-sage-700', 'text-gold-700', 'text-coral-700', 'text-rose-700'][frequencyStep(value)]
@@ -69,12 +95,43 @@ export function ReportBreakdown({ report }: { report: TimelinePoint }) {
   // own measured profile. They are deleted. This fallback is now the only
   // outcome besides the real `scores` branch above - if a future report needs a
   // breakdown, it comes from the payload or it does not render.
+  const kind = kindForTitle(title);
+
+  // Values saved without per-value scores: the top two are in the answers.
+  if (kind === "values") {
+    const stored = report?.answers?.top;
+    const top = Array.isArray(stored)
+      ? (stored as string[])
+      : (report?.classification ?? "").split("+").map((x) => x.trim()).filter(Boolean);
+    if (top.length) {
+      return (
+        <ul className="space-y-2.5">
+          {top.map((v) => (
+            <li key={v} className="text-sm leading-relaxed text-ink-700">
+              <b className="font-semibold text-ink-900">{v}</b>
+              {VALUE_DESC[v] ? `: ${VALUE_DESC[v]}` : ""}
+            </li>
+          ))}
+        </ul>
+      );
+    }
+  }
+  // The mood picture is one pick, so there is nothing to chart: say what it was.
+  if (kind === "mood" && report?.classification) {
+    return (
+      <p className="text-sm leading-relaxed text-ink-700">
+        You picked <b className="font-semibold text-ink-900">{report.classification.toLowerCase()}</b> for that day.
+      </p>
+    );
+  }
+
+  const hasTotal = hasRealScore(title, report?.score, report?.maxScore);
   return (
     <div className="flex gap-3 rounded-2xl border border-ink-200/70 bg-ink-50 p-4">
       <Info className="h-4 w-4 shrink-0 text-ink-400 mt-0.5" aria-hidden="true" />
       <p className="text-xs font-medium leading-relaxed text-ink-600">
-        This report was saved without a per-question breakdown, so there is
-        nothing to chart here. Your total score and what it means are above.
+        This result was saved without a per-question breakdown, so there is nothing to chart here.
+        {hasTotal ? " Your total score and what it means are above." : ""}
       </p>
     </div>
   );

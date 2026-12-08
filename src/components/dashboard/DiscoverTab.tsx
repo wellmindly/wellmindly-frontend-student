@@ -1,7 +1,7 @@
 import { HubView } from "../discover/HubView";
 import { TestView, isComplete } from "../discover/TestView";
 import { ResultView } from "../discover/ResultView";
-import { TESTS } from "../discover/types";
+import { TESTS, HUB_TAGLINE } from "../discover/types";
 import type { PictureOption } from "../discover/types";
 import type { DiscoverResultData } from "../../hooks/useDashboard";
 import type { RefObject } from "react";
@@ -109,7 +109,7 @@ export function DiscoverTab({
           {isCheckinMode ? "Emotional check-in" : "Quizzes"}
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-ink-500">
-          {isCheckinMode ? "A two-minute wellbeing snapshot." : "Five short tests, private to you. Never a diagnosis."}
+          {isCheckinMode ? "A two-minute wellbeing snapshot." : HUB_TAGLINE}
         </p>
       </header>
 
