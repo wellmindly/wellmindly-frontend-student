@@ -33,7 +33,7 @@ export function CookieConsentBanner() {
   // covering it, and below it the page reserves the banner's height (--consent-h).
   const placement = onDashboard
     ? 'bottom-[calc(var(--dock-offset)+0.5rem)] lg:bottom-4'
-    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:bottom-4';
+    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-[360px]:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] sm:bottom-4';
 
   // On the crisis page the banner must never sit on top of helplines. It stays
   // fixed to the bottom, and the page gets bottom padding equal to its height
@@ -201,25 +201,25 @@ export function CookieConsentBanner() {
           {/* Compact on phones: it used to cover about half the screen and the
               dashboard's bottom nav. Full wording lives in "Customize". */}
           <div
-            className={`rounded-2xl border border-ink-200/70 bg-card/95 shadow-xl backdrop-blur-md sm:p-5 ${onDashboard ? 'p-2' : 'p-3'}`}
+            className={`rounded-2xl border border-ink-200/70 bg-card/95 shadow-xl backdrop-blur-md sm:p-5 ${onDashboard ? 'p-2' : 'p-3 max-[360px]:p-2'}`}
           >
             <div className="flex flex-col gap-2 sm:gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
               <div className="flex items-start gap-3">
                 <Cookie className="mt-0.5 hidden h-5 w-5 shrink-0 text-plum sm:block" aria-hidden="true" />
                 <div className="sm:space-y-1">
                   <h2 className="sr-only text-sm font-semibold text-ink-900 sm:not-sr-only">Cookies</h2>
-                  <p className="text-xs leading-relaxed text-ink-600 max-w-2xl">
+                  <p className="text-xs leading-relaxed text-ink-600 max-w-2xl max-[360px]:leading-snug">
                     <span className="sm:hidden">Cookies keep you signed in. Analytics is optional.</span>
                     <span className="hidden sm:inline">Essential cookies keep you signed in. Optional analytics are anonymous and never include your moods, journal or answers.</span>
                   </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2 md:flex md:shrink-0 md:items-center">
+              <div className="grid grid-cols-3 gap-1.5 max-[360px]:gap-1 sm:gap-2 md:flex md:shrink-0 md:items-center">
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
-                  className="min-h-11 rounded-xl px-3 py-2 text-xs font-semibold text-ink-700 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 min-w-0 whitespace-nowrap rounded-xl px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-700 transition hover:bg-paper-2 cursor-pointer"
                 >
                   <span className="flex items-center justify-center gap-1.5">
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,14 +229,14 @@ export function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 min-w-0 whitespace-nowrap rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
                 >
                   Essentials
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 min-w-0 whitespace-nowrap rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
                 >
                   Accept all
                 </button>

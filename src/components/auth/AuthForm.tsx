@@ -89,7 +89,7 @@ export function AuthForm({
   return (
     <>
       {/* Email & Password Form */}
-      <form onSubmit={onSubmit} noValidate className="space-y-4 [@media(max-height:699px)]:space-y-3">
+      <form onSubmit={onSubmit} noValidate className="space-y-4 [@media(max-height:699px)]:space-y-3 [@media(max-height:600px)_and_(max-width:639px)]:space-y-2!">
         {/* Registration First/Last Name Inputs */}
         {mode === 'register' && (
           <div className="flex flex-col sm:flex-row [@media(max-height:699px)]:flex-row gap-4 [@media(max-height:699px)]:gap-2">
@@ -185,7 +185,7 @@ export function AuthForm({
           fullWidth
           loading={submitting}
           loadingLabel="Working…"
-          className="mt-6 [@media(max-height:699px)]:mt-3 px-4 sm:px-7"
+          className="mt-6 [@media(max-height:699px)]:mt-3 [@media(max-height:600px)_and_(max-width:639px)]:mt-2! px-4 sm:px-7"
         >
           {mode === 'login' 
             ? "Sign In" 
