@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { HelpCircle, Search, X } from "lucide-react";
 import api from "../services/api";
@@ -9,6 +9,7 @@ import { HotlineCard } from "../components/crisis/HotlineCard";
 import type { CrisisHotline } from "../components/crisis/hotlines";
 import { FALLBACK_HOTLINES } from "../components/crisis/fallbackHotlines";
 import { guessCountryFromDevice } from "../components/crisis/defaultCountry";
+import { UnlistedCountryNotice } from "../components/crisis/UnlistedCountryNotice";
 import { Input } from "../components/ui/Field";
 import { IconButton } from "../components/ui/Button";
 import { SkeletonCard } from "../components/ui/Skeleton";
@@ -25,7 +26,9 @@ export function CrisisPage() {
   const [usingFallback, setUsingFallback] = useState(false);
   
   // Dropdown combobox state
-  const [selectedCountry, setSelectedCountry] = useState("United States");
+  const [selectedCountry, setSelectedCountry] = useState(() => guessCountryFromDevice([]).country);
+  // Once the student picks a country themselves, a reload of the list must not move them.
+  const pickedByUser = useRef(false);
   
   // Hotline search filter state
   const [hotlineSearchQuery, setHotlineSearchQuery] = useState("");
@@ -57,9 +60,9 @@ export function CrisisPage() {
 
   // Update default selected country once data is loaded
   useEffect(() => {
-    if (hotlines.length > 0) {
+    if (hotlines.length > 0 && !pickedByUser.current) {
       const unique = Array.from(new Set(hotlines.map(h => h.country))).filter(Boolean).sort();
-      setSelectedCountry(guessCountryFromDevice(unique));
+      setSelectedCountry(guessCountryFromDevice(unique).country);
     }
   }, [hotlines]);
 
@@ -67,6 +70,16 @@ export function CrisisPage() {
   const availableCountries = Array.from(
     new Set(hotlines.map((h) => h.country))
   ).filter(Boolean).sort();
+  // The selected country stays selectable even when it has no helplines (an unlisted device country).
+  const selectOptions = availableCountries.includes(selectedCountry)
+    ? availableCountries
+    : [...availableCountries, selectedCountry].sort();
+  const selectedIsListed = availableCountries.includes(selectedCountry);
+  const pickCountry = (country: string) => {
+    pickedByUser.current = true;
+    setSelectedCountry(country);
+    setHotlineSearchQuery("");
+  };
 
   // Filter hotlines for the selected country and hotlines search query
   const filteredHotlines = hotlines.filter((h) => {
@@ -92,7 +105,9 @@ export function CrisisPage() {
 
   const listStatus = loading
     ? "Loading helplines…"
-    : `${filteredHotlines.length} helplines in ${selectedCountry}`;
+    : !selectedIsListed
+      ? `No listed helplines for ${selectedCountry}. Emergency number and an international directory are shown.`
+      : `${filteredHotlines.length} helplines in ${selectedCountry}`;
 
   return (
     <div className="min-h-screen bg-paper text-ink-900 font-sans selection:bg-rose/20 selection:text-ink relative overflow-x-hidden flex flex-col justify-between">
@@ -121,16 +136,13 @@ export function CrisisPage() {
             <div className="flex flex-col gap-6">
               {/* Searchable Country Selector Dropdown */}
               <CountrySelect
-                countries={availableCountries}
+                countries={selectOptions}
                 value={selectedCountry}
-                onChange={(country) => {
-                  setSelectedCountry(country);
-                  setHotlineSearchQuery("");
-                }}
+                onChange={pickCountry}
               />
 
-              {/* Hotline search input */}
-              <div className="w-full">
+              {/* Hotline search input (nothing to search in a country without entries) */}
+              <div className={selectedIsListed || loading ? "w-full" : "hidden"}>
                 <Input
                   label={`Search helplines in ${selectedCountry}`}
                   className="text-base"
@@ -209,10 +221,10 @@ export function CrisisPage() {
                 }}
               />
             ) : (
-              <EmptyState
-                icon={<HelpCircle className="w-6 h-6 text-ink-600" />}
-                title={`No helplines listed for ${selectedCountry} yet`}
-                description="If you are in immediate danger, call your local emergency number now."
+              <UnlistedCountryNotice
+                country={selectedCountry}
+                alternatives={availableCountries.slice(0, 8)}
+                onPick={pickCountry}
               />
             )}
           </div>

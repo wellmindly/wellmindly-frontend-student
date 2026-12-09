@@ -153,11 +153,25 @@ export function CountrySelect({ countries, value, onChange }: CountrySelectProps
                     </li>
                   ))
                 ) : (
-                  <li className="px-5 py-4 text-xs font-bold text-ink-600/60 text-center uppercase tracking-wider select-none list-none">
+                  <li className="px-5 py-4 text-xs font-bold text-ink-600 text-center uppercase tracking-wider select-none list-none">
                     No countries match
                   </li>
                 )}
               </ul>
+              {filteredCountries.length === 0 && (
+                <p className="px-5 pb-4 text-xs text-ink-700 text-center">
+                  Not listed? Try the{" "}
+                  <a
+                    href="https://findahelpline.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold underline"
+                  >
+                    international helpline directory
+                  </a>
+                  .
+                </p>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
