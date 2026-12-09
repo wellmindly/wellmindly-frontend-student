@@ -41,9 +41,9 @@
    its own colour, radius, shadow, z-index or motion values.
 
    Fonts (Outfit + Inter + Lora) are self-hosted: the @font-face rules below
-   point at src/assets/fonts, and index.html preloads Inter and Outfit. Do not
-   add @import url(...) or a fonts.googleapis.com link: a third-party stylesheet
-   blocks first paint.
+   point at src/assets/fonts, and Vite bundles the woff2 files with the CSS.
+   index.html has no font preload links. Do not add @import url(...) or a
+   fonts.googleapis.com link: a third-party stylesheet blocks first paint.
 
      Outfit  → display / headings / numerals        (font-display)
      Inter   → body, UI, labels, controls           (font-sans)
