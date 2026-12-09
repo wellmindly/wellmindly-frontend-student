@@ -30,8 +30,47 @@ const TIMEZONE_REGION: Record<string, string> = {
   "America/Sao_Paulo": "BR", "America/Mexico_City": "MX", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO",
 };
 
-/** Names the helpline data uses where they differ from the standard English name. */
-const REGION_ALIAS: Record<string, string> = { GB: "England" };
+/**
+ * Names the helpline data may use where they differ from Intl's English name for the region.
+ * Matched against the listed country names, so a listed country is never reported as unlisted
+ * and never appears twice in the country control. Add to this when the data gains a country
+ * whose name differs from Intl.DisplayNames('en') (the test in crisisFallback.test.ts checks
+ * every country currently listed).
+ */
+export const REGION_ALIASES: Record<string, string[]> = {
+  GB: ["England", "Scotland", "Wales", "Northern Ireland", "Great Britain", "United Kingdom", "UK"],
+  KR: ["Korea", "South Korea", "Republic of Korea"],
+  KP: ["North Korea"],
+  TR: ["Turkey", "Türkiye", "Turkiye"],
+  CZ: ["Czechia", "Czech Republic"],
+  RU: ["Russia", "Russian Federation"],
+  IR: ["Iran", "Islamic Republic of Iran"],
+  TW: ["Taiwan"],
+  HK: ["Hong Kong", "Hong Kong SAR China"],
+  MO: ["Macau", "Macao"],
+  CI: ["Ivory Coast", "Côte d'Ivoire", "Cote d'Ivoire"],
+  MK: ["Macedonia", "North Macedonia"],
+  MM: ["Myanmar", "Burma", "Myanmar (Burma)"],
+  SZ: ["Eswatini", "Swaziland"],
+  CV: ["Cape Verde", "Cabo Verde"],
+  CD: ["Congo (DRC)", "Democratic Republic of the Congo", "DR Congo", "Congo - Kinshasa"],
+  CG: ["Republic of the Congo", "Congo-Brazzaville", "Congo - Brazzaville"],
+  PS: ["Palestine", "Palestinian Territories", "State of Palestine"],
+  US: ["United States", "United States of America", "USA"],
+  AE: ["United Arab Emirates", "UAE"],
+  VN: ["Vietnam", "Viet Nam"],
+  LA: ["Laos", "Lao PDR"],
+  SY: ["Syria", "Syrian Arab Republic"],
+  MD: ["Moldova", "Republic of Moldova"],
+  BO: ["Bolivia", "Bolivia (Plurinational State of)"],
+  VE: ["Venezuela", "Venezuela (Bolivarian Republic of)"],
+  TZ: ["Tanzania", "United Republic of Tanzania"],
+  BN: ["Brunei", "Brunei Darussalam"],
+  TL: ["East Timor", "Timor-Leste"],
+  NL: ["Netherlands", "The Netherlands", "Holland"],
+  BS: ["Bahamas", "The Bahamas"],
+  GM: ["Gambia", "The Gambia"],
+};
 
 export interface CountryGuess {
   /** The country to open on. */
@@ -41,11 +80,10 @@ export interface CountryGuess {
 }
 
 function regionNames(region: string): string[] {
-  const names: string[] = [];
-  if (REGION_ALIAS[region]) names.push(REGION_ALIAS[region]);
+  const names = [...(REGION_ALIASES[region] ?? [])];
   try {
     const n = new Intl.DisplayNames(["en"], { type: "region" }).of(region);
-    if (n && n !== region) names.push(n);
+    if (n && n !== region && !names.includes(n)) names.push(n);
   } catch {
     /* older engines: fall back to the code below */
   }
@@ -53,11 +91,21 @@ function regionNames(region: string): string[] {
   return names;
 }
 
-/** Resolve a region code to the name used in `available`, or to its display name when unlisted. */
-function resolveRegion(region: string, available: string[]): { name: string; listed: boolean } {
+/**
+ * Resolve a region code to the name used in `available` (any known spelling), or, when
+ * unlisted, to Intl's English name for it.
+ */
+export function resolveRegion(region: string, available: string[]): { name: string; listed: boolean } {
   const names = regionNames(region);
   const hit = names.find((n) => available.includes(n));
-  return hit ? { name: hit, listed: true } : { name: names[names.length - 1], listed: false };
+  if (hit) return { name: hit, listed: true };
+  let display = names[names.length - 1];
+  try {
+    display = new Intl.DisplayNames(["en"], { type: "region" }).of(region) ?? display;
+  } catch {
+    /* keep the last known name */
+  }
+  return { name: display, listed: false };
 }
 
 export function guessCountry(available: string[], timeZone?: string, language?: string): CountryGuess {
