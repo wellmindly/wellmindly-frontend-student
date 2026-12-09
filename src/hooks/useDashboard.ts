@@ -18,6 +18,7 @@ import {
 import { scoreValues } from "../components/discover/rank";
 import type { PictureOption, TestDef, SavedResult } from "../components/discover/types";
 import { trackEvent } from "../lib/analytics";
+import { classifySyncError, isSyncDue, requeueGuestResult, type SyncOutcome } from "../lib/guestSync";
 import type { LoadStatus } from "../lib/loadStatus";
 import { checkinBody, checkinTimezoneParams } from "../lib/timezone";
 
@@ -302,7 +303,7 @@ export function useDashboard() {
     }
   };
 
-  const syncGuestResultToBackend = useCallback(async (_id: string, test: TestDef, res: SavedResult) => {
+  const syncGuestResultToBackend = useCallback(async (_id: string, test: TestDef, res: SavedResult): Promise<SyncOutcome> => {
     const category = test.tag?.split(" · ")[0] || "General";
     let overallScore = 100;
     let maxScore = 100;
@@ -356,10 +357,12 @@ export function useDashboard() {
         );
       }
       fetchResults();
-      return response.data;
+      return "ok";
     } catch (err) {
+      // "drop": the server rejected the result itself (400 and similar), so
+      // sending it again can never work. "retry": offline or a server error.
       console.error("Failed to sync guest result with backend:", err);
-      return null;
+      return classifySyncError(err);
     }
   }, []);
 
@@ -421,7 +424,9 @@ export function useDashboard() {
       delete allDiscover[showResult];
       saveAll(allDiscover);
 
-      syncGuestResultToBackend(showResult, testDef, latestGuest);
+      void syncGuestResultToBackend(showResult, testDef, latestGuest).then((outcome) => {
+        if (outcome === "retry") requeueGuestResult(showResult, latestGuest);
+      });
       return;
     }
 
@@ -487,19 +492,31 @@ export function useDashboard() {
     // only after posting, so a second run of this effect (React StrictMode,
     // or the dashboard remounting) read the same list and posted every result
     // again - one finished quiz became two or three rows in the history.
-    const claimed = entries.filter(([quizId]) => quizId !== showResult && TESTS[quizId]);
+    // Results still inside their back-off window (lib/guestSync) are not
+    // claimed: they stay in the store untouched until they are due.
+    const now = Date.now();
+    const claimed: Array<[string, SavedResult[]]> = [];
+    for (const [quizId, list] of entries) {
+      if (quizId === showResult || !TESTS[quizId]) continue;
+      const due = list.filter((r) => isSyncDue(r, now));
+      if (due.length === 0) continue;
+      claimed.push([quizId, due]);
+      const waiting = list.filter((r) => !isSyncDue(r, now));
+      if (waiting.length > 0) allDiscover[quizId] = waiting;
+      else delete allDiscover[quizId];
+    }
     if (claimed.length === 0) return;
-    claimed.forEach(([quizId]) => delete allDiscover[quizId]);
     saveAll(allDiscover);
 
     (async () => {
       for (const [quizId, list] of claimed) {
         const test = TESTS[quizId];
         for (const r of list) {
-          const synced = await syncGuestResultToBackend(quizId, test, r);
-          // Offline or a server error: put it back for the next visit rather
-          // than dropping a result the student never saw saved.
-          if (!synced) saveResult(quizId, r);
+          const outcome = await syncGuestResultToBackend(quizId, test, r);
+          // Offline or a server error: put it back for a later visit (with a
+          // growing delay and a limit on tries) rather than dropping a result
+          // the student never saw saved. A 400 will never succeed: drop it.
+          if (outcome === "retry") requeueGuestResult(quizId, r);
         }
       }
     })();
