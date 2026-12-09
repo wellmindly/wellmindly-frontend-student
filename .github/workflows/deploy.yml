@@ -50,6 +50,27 @@ jobs:
           aws s3 sync dist/ s3://wellmindly-student-ui-prod-483591406664-us-east-1-an --delete --exclude "assets/*" --exclude "*.html"
           aws s3 sync dist/ s3://wellmindly-student-ui-prod-483591406664-us-east-1-an --exclude "*" --include "*.html" --cache-control "no-cache"
 
+      # Non-hashed files in the bucket root (logo.png, favicon.png, og-image.png, robots.txt,
+      # sitemap.xml, ...) are not covered by the syncs above, which set no Cache-Control and skip
+      # files that did not change, so existing objects would never get a header. `s3 cp` always
+      # rewrites the object. Images may be cached for a day; robots.txt and sitemap.xml for an hour.
+      # HTML (index, privacy, terms, prerendered routes) stays no-cache via the HTML sync above and
+      # the extensionless upload step below.
+      - name: Set Cache-Control on root files
+        run: |
+          bucket="s3://wellmindly-student-ui-prod-483591406664-us-east-1-an"
+          for file in dist/*; do
+            [ -f "$file" ] || continue
+            name="$(basename "$file")"
+            case "$name" in
+              *.html) continue ;;
+              robots.txt|sitemap.xml) cache="public, max-age=3600" ;;
+              *.png|*.jpg|*.jpeg|*.webp|*.svg|*.ico|*.gif|*.avif) cache="public, max-age=86400" ;;
+              *) cache="public, max-age=3600" ;;
+            esac
+            aws s3 cp "$file" "$bucket/$name" --cache-control "$cache"
+          done
+
       # Serve each prerendered public route (dist/about.html, dist/privacy.html, ... written by
       # the build from src/lib/seoHtml.ts) at its exact, extensionless path so crawlers and
       # link-preview bots see the route's own title, description and canonical instead of the
