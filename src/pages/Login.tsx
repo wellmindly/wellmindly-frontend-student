@@ -435,20 +435,20 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
         <AuthBrandPanel />
 
       {/* RIGHT PANEL: Login/Signup Form */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 bg-paper-2 lg:bg-card relative">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 [@media(max-height:699px)]:p-3 [@media(max-height:699px)]:justify-start bg-paper-2 lg:bg-card relative">
         {/* Mobile header (small screens only). In normal flow, not absolute: the
             card is taller than a phone viewport, so an absolutely placed logo
             ended up hidden behind it - leaving no visible way home on mobile.
             The safe-area top padding keeps it clear of the edge-to-edge Android
             status bar. */}
-        <div className="lg:hidden w-full max-w-md mb-4">
+        <div className="lg:hidden [@media(max-height:699px)]:hidden w-full max-w-md mb-4">
           <Logo size="sm" />
         </div>
 
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md bg-card lg:bg-transparent rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-line/60 lg:border-none p-6 sm:p-8 lg:p-0 relative"
+          className="w-full max-w-md bg-card lg:bg-transparent rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-line/60 lg:border-none p-6 sm:p-8 lg:p-0 [@media(max-height:699px)]:p-4 relative"
         >
           <AuthAlerts 
             error={globalError}
@@ -457,15 +457,15 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
             onClearSuccess={() => setGlobalSuccess(null)}
           />
 
-          <div className="mb-8 text-center lg:text-left">
-            <h1 className="text-3xl font-black tracking-tight text-ink-900 mb-3">
+          <div className="mb-8 [@media(max-height:699px)]:mb-3 text-center lg:text-left">
+            <h1 className="text-3xl [@media(max-height:699px)]:text-2xl font-black tracking-tight text-ink-900 mb-3 [@media(max-height:699px)]:mb-0">
               {mode === 'login' 
                 ? "Welcome back" 
                 : mode === 'register' 
                   ? "Create your account" 
                   : "Reset your password"}
             </h1>
-            <p className="text-base text-ink-500 font-medium">
+            <p className="text-base text-ink-500 font-medium [@media(max-height:699px)]:hidden">
               {mode === 'login' 
                 ? "Access your Wellmindly student dashboard." 
                 : mode === 'register'
@@ -475,7 +475,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
           </div>
 
           {/* Login Actions Card */}
-          <div className="bg-paper p-4 sm:p-8 rounded-3xl border border-line-soft">
+          <div className="bg-paper p-4 sm:p-8 [@media(max-height:699px)]:p-3 rounded-3xl border border-line-soft">
             <GoogleAuthButtons
               onWebSuccess={handleGoogleSuccess}
               onWebError={() => setGlobalError("Google login widget failed to load.")}
