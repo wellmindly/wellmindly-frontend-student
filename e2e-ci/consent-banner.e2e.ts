@@ -49,5 +49,15 @@ for (const { path, button, scroll } of [
     // /register: its button starts lower, so it is scrolled to the middle of the screen
     // first (the page scrolls; the bar must not stop that).
     expect(await hitsButton(page, button, scroll)).toBe(true);
+
+    // /login: at least 12px between the button and the bar, so a taller font
+    // (iOS metrics) cannot make them touch. The bar also stays inside the viewport.
+    const barBox = (await bar.boundingBox())!;
+    expect(barBox.x).toBeGreaterThanOrEqual(0);
+    expect(barBox.x + barBox.width).toBeLessThanOrEqual(320);
+    if (!scroll) {
+      const btn = (await page.getByRole("button", { name: button, exact: true }).boundingBox())!;
+      expect(barBox.y - (btn.y + btn.height)).toBeGreaterThanOrEqual(12);
+    }
   });
 }

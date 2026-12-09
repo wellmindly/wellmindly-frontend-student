@@ -219,7 +219,7 @@ export function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={() => setShowModal(true)}
-                  className="min-h-11 whitespace-nowrap rounded-xl px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-700 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 min-w-0 whitespace-nowrap rounded-xl px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-700 transition hover:bg-paper-2 cursor-pointer"
                 >
                   <span className="flex items-center justify-center gap-1.5">
                     <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,14 +229,14 @@ export function CookieConsentBanner() {
                 <button
                   type="button"
                   onClick={handleRejectAll}
-                  className="min-h-11 whitespace-nowrap rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 min-w-0 whitespace-nowrap rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
                 >
                   Essentials
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="min-h-11 whitespace-nowrap rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
+                  className="min-h-11 min-w-0 whitespace-nowrap rounded-xl border border-ink-300 bg-card px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
                 >
                   Accept all
                 </button>
