@@ -1,0 +1,50 @@
+name: Live smoke
+
+# Hourly read-only check that production is up and serving the crisis surfaces.
+# GET requests only. No secrets, no logins, no app logs. On failure it opens (or
+# comments on) a "Live smoke check failing" issue; it closes that issue once
+# every check passes again. Scheduled runs only fire from the default branch,
+# and GitHub pauses schedules on a repo with no activity for 60 days.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: live-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check production (GET only)
+        id: smoke
+        continue-on-error: true
+        run: bash scripts/live-smoke.sh "$RUNNER_TEMP/smoke-failures.md"
+
+      - name: Open, update or close the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            bash scripts/live-smoke-issue.sh passing
+          else
+            [ -s "$RUNNER_TEMP/smoke-failures.md" ] || echo "- The check script itself did not finish (see the run log)." > "$RUNNER_TEMP/smoke-failures.md"
+            bash scripts/live-smoke-issue.sh failing "$RUNNER_TEMP/smoke-failures.md"
+          fi
+
+      - name: Fail the run when a check failed
+        if: steps.smoke.outcome != 'success'
+        run: exit 1

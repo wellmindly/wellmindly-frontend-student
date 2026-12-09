@@ -38,3 +38,32 @@ jobs:
 
       - name: Build
         run: npx vite build
+
+  # Safety-critical and core flows in a real browser, against the production
+  # build served by `vite preview`. The API is mocked inside the tests
+  # (e2e-ci/fixtures.ts), so this job needs no secrets and never reaches
+  # production. The older e2e/ suite needs a live backend and stays manual.
+  e2e-critical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npx vite build
+
+      - name: Critical e2e (crisis safety and core flows)
+        run: npm run e2e:ci -- --trace off
