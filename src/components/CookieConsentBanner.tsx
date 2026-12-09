@@ -23,6 +23,9 @@ export function CookieConsentBanner() {
   const bannerRef = useRef<HTMLElement | null>(null);
   const { pathname } = useLocation();
   const onCrisisPage = pathname === '/crisis' || pathname.startsWith('/crisis/');
+  // Auth pages carry the helpline strip and a sign-in button near the bottom on a
+  // phone; the banner must not sit on top of either.
+  const needsClearance = onCrisisPage || pathname === '/login' || pathname === '/register';
   const bannerVisible = showBanner && !showModal;
   const onDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/');
   // Signed-in screens have a fixed bottom nav on phones. The banner docks above
@@ -37,7 +40,7 @@ export function CookieConsentBanner() {
   // so the last content can always scroll clear of it.
   useEffect(() => {
     const el = bannerRef.current;
-    if (!onCrisisPage || !bannerVisible || !el) return;
+    if (!needsClearance || !bannerVisible || !el) return;
     const apply = () => {
       document.body.style.paddingBottom = `${Math.ceil(el.getBoundingClientRect().height) + 24}px`;
     };
@@ -48,7 +51,7 @@ export function CookieConsentBanner() {
       ro?.disconnect();
       document.body.style.paddingBottom = '';
     };
-  }, [onCrisisPage, bannerVisible]);
+  }, [needsClearance, bannerVisible]);
 
   useEffect(() => {
     const el = bannerRef.current;

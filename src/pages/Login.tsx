@@ -6,7 +6,7 @@ import api, { apiErrorMessage } from '../services/api';
 import { SLOW_REQUEST_TIMEOUT_MS } from '../services/requestTimeouts';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { Logo, SkipLink } from '../components/ui';
+import { CrisisBanner, Logo, SkipLink } from '../components/ui';
 import { AuthBrandPanel, AuthAlerts, GoogleAuthButtons, AuthForm } from '../components/auth';
 import { config } from '../config';
 import { trackEvent } from "../lib/analytics";
@@ -425,12 +425,17 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
   return (
     <>
       <SkipLink />
+      {/* Same helpline strip as the public pages: someone in distress may land
+          here first. Sticky so it stays in view while the card scrolls. */}
+      <div className="sticky top-0 z-[var(--z-sticky)]">
+        <CrisisBanner onAction={() => navigate("/crisis")} className="pt-[var(--safe-area-top)]" />
+      </div>
       <main id="main-content" tabIndex={-1} className="min-h-screen w-full flex flex-col lg:flex-row bg-paper font-sans overflow-hidden">
         {/* LEFT PANEL: Branding & Visuals (Hidden on small screens, full width on large) */}
         <AuthBrandPanel />
 
       {/* RIGHT PANEL: Login/Signup Form */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 pt-[calc(var(--safe-area-top)+1.5rem)] sm:p-12 sm:pt-[calc(var(--safe-area-top)+3rem)] bg-paper-2 lg:bg-card relative">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 bg-paper-2 lg:bg-card relative">
         {/* Mobile header (small screens only). In normal flow, not absolute: the
             card is taller than a phone viewport, so an absolutely placed logo
             ended up hidden behind it - leaving no visible way home on mobile.

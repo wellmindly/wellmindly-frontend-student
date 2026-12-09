@@ -399,19 +399,24 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       console.error("Failed to drop note:", err);
       // apiErrorMessage, not data.error directly: the v1 error shape is an
       // object, and rendering it as the alert text crashed the whole tab.
-      const errMsg = apiErrorMessage(err, "Failed to post note.");
-      if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setProfanityWarning(true);
-      setCustomAlert({
-        show: true,
-        type: "error",
-        message: errMsg,
-      });
       if (err?.response?.data?.isCrisis) {
+        // Support comes first: close the sheet (the typed note stays in state, so
+        // nothing is lost if they reopen it) and show only the support modal, with
+        // no generic error alert stacked over its buttons.
+        setIsDropNoteOpen(false);
         setCrisisAlertMessage(
           err.response.data.reason ||
             "We detected content that indicates you might be going through a crisis. Please reach out to our emergency support resources immediately."
         );
         setIsCrisisModalOpen(true);
+      } else {
+        const errMsg = apiErrorMessage(err, "Failed to post note.");
+        if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setProfanityWarning(true);
+        setCustomAlert({
+          show: true,
+          type: "error",
+          message: errMsg,
+        });
       }
     } finally {
       setSubmittingNote(false);
@@ -434,6 +439,8 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       const { reply, isCrisis, message } = response.data || {};
 
       if (isCrisis) {
+        // Close the drawer so only the support modal is on screen.
+        setSelectedNote(null);
         setCrisisAlertMessage(message || "");
         setIsCrisisModalOpen(true);
       }
@@ -456,19 +463,24 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       resetPaging(freshNotes, NOTES_PAGE_SIZE);
     } catch (err: any) {
       console.error("Failed to post reply:", err);
-      const errMsg = apiErrorMessage(err, "Failed to post reply.");
-      if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setReplyProfanityWarning(true);
-      setCustomAlert({
-        show: true,
-        type: "error",
-        message: errMsg,
-      });
       if (err?.response?.data?.isCrisis) {
+        // Support comes first: close the reply drawer (the typed reply stays in state, so
+        // nothing is lost if they reopen the note) and show only the support modal, with
+        // no generic error alert stacked over its buttons.
+        setSelectedNote(null);
         setCrisisAlertMessage(
           err.response.data.reason ||
             "We detected content that indicates you might be going through a crisis. Please reach out to our emergency support resources immediately."
         );
         setIsCrisisModalOpen(true);
+      } else {
+        const errMsg = apiErrorMessage(err, "Failed to post reply.");
+        if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setReplyProfanityWarning(true);
+        setCustomAlert({
+          show: true,
+          type: "error",
+          message: errMsg,
+        });
       }
     } finally {
       setSubmittingReply(false);
