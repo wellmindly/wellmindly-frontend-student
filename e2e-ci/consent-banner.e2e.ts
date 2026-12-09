@@ -15,6 +15,40 @@ test.use({ viewport: { width: 320, height: 568 } });
 
 const CONSENT_KEY = "wellmindly_cookie_consent_v1";
 
+/**
+ * Wait until the layout has stopped moving: web fonts loaded (the self-hosted
+ * fonts swap in late and re-wrap text, which moves the bar and the button) and
+ * the bar's and the button's boxes identical on 5 consecutive animation frames.
+ * Measuring earlier raced the font swap and failed about 1 run in 15.
+ */
+async function waitForStableLayout(page: import("@playwright/test").Page, button: string) {
+  await page.getByRole("button", { name: button, exact: true }).waitFor();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.evaluate(
+    (name) =>
+      new Promise<void>((resolve, reject) => {
+        const bar = document.querySelector('[aria-label="Cookie and Privacy Consent"]');
+        const btn = [...document.querySelectorAll("button")].find((b) => (b.textContent?.trim() === name || b.getAttribute("aria-label") === name));
+        if (!bar || !btn) return reject(new Error("bar or button not found"));
+        const snap = () =>
+          [bar, btn].map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].join(","); }).join("|");
+        let last = snap();
+        let same = 0;
+        let frames = 0;
+        const tick = () => {
+          const now = snap();
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 5) return resolve();
+          if (++frames > 300) return reject(new Error("layout never settled"));
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    button,
+  );
+}
+
 async function hitsButton(page: import("@playwright/test").Page, name: string, scroll: boolean) {
   const button = page.getByRole("button", { name, exact: true });
   if (scroll) await button.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -41,6 +75,8 @@ for (const { path, button, scroll } of [
       expect(box!.height, name).toBeGreaterThanOrEqual(44);
       expect(box!.width, name).toBeGreaterThanOrEqual(44);
     }
+
+    await waitForStableLayout(page, button);
 
     // Nothing was recorded just by showing the bar.
     expect(await page.evaluate((k) => localStorage.getItem(k), CONSENT_KEY)).toBeNull();
