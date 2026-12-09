@@ -1,9 +1,10 @@
 name: Live smoke
 
 # Hourly read-only check that production is up and serving the crisis surfaces.
-# GET requests only. No secrets, no logins, no app logs. On failure it opens (or
-# comments on) a "Live smoke check failing" issue; it closes that issue once
-# every check passes again. Scheduled runs only fire from the default branch,
+# GET requests only. No secrets, no logins, no app logs. On failure it opens a
+# "Live smoke check failing" issue. While that issue is open it comments only when
+# the set of failing checks changes, plus a reminder about every 6 hours (see
+# scripts/live-smoke-issue.sh); it closes the issue once every check passes again. Scheduled runs only fire from the default branch,
 # and GitHub pauses schedules on a repo with no activity for 60 days.
 
 on:
