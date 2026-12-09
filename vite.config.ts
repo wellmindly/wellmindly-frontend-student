@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { PRIVACY_POLICY, TERMS_OF_SERVICE, type LegalDoc } from './src/pages/legal/legalContent'
+import { PRERENDER_ROUTES, applyRouteHead } from './src/lib/seoHtml'
 
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -31,36 +32,34 @@ function legalMarkup(doc: LegalDoc): string {
 }
 
 /**
- * The site is a client-rendered SPA, so /privacy and /terms are an empty
- * <div id="root"> to anything that doesn't run JavaScript — including Google's
- * OAuth brand-verification and Play policy reviewers, which then reject the
- * privacy policy as having "insufficient content". This writes dist/privacy.html
- * and dist/terms.html: the built index.html with the full legal text baked into
- * #root. React's createRoot replaces it on load, so browsers still get the
- * normal page. The deploy workflow uploads them to the extensionless S3 keys
- * /privacy and /terms (the native app never requests these files).
+ * The site is a client-rendered SPA, so every public route is the same empty
+ * <div id="root"> shell to anything that doesn't run JavaScript: search
+ * crawlers, link-preview bots, and Google's OAuth brand-verification and Play
+ * policy reviewers. This writes dist/<route>.html for each public route in
+ * PRERENDER_ROUTES (src/lib/seoHtml.ts): the built index.html with that
+ * route's unique title, description, canonical and og/twitter tags. /privacy
+ * and /terms also get their full text baked into #root (React's createRoot
+ * replaces it on load). Other routes keep an empty #root, so first paint is
+ * unchanged. The deploy workflow uploads each file to the extensionless S3 key
+ * (/about, /privacy, ...) as well; the native app never requests these files.
  */
-function prerenderLegalPages(): Plugin {
+function prerenderPublicPages(): Plugin {
   let outDir = 'dist'
   return {
-    name: 'prerender-legal-pages',
+    name: 'prerender-public-pages',
     apply: 'build',
     configResolved(c) {
       outDir = resolve(c.root, c.build.outDir)
     },
     closeBundle() {
       const shell = readFileSync(resolve(outDir, 'index.html'), 'utf8')
-      const pages: [string, LegalDoc, string][] = [
-        ['privacy', PRIVACY_POLICY, 'https://wellmindly.com/privacy'],
-        ['terms', TERMS_OF_SERVICE, 'https://wellmindly.com/terms'],
-      ]
-      for (const [name, doc, url] of pages) {
-        if (!shell.includes('<div id="root"></div>')) throw new Error('prerender-legal-pages: #root not found in index.html')
-        const html = shell
-          .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(doc.title)} | WellMindly</title>`)
-          .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(doc.tagline)}" />\n    <link rel="canonical" href="${url}" />`)
-          .replace('<div id="root"></div>', `<div id="root">${legalMarkup(doc)}</div>`)
-        writeFileSync(resolve(outDir, `${name}.html`), html)
+      if (!shell.includes('<div id="root"></div>')) throw new Error('prerender-public-pages: #root not found in index.html')
+      const legal: Record<string, LegalDoc> = { privacy: PRIVACY_POLICY, terms: TERMS_OF_SERVICE }
+      for (const route of PRERENDER_ROUTES) {
+        const doc = legal[route.file]
+        const body = doc ? legalMarkup(doc) : ''
+        const html = applyRouteHead(shell, route).replace('<div id="root"></div>', `<div id="root">${body}</div>`)
+        writeFileSync(resolve(outDir, `${route.file}.html`), html)
       }
     },
   }
@@ -72,7 +71,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    prerenderLegalPages(),
+    prerenderPublicPages(),
   ],
   server: {
     port: 5173,

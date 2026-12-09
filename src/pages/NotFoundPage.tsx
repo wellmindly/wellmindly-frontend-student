@@ -4,11 +4,12 @@ import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { EmptyState } from "../components/ui/EmptyState";
 import { useAuth } from "../context/AuthContext";
-import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { usePageMeta, useNoIndex, PAGE_META } from "../lib/pageMeta";
 
 /** Shown for any URL no route matches, instead of silently landing on the home page. */
 export function NotFoundPage() {
   usePageMeta(PAGE_META.notFound);
+  useNoIndex();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
 
