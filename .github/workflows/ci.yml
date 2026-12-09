@@ -101,15 +101,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Capacitor CLI 8 requires Node >= 22 (docs/ANDROID_RELEASE.md).
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       # JDK 21 as in docs/ANDROID_RELEASE.md; AGP 9.2.1 / Gradle 9.4.1 need 17+.
       - name: Setup JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
