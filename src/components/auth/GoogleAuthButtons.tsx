@@ -1,7 +1,21 @@
-import { GoogleLogin } from "@react-oauth/google";
+import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import type { CredentialResponse } from "@react-oauth/google";
 import { Capacitor } from "@capacitor/core";
 import { Button } from "../ui";
+import { config } from "../../config";
+
+// Google auth relies on a client ID. If the build didn't supply one we fall back
+// to the bundled demo ID rather than a bogus one that fails silently, but warn
+// loudly so the operator knows to set VITE_GOOGLE_CLIENT_ID for a real deployment.
+let warnedDemoClientId = false;
+function warnIfDemoClientId() {
+  if (config.googleClientIdFromEnv || warnedDemoClientId) return;
+  warnedDemoClientId = true;
+  console.warn(
+    "[WellMindly] VITE_GOOGLE_CLIENT_ID is not set: using the bundled demo Google client ID. " +
+      "Set VITE_GOOGLE_CLIENT_ID for this environment before shipping to production.",
+  );
+}
 
 export interface GoogleAuthButtonsProps {
   onWebSuccess: (response: CredentialResponse) => void;
@@ -22,20 +36,26 @@ export function GoogleAuthButtons({
   mode = "login",
 }: GoogleAuthButtonsProps) {
   if (mode === "forgot-password") return null;
+  if (!Capacitor.isNativePlatform()) warnIfDemoClientId();
 
   return (
     <>
       {/* Google Authentication */}
       {!Capacitor.isNativePlatform() && (
         <div className="flex justify-center w-full">
-          <GoogleLogin
-            onSuccess={onWebSuccess}
-            onError={onWebError}
-            theme="outline"
-            size="large"
-            shape="pill"
-            text={mode === "login" ? "signin_with" : "signup_with"}
-          />
+          {/* The provider is what injects Google's sign-in script (accounts.google.com/gsi/client),
+              so it lives here and the script loads only where a Google button is shown, not on
+              every public page. */}
+          <GoogleOAuthProvider clientId={config.googleClientId}>
+            <GoogleLogin
+              onSuccess={onWebSuccess}
+              onError={onWebError}
+              theme="outline"
+              size="large"
+              shape="pill"
+              text={mode === "login" ? "signin_with" : "signup_with"}
+            />
+          </GoogleOAuthProvider>
         </div>
       )}
 

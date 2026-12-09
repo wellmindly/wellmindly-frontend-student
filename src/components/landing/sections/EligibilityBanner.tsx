@@ -4,6 +4,7 @@ import { cn } from "../../../lib/cn";
 import { Button } from "../../ui";
 import api, { apiErrorMessage } from "../../../services/api";
 import { useFormToken } from "../../../hooks/useFormToken";
+import { useNearViewport } from "../../../hooks/useNearViewport";
 import { trackEvent } from "../../../lib/analytics";
 
 export interface EligibilityBannerProps {
@@ -14,7 +15,9 @@ export function EligibilityBanner({ className }: EligibilityBannerProps) {
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [mountedAt] = useState(() => Date.now());
-  const takeFormToken = useFormToken();
+  // The signup form is below the fold: get its token when it is about to be seen.
+  // take() still fetches on demand if someone submits first.
+  const takeFormToken = useFormToken(useNearViewport("coaching-section"));
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
