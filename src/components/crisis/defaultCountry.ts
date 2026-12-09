@@ -1,39 +1,79 @@
 /**
  * Pick the country the /crisis page opens on, from the device's timezone and
- * locale. Only returns a country that is in `available`; otherwise falls back
- * to the United States, then the first available country.
+ * locale.
+ *
+ * The device's own country wins even when we have no helplines for it: the page
+ * then says so plainly (see UnlistedCountryNotice) instead of quietly showing
+ * the United States list to someone who is not in the United States. Only when
+ * the device gives no usable signal at all does it fall back to the United
+ * States, then the first available country.
  */
 
-const TIMEZONE_COUNTRY: Record<string, string> = {
-  "Asia/Kolkata": "India",
-  "Asia/Calcutta": "India",
-  "Europe/London": "England",
-  "Asia/Dubai": "United Arab Emirates",
+/** IANA zone -> ISO 3166 region. Not exhaustive: an unknown zone falls through to the locale. */
+const TIMEZONE_REGION: Record<string, string> = {
+  "Asia/Kolkata": "IN", "Asia/Calcutta": "IN",
+  "Europe/London": "GB",
+  "Asia/Dubai": "AE",
+  "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Los_Angeles": "US",
+  "America/Phoenix": "US", "America/Anchorage": "US", "Pacific/Honolulu": "US", "America/Detroit": "US",
+  "America/Toronto": "CA", "America/Vancouver": "CA", "America/Edmonton": "CA", "America/Winnipeg": "CA", "America/Halifax": "CA",
+  "Australia/Sydney": "AU", "Australia/Melbourne": "AU", "Australia/Brisbane": "AU", "Australia/Perth": "AU",
+  "Australia/Adelaide": "AU", "Australia/Hobart": "AU", "Australia/Darwin": "AU",
+  "Pacific/Auckland": "NZ",
+  "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Hong_Kong": "HK", "Asia/Singapore": "SG",
+  "Asia/Karachi": "PK", "Asia/Dhaka": "BD", "Asia/Kathmandu": "NP", "Asia/Colombo": "LK", "Asia/Manila": "PH",
+  "Asia/Jakarta": "ID", "Asia/Kuala_Lumpur": "MY", "Asia/Bangkok": "TH", "Asia/Ho_Chi_Minh": "VN",
+  "Asia/Riyadh": "SA", "Asia/Qatar": "QA",
+  "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Johannesburg": "ZA", "Africa/Cairo": "EG", "Africa/Accra": "GH",
+  "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Amsterdam": "NL",
+  "Europe/Dublin": "IE", "Europe/Istanbul": "TR", "Europe/Moscow": "RU",
+  "America/Sao_Paulo": "BR", "America/Mexico_City": "MX", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO",
 };
 
-const REGION_COUNTRY: Record<string, string> = {
-  IN: "India",
-  GB: "England",
-  US: "United States",
-  AE: "United Arab Emirates",
-};
+/** Names the helpline data uses where they differ from the standard English name. */
+const REGION_ALIAS: Record<string, string> = { GB: "England" };
 
-export function guessCountry(
-  available: string[],
-  timeZone?: string,
-  language?: string,
-): string {
-  const fromZone = timeZone ? TIMEZONE_COUNTRY[timeZone] : undefined;
-  const region = language?.split("-")[1]?.toUpperCase();
-  const fromLocale = region ? REGION_COUNTRY[region] : undefined;
-  for (const c of [fromZone, fromLocale]) {
-    if (c && available.includes(c)) return c;
-  }
-  if (available.includes("United States")) return "United States";
-  return available[0] ?? "United States";
+export interface CountryGuess {
+  /** The country to open on. */
+  country: string;
+  /** False when the device is in a country we have no helplines for. */
+  listed: boolean;
 }
 
-export function guessCountryFromDevice(available: string[]): string {
+function regionNames(region: string): string[] {
+  const names: string[] = [];
+  if (REGION_ALIAS[region]) names.push(REGION_ALIAS[region]);
+  try {
+    const n = new Intl.DisplayNames(["en"], { type: "region" }).of(region);
+    if (n && n !== region) names.push(n);
+  } catch {
+    /* older engines: fall back to the code below */
+  }
+  if (names.length === 0) names.push(region);
+  return names;
+}
+
+/** Resolve a region code to the name used in `available`, or to its display name when unlisted. */
+function resolveRegion(region: string, available: string[]): { name: string; listed: boolean } {
+  const names = regionNames(region);
+  const hit = names.find((n) => available.includes(n));
+  return hit ? { name: hit, listed: true } : { name: names[names.length - 1], listed: false };
+}
+
+export function guessCountry(available: string[], timeZone?: string, language?: string): CountryGuess {
+  const zoneRegion = timeZone ? TIMEZONE_REGION[timeZone] : undefined;
+  const localeRegion = language?.split("-")[1]?.toUpperCase();
+  // The timezone says where the phone is; the language only where its owner is from.
+  const region = zoneRegion ?? (localeRegion && /^[A-Z]{2}$/.test(localeRegion) ? localeRegion : undefined);
+  if (region) {
+    const r = resolveRegion(region, available);
+    return { country: r.name, listed: r.listed };
+  }
+  if (available.includes("United States")) return { country: "United States", listed: true };
+  return { country: available[0] ?? "United States", listed: true };
+}
+
+export function guessCountryFromDevice(available: string[]): CountryGuess {
   let tz: string | undefined;
   try {
     tz = Intl.DateTimeFormat().resolvedOptions().timeZone;

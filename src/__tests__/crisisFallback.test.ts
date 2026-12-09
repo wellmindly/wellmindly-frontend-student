@@ -6,19 +6,21 @@ const AVAILABLE = ["England", "India", "United States"];
 
 describe("guessCountry", () => {
   it("uses the timezone first", () => {
-    expect(guessCountry(AVAILABLE, "Asia/Kolkata", "en-US")).toBe("India");
-    expect(guessCountry(AVAILABLE, "Europe/London", "en-US")).toBe("England");
+    expect(guessCountry(AVAILABLE, "Asia/Kolkata", "en-US")).toEqual({ country: "India", listed: true });
+    expect(guessCountry(AVAILABLE, "Europe/London", "en-US")).toEqual({ country: "England", listed: true });
   });
-  it("falls back to the locale region", () => {
-    expect(guessCountry(AVAILABLE, "Pacific/Fiji", "en-IN")).toBe("India");
+  it("falls back to the locale region when the timezone is unknown", () => {
+    expect(guessCountry(AVAILABLE, "Pacific/Fiji", "en-IN")).toEqual({ country: "India", listed: true });
   });
-  it("ignores a country that has no helplines listed", () => {
-    expect(guessCountry(["India", "United States"], "Europe/London", "en-GB")).toBe("United States");
+  it("keeps the device country when it has no helplines, instead of switching to the US", () => {
+    expect(guessCountry(["India", "United States"], "Europe/London", "en-GB")).toEqual({ country: "United Kingdom", listed: false });
+    expect(guessCountry(AVAILABLE, "Europe/Paris", "en-US")).toEqual({ country: "France", listed: false });
+    expect(guessCountry(AVAILABLE, "Pacific/Fiji", "fr-FR")).toEqual({ country: "France", listed: false });
   });
-  it("defaults to the United States, then the first country", () => {
-    expect(guessCountry(AVAILABLE, "Pacific/Fiji", "fr-FR")).toBe("United States");
-    expect(guessCountry(["India"], undefined, undefined)).toBe("India");
-    expect(guessCountry([], undefined, undefined)).toBe("United States");
+  it("defaults to the United States, then the first country, only with no signal at all", () => {
+    expect(guessCountry(AVAILABLE, "Pacific/Fiji", "en")).toEqual({ country: "United States", listed: true });
+    expect(guessCountry(["India"], undefined, undefined)).toEqual({ country: "India", listed: true });
+    expect(guessCountry([], undefined, undefined)).toEqual({ country: "United States", listed: true });
   });
 });
 
