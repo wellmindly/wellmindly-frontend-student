@@ -84,13 +84,40 @@ test.describe("crisis strip and Help link are always reachable", () => {
         expect(pageErrors).toEqual([]);
       });
 
-      // KNOWN GAP: /login renders neither the crisis strip nor a Help link
-      // (src/pages/Login.tsx mounts only a skip link). Flip to `test(` once it
-      // does; the other tests in this file already cover every other page.
-      test.fixme("sign-in page /login", async ({ page }) => {
+      test("sign-in page /login", async ({ page }) => {
         await page.goto("/login");
         await expect(page.locator('a[href="/crisis"]:visible, button:has-text("View helplines"):visible').first()).toBeVisible();
       });
+    });
+  }
+});
+
+test.describe("sign-in on a short phone (iPhone SE 375x667)", () => {
+  test.use({ viewport: { width: 375, height: 667 } });
+
+  for (const path of ["/login", "/register"]) {
+    test(`${path}: the primary button is not under the cookie bar on first load`, async ({ page }) => {
+      await page.goto(path);
+      // No locator calls before the measurement: the auto fixture clicks
+      // "Essentials" as soon as a locator action sees the banner, which would hide it.
+      await page.waitForFunction(() =>
+        !!document.querySelector('[aria-label="Cookie and Privacy Consent"]') && !!document.querySelector("main button[type=submit]"),
+      );
+      await page.waitForTimeout(800); // let the card's entrance animation settle
+      const m = await page.evaluate(() => {
+        const el = document.querySelector("main button[type=submit]") as HTMLElement;
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return {
+          covered: !(hit && el.contains(hit)),
+          strip: /View helplines/.test(document.body.innerText),
+          cookie: !!document.querySelector('[aria-label="Cookie and Privacy Consent"]'),
+        };
+      });
+      expect(m.cookie).toBe(true);
+      expect(m.strip).toBe(true);
+      const covered = m.covered;
+      expect(covered).toBe(false);
     });
   }
 });
@@ -207,11 +234,7 @@ test.describe("Talk (TalkMindly)", () => {
     await expect(dialog.getByRole("button", { name: "See who you can talk to now" })).toBeVisible();
   });
 
-  // KNOWN GAP: on the 400 path the "Write a note" sheet is not closed and a generic
-  // "Something went wrong" alert opens on top, so the support modal sits underneath
-  // both and its button is covered. Flip to `test(` once the crisis modal is the top
-  // layer. (TalkMindlyTab.handleDropNote: only the success path calls setIsDropNoteOpen(false).)
-  test.fixme("a 400 with isCrisis leaves the support action clickable", async ({ page, api }) => {
+  test("a 400 with isCrisis leaves the support action clickable", async ({ page, api }) => {
     api.json("POST", "/talk/rooms/room-1/notes", { error: "x", isCrisis: true, reason: "CI crisis reason text." }, 400);
     await writeNote(page);
     await page.getByRole("dialog", { name: "Before you go back" }).getByRole("button", { name: "See who you can talk to now" }).click({ timeout: 3000 });

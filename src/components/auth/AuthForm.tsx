@@ -89,10 +89,10 @@ export function AuthForm({
   return (
     <>
       {/* Email & Password Form */}
-      <form onSubmit={onSubmit} noValidate className="space-y-4">
+      <form onSubmit={onSubmit} noValidate className="space-y-4 [@media(max-height:699px)]:space-y-3">
         {/* Registration First/Last Name Inputs */}
         {mode === 'register' && (
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row [@media(max-height:699px)]:flex-row gap-4 [@media(max-height:699px)]:gap-2">
             <Input
               ref={refs.firstName}
               label="First Name"
@@ -185,7 +185,7 @@ export function AuthForm({
           fullWidth
           loading={submitting}
           loadingLabel="Working…"
-          className="mt-6 px-4 sm:px-7"
+          className="mt-6 [@media(max-height:699px)]:mt-3 px-4 sm:px-7"
         >
           {mode === 'login' 
             ? "Sign In" 
@@ -219,7 +219,7 @@ export function AuthForm({
       </form>
 
       {/* Mode Switcher Link */}
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-ink-500">
+      <div className="mt-6 [@media(max-height:699px)]:mt-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-ink-500">
         {mode === 'forgot-password' ? (
           <Button
             type="button"
