@@ -151,7 +151,7 @@ export function MythCards() {
             <span className="mt-2 text-sm leading-relaxed text-ink-800">
               {isOpen ? m.fact : `“${m.myth}”`}
             </span>
-            <span className="mt-auto pt-3 text-xs font-semibold text-ink-500">
+            <span className="mt-auto pt-3 text-xs font-semibold text-ink-600">
               {isOpen ? "Tap to see the myth" : "Tap for the fact"}
             </span>
           </button>
@@ -261,7 +261,7 @@ export function SafetyPlan() {
               <label htmlFor={`${base}-${i}`} className="block text-sm font-semibold text-ink-900">
                 {s.label}
               </label>
-              <p id={`${base}-${i}-hint`} className="text-xs text-ink-500">
+              <p id={`${base}-${i}-hint`} className="text-xs text-ink-600">
                 {s.hint}
               </p>
               <textarea

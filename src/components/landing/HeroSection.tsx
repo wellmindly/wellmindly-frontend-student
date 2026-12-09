@@ -284,7 +284,7 @@ export function HeroSection({
                 <span className="text-2xs font-extrabold text-ink-900 leading-tight">
                   5-min check-in ✨
                 </span>
-                <span className="text-2xs text-gold-700 font-semibold leading-tight">
+                <span className="text-2xs text-gold-800 font-semibold leading-tight">
                   how am I rn?
                 </span>
               </span>
@@ -392,7 +392,7 @@ export function HeroSection({
                   Book a coach online &rarr;
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="inline-flex items-center gap-0.5 text-2xs font-bold text-gold-600 bg-gold-50 px-1.5 py-0.5 rounded-md border border-gold-200/60">
+                  <span className="inline-flex items-center gap-0.5 text-2xs font-bold text-gold-800 bg-gold-50 px-1.5 py-0.5 rounded-md border border-gold-200/60">
                     <Star className="w-3 h-3 fill-gold-400 text-gold-500" aria-hidden="true" />
                     4.9
                   </span>

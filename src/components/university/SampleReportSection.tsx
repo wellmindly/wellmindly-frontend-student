@@ -6,7 +6,7 @@ export function SampleReportSection() {
   return (
     <>
       <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="text-2xs font-bold text-coral uppercase tracking-widest block mb-3">
+        <span className="text-2xs font-bold text-coral-700 uppercase tracking-widest block mb-3">
           Data Transparency
         </span>
         <h2 className="text-3xl font-display text-ink-900 tracking-tight font-medium">
@@ -21,7 +21,7 @@ export function SampleReportSection() {
         <div className="lg:col-span-7 space-y-6">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="bg-teal/10 text-teal text-2xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+              <span className="bg-teal/10 text-teal-700 text-2xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
                 Report Layout Preview
               </span>
               <Badge tone="neutral" size="sm">

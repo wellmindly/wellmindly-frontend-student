@@ -46,7 +46,7 @@ export function AboutPage() {
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="inline-block px-3 py-1 bg-plum/10 text-plum rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
+              className="inline-block px-3 py-1 bg-plum/10 text-plum-700 rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
             >
               Who We Are
             </motion.span>

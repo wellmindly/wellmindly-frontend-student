@@ -91,7 +91,7 @@ function ScrollToTopOnNavigate() {
   return null;
 }
 
-function LoginRoute() {
+function LoginRoute({ initialMode }: { initialMode?: "login" | "register" }) {
   const { user, isLoading } = useAuth();
   const location = useLocation();
 
@@ -113,7 +113,7 @@ function LoginRoute() {
     }
     return <Navigate to="/dashboard" replace />;
   }
-  return <LoginPage />;
+  return <LoginPage initialMode={initialMode} />;
 }
 
 function App() {
@@ -129,12 +129,13 @@ function App() {
             <BrowserRouter basename={import.meta.env.BASE_URL}>
               <ScrollToTopOnNavigate />
               <AnalyticsTracker />
-              <CookieConsentBanner />
               <LazyBoundary fullScreen>
 
                 <Routes>
                   <Route path="/" element={<HomeRoute landing={<LandingPage />} />} />
                   <Route path="/login" element={<LoginRoute />} />
+                  <Route path="/register" element={<LoginRoute initialMode="register" />} />
+                  <Route path="/signup" element={<LoginRoute initialMode="register" />} />
                   <Route path="/discover" element={<DiscoverRoute />} />
                   <Route path="/resources" element={<ResourcesPage />} />
                   <Route path="/crisis" element={<CrisisPage />} />
@@ -157,6 +158,8 @@ function App() {
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </LazyBoundary>
+              {/* After the routes so a page's skip link is the first tab stop; the banner is position:fixed, so this does not move it. */}
+              <CookieConsentBanner />
             </BrowserRouter>
           </ErrorBoundary>
         </ToastProvider>

@@ -34,6 +34,9 @@ export interface AuthFormProps {
   onSendResetOtp?: () => void;
 }
 
+/** Shown under the password field before any error, so the rule is known before it is broken. */
+export const PASSWORD_RULE_HINT = "At least 8 characters.";
+
 const FIELD_ORDER = ["firstName", "lastName", "email", "password", "otp"] as const;
 
 export function AuthForm({
@@ -145,6 +148,7 @@ export function AuthForm({
             autoComplete={mode === 'login' ? "current-password" : "new-password"}
             required
             placeholder={mode === 'forgot-password' ? "Enter new password" : "Enter your password"}
+            hint={mode === 'login' ? undefined : PASSWORD_RULE_HINT}
             icon={<Lock className="h-4.5 w-4.5" />}
             error={errors.password}
             value={password}
@@ -181,7 +185,7 @@ export function AuthForm({
           fullWidth
           loading={submitting}
           loadingLabel="Working…"
-          className="mt-6"
+          className="mt-6 px-4 sm:px-7"
         >
           {mode === 'login' 
             ? "Sign In" 
@@ -191,7 +195,7 @@ export function AuthForm({
         </Button>
 
         {/* Legal Agreement Disclaimer */}
-        <p className="mt-3 text-center text-2xs text-ink-500 leading-relaxed">
+        <p className="mt-3 text-center text-2xs text-ink-600 leading-relaxed">
           By continuing, you agree to our{" "}
           <Link
             to="/terms"

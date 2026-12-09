@@ -146,30 +146,30 @@ export function CounselorsPage() {
 
               <div className="space-y-6 pt-4">
                 <div>
-                  <h4 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                    <span className="w-5 h-5 bg-teal/10 text-teal rounded-full flex items-center justify-center text-xs">1</span>
+                  <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
+                    <span className="w-5 h-5 bg-teal/10 text-teal-700 rounded-full flex items-center justify-center text-xs">1</span>
                     Credentials Vetting
-                  </h4>
+                  </h3>
                   <p className="text-xs text-ink-soft mt-1 leading-relaxed pl-7">
                     You must hold a valid license or registration (e.g. CDA license, DHA license, or international equivalent like BACP, ACA, HCPC) in psychology, counseling, or social work.
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                    <span className="w-5 h-5 bg-teal/10 text-teal rounded-full flex items-center justify-center text-xs">2</span>
+                  <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
+                    <span className="w-5 h-5 bg-teal/10 text-teal-700 rounded-full flex items-center justify-center text-xs">2</span>
                     Digital Care Training
-                  </h4>
+                  </h3>
                   <p className="text-xs text-ink-soft mt-1 leading-relaxed pl-7">
                     Complete our 2-hour onboarding course on non-diagnostic student self-reflection tools, privacy gating protocols, and emergency escalation workflows.
                   </p>
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-bold text-ink-900 flex items-center gap-2">
-                    <span className="w-5 h-5 bg-teal/10 text-teal rounded-full flex items-center justify-center text-xs">3</span>
+                  <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
+                    <span className="w-5 h-5 bg-teal/10 text-teal-700 rounded-full flex items-center justify-center text-xs">3</span>
                     Earn and Support
-                  </h4>
+                  </h3>
                   <p className="text-xs text-ink-soft mt-1 leading-relaxed pl-7">
                     Log into our counselor dashboard, claim student reflection consultation tickets, and conduct private chat reviews. Earn steady payouts processed twice a month.
                   </p>

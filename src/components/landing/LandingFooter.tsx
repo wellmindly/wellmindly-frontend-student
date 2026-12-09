@@ -39,7 +39,7 @@ export function LandingFooter({ onCrisisClick }: LandingFooterProps) {
 
           {/* Column 2: Secondary Navigation */}
           <div className="flex flex-col items-start">
-            <span className="text-2xs font-bold uppercase tracking-wide text-ink-500 mb-3 block">
+            <span className="text-2xs font-bold uppercase tracking-wide text-ink-600 mb-3 block">
               Company
             </span>
             <nav className="flex flex-col items-start gap-0.5" aria-label="Footer company links">
@@ -69,19 +69,19 @@ export function LandingFooter({ onCrisisClick }: LandingFooterProps) {
             <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1" aria-label="Footer legal links">
               <Link
                 to="/privacy"
-                className="text-2xs text-ink-500 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
+                className="text-2xs text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
               >
                 Privacy Policy
               </Link>
               <Link
                 to="/terms"
-                className="text-2xs text-ink-500 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
+                className="text-2xs text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
               >
                 Terms of Service
               </Link>
               <Link
                 to="/delete-account"
-                className="text-2xs text-ink-500 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
+                className="text-2xs text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
               >
                 Delete Account
               </Link>
@@ -92,14 +92,14 @@ export function LandingFooter({ onCrisisClick }: LandingFooterProps) {
                 <button
                   type="button"
                   onClick={openConsentPreferences}
-                  className="text-2xs text-ink-500 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md cursor-pointer"
+                  className="text-2xs text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md cursor-pointer"
                 >
                   Cookie settings
                 </button>
               )}
             </nav>
 
-            <p className="text-2xs text-ink-500 mt-auto">
+            <p className="text-2xs text-ink-600 mt-auto">
               &copy; {new Date().getFullYear()} WellMindly. All rights reserved.
             </p>
           </div>

@@ -204,11 +204,11 @@ function SupportStrip({ title, text }: { title: string; text: string }) {
   );
 }
 
-function DoDont({ helps, avoid, helpTitle = "What helps", avoidTitle = "Better to avoid" }: { helps: string[]; avoid: string[]; helpTitle?: string; avoidTitle?: string }) {
+function DoDont({ helps, avoid, helpTitle = "What helps", avoidTitle = "Better to avoid", headingLevel: H = "h4" }: { helps: string[]; avoid: string[]; helpTitle?: string; avoidTitle?: string; headingLevel?: "h3" | "h4" }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="rounded-xl bg-teal-50 p-4">
-        <h4 className="font-display text-sm font-semibold text-teal-800">{helpTitle}</h4>
+        <H className="font-display text-sm font-semibold text-teal-800">{helpTitle}</H>
         <ul className="mt-2 space-y-1.5 text-sm text-ink-700">
           {helps.map((h) => (
             <li key={h} className="flex gap-2">
@@ -219,7 +219,7 @@ function DoDont({ helps, avoid, helpTitle = "What helps", avoidTitle = "Better t
         </ul>
       </div>
       <div className="rounded-xl bg-rose-50 p-4">
-        <h4 className="font-display text-sm font-semibold text-rose-800">{avoidTitle}</h4>
+        <H className="font-display text-sm font-semibold text-rose-800">{avoidTitle}</H>
         <ul className="mt-2 space-y-1.5 text-sm text-ink-700">
           {avoid.map((a) => (
             <li key={a} className="flex gap-2">
@@ -420,7 +420,7 @@ export function ResourcesPage() {
               className="h-auto w-full rounded-2xl"
             />
             <div>
-              <DoDont helps={TALK_HELPFUL} avoid={TALK_LESS_HELPFUL} helpTitle="Helpful" avoidTitle="Less helpful" />
+              <DoDont helps={TALK_HELPFUL} avoid={TALK_LESS_HELPFUL} helpTitle="Helpful" avoidTitle="Less helpful" headingLevel="h3" />
               <p className="mt-4 rounded-xl border-l-4 border-gold-400 bg-gold-50 p-4 text-sm text-ink-700">
                 Looking after a friend can be tiring. Keep your own sleep, food and support in place, and talk to someone
                 yourself if it starts to weigh on you.
@@ -514,7 +514,7 @@ export function ResourcesPage() {
               >
                 <w.Icon className="h-7 w-7 text-plum-700" aria-hidden="true" />
                 <h4 className="mt-2 font-display text-lg font-semibold text-ink-900">{w.title}</h4>
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-500">{w.product}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-600">{w.product}</p>
                 <p className="mt-2 text-sm text-ink-700">{w.text}</p>
                 <span className="mt-auto pt-4 text-sm font-semibold text-plum-700 group-hover:underline">{w.cta} →</span>
               </Link>
@@ -666,7 +666,7 @@ export function ResourcesPage() {
                   <span className="sr-only"> (opens in a new tab)</span>
                 </span>
                 <span className="mt-1 text-sm text-ink-600">{l.text}</span>
-                <span className="mt-auto pt-3 text-xs text-ink-500">{l.meta}</span>
+                <span className="mt-auto pt-3 text-xs text-ink-600">{l.meta}</span>
               </a>
             ))}
           </div>
@@ -702,7 +702,7 @@ export function ResourcesPage() {
               See crisis numbers
             </Link>
           </div>
-          <p className="mx-auto mt-10 max-w-3xl text-xs text-ink-500">
+          <p className="mx-auto mt-10 max-w-3xl text-xs text-ink-600">
             <b>About this resource.</b> WellMindly is a non-clinical platform. This page shares general information to
             support students. It does not diagnose or treat anything and it is not a crisis service. If you or someone else
             is in a critical situation, open the <CrisisLink /> or call your local emergency number. The situations

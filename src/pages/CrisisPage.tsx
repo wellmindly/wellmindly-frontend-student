@@ -104,7 +104,7 @@ export function CrisisPage() {
         <main className="mx-auto max-w-4xl px-6 py-16 relative z-10 flex-1" id="main-content" tabIndex={-1}>
           {/* Header Introduction */}
           <div className="text-center max-w-2xl mx-auto mb-10 animate-fade-in">
-            <span className="text-2xs font-bold text-coral uppercase tracking-widest block mb-3">
+            <span className="text-2xs font-bold text-coral-700 uppercase tracking-widest block mb-3">
               Immediate Support
             </span>
             <h1 className="text-3xl sm:text-5xl font-display text-ink-900 tracking-tight font-medium mb-4">
