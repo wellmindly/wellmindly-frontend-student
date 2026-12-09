@@ -86,7 +86,7 @@ export function ContactPage() {
           <motion.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="inline-block px-3 py-1 bg-teal/10 text-teal rounded-full text-xs font-semibold uppercase tracking-wider mb-3"
+            className="inline-block px-3 py-1 bg-teal/10 text-teal-700 rounded-full text-xs font-semibold uppercase tracking-wider mb-3"
           >
             Get In Touch
           </motion.span>
@@ -103,7 +103,7 @@ export function ContactPage() {
           {/* Left Column: Direct Info & Socials */}
           <div className="lg:col-span-2 space-y-8">
             <div className="bg-card p-8 rounded-2xl border border-ink-200/70 shadow-sm space-y-6">
-              <h3 className="text-lg font-bold text-ink-900">Contact Information</h3>
+              <h2 className="text-lg font-bold text-ink-900">Contact Information</h2>
 
               <div className="space-y-4">
                 <div className="flex items-start gap-4">
@@ -111,9 +111,9 @@ export function ContactPage() {
                     <Mail className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
                       Email Address
-                    </h4>
+                    </h3>
                     <p className="text-sm text-ink-600 font-medium mt-0.5">
                       <a href="mailto:Info@wellmindly.com" className="hover:text-plum transition-colors">
                         Info@wellmindly.com
@@ -127,9 +127,9 @@ export function ContactPage() {
                     <Phone className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
                       Phone Number
-                    </h4>
+                    </h3>
                     <p className="text-sm text-ink-600 font-medium mt-0.5">
                       <a href="tel:+971507312108" className="hover:text-teal transition-colors">
                         +971 50 731 2108
@@ -143,9 +143,9 @@ export function ContactPage() {
                     <MessageSquare className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
                       How we reply
-                    </h4>
+                    </h3>
                     <p className="text-sm text-ink-600 font-medium mt-0.5">
                       Messages sent through this form are recorded and reviewed by the team, and we
                       reply by email.
@@ -158,9 +158,9 @@ export function ContactPage() {
                     <Globe className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-ink-900 uppercase tracking-wider">
                       Regions we're onboarding
-                    </h4>
+                    </h3>
                     <p className="text-sm text-ink-600 font-medium mt-0.5">
                       UAE, Oman, Malaysia, Australia, India
                     </p>
@@ -171,9 +171,9 @@ export function ContactPage() {
 
             {/* Social Connect Card */}
             <div className="bg-card p-8 rounded-2xl border border-ink-200/70 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-ink-900 uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-ink-900 uppercase tracking-wider">
                 Follow Us On Social Media
-              </h3>
+              </h2>
               <p className="text-xs text-ink-600 leading-relaxed">
                 Connect with us for student advocacy tips, update notices, and new blueprint
                 announcements.
@@ -193,7 +193,7 @@ export function ContactPage() {
           {/* Right Column: Contact Form */}
           <div className="lg:col-span-3">
             <div className="bg-card p-8 rounded-2xl border border-ink-200/70 shadow-sm">
-              <h3 className="text-lg font-bold text-ink-900 mb-6">Send Us a Message</h3>
+              <h2 className="text-lg font-bold text-ink-900 mb-6">Send Us a Message</h2>
 
               <div ref={statusRef} tabIndex={-1}>
                 {status.type === "success" && (

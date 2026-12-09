@@ -27,7 +27,7 @@ export function UniversityPage() {
             <motion.span
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="inline-block px-3 py-1 bg-ink-50/10 text-gold rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
+              className="inline-block px-3 py-1 bg-ink-50/10 text-gold-300 rounded-full text-xs font-semibold uppercase tracking-wider mb-4"
             >
               Partnerships
             </motion.span>
@@ -75,7 +75,7 @@ export function UniversityPage() {
                 <div className="flex gap-3">
                   <CheckCircle2 className="w-5 h-5 text-teal shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-sm font-bold text-ink-900">Zero Setup Fees</h4>
+                    <h3 className="text-sm font-bold text-ink-900">Zero Setup Fees</h3>
                     <p className="text-xs text-ink-600 mt-0.5">
                       Custom school landing portal configured within 3 business days.
                     </p>
@@ -84,7 +84,7 @@ export function UniversityPage() {
                 <div className="flex gap-3">
                   <CheckCircle2 className="w-5 h-5 text-teal shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-sm font-bold text-ink-900">Private Beta Onboarding</h4>
+                    <h3 className="text-sm font-bold text-ink-900">Private Beta Onboarding</h3>
                     <p className="text-xs text-ink-600 mt-0.5">
                       Enable student registration for your domain on our cloud environment instantly.
                     </p>
@@ -93,7 +93,7 @@ export function UniversityPage() {
                 <div className="flex gap-3">
                   <CheckCircle2 className="w-5 h-5 text-teal shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-sm font-bold text-ink-900">Co-Branded Directory Customization</h4>
+                    <h3 className="text-sm font-bold text-ink-900">Co-Branded Directory Customization</h3>
                     <p className="text-xs text-ink-600 mt-0.5">
                       Embed your specific crisis hotline resources, scheduling links, and office maps directly into the portal.
                     </p>
@@ -106,9 +106,9 @@ export function UniversityPage() {
                 <span className="text-2xs font-bold text-plum uppercase tracking-wider block mb-1">
                   Pricing Model
                 </span>
-                <h4 className="text-sm font-bold text-ink-900">
+                <h3 className="text-sm font-bold text-ink-900">
                   Flexible Campus Licensing (Pricing Coming Soon)
-                </h4>
+                </h3>
                 <p className="text-xs text-ink-600 mt-1 leading-relaxed">
                   We are currently onboarding institutions under a complimentary Private Beta Program for the upcoming semester. Active beta partners will receive priority pricing structures thereafter.
                 </p>

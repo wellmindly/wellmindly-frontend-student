@@ -179,7 +179,7 @@ export function ExploreToolsSection({
 
                   {/* Bottom row: Feature chip + CTA link */}
                   <div className="mt-6 pt-4 border-t border-ink-200/40 flex flex-col gap-3">
-                    <div className="flex items-center gap-1.5 text-2xs font-bold text-ink-500">
+                    <div className="flex items-center gap-1.5 text-2xs font-bold text-ink-600">
                       <ChipIcon className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{o.chip}</span>
                     </div>

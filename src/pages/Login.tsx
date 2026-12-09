@@ -69,7 +69,7 @@ function isCodeSpent(err: unknown): boolean {
   );
 }
 
-export function LoginPage() {
+export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' } = {}) {
   const { loginSuccess, user } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
@@ -86,7 +86,7 @@ export function LoginPage() {
     }
   }, [user, submitting, navigate]);
   
-  const [mode, setMode] = useState<'login' | 'register' | 'forgot-password'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot-password'>(initialMode);
   const [resetOtpSent, setResetOtpSent] = useState(false);
 
   usePageMeta(
@@ -443,7 +443,7 @@ export function LoginPage() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md bg-card lg:bg-transparent rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-line/60 lg:border-none p-8 lg:p-0 relative"
+          className="w-full max-w-md bg-card lg:bg-transparent rounded-3xl lg:rounded-none shadow-xl lg:shadow-none border border-line/60 lg:border-none p-6 sm:p-8 lg:p-0 relative"
         >
           <AuthAlerts 
             error={globalError}
@@ -464,13 +464,13 @@ export function LoginPage() {
               {mode === 'login' 
                 ? "Access your Wellmindly student dashboard." 
                 : mode === 'register'
-                  ? "Start tracking your mental well-being."
+                  ? "Start checking in with yourself, at your own pace."
                   : "We'll help you secure your account."}
             </p>
           </div>
 
           {/* Login Actions Card */}
-          <div className="bg-paper p-5 sm:p-8 rounded-3xl border border-line-soft">
+          <div className="bg-paper p-4 sm:p-8 rounded-3xl border border-line-soft">
             <GoogleAuthButtons
               onWebSuccess={handleGoogleSuccess}
               onWebError={() => setGlobalError("Google login widget failed to load.")}
