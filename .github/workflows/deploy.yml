@@ -50,14 +50,18 @@ jobs:
           aws s3 sync dist/ s3://wellmindly-student-ui-prod-483591406664-us-east-1-an --delete --exclude "assets/*" --exclude "*.html"
           aws s3 sync dist/ s3://wellmindly-student-ui-prod-483591406664-us-east-1-an --exclude "*" --include "*.html" --cache-control "no-cache"
 
-      # Serve the prerendered legal pages at the exact, extensionless paths
-      # /privacy and /terms so crawlers (Google OAuth verification, Play review)
-      # see the full text instead of the empty SPA shell. Must run after the
-      # sync, whose --delete removes these keys because dist/ has no such files.
-      - name: Upload prerendered legal pages
+      # Serve each prerendered public route (dist/about.html, dist/privacy.html, ... written by
+      # the build from src/lib/seoHtml.ts) at its exact, extensionless path so crawlers and
+      # link-preview bots see the route's own title, description and canonical instead of the
+      # home shell. The .html files are also uploaded by the sync above. Must run after the
+      # sync, whose --delete removes the extensionless keys because dist/ has no such files.
+      # CloudFront's SPA rewrite function must map these paths to /<name>.html (see the PR body).
+      - name: Upload prerendered public pages
         run: |
-          for page in privacy terms; do
-            aws s3 cp "dist/$page.html" "s3://wellmindly-student-ui-prod-483591406664-us-east-1-an/$page" \
+          for file in dist/*.html; do
+            page="$(basename "$file" .html)"
+            case "$page" in index|404) continue ;; esac
+            aws s3 cp "$file" "s3://wellmindly-student-ui-prod-483591406664-us-east-1-an/$page" \
               --content-type "text/html; charset=utf-8" --cache-control "no-cache"
           done
 
