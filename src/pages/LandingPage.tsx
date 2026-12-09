@@ -16,6 +16,7 @@ import api from "../services/api";
 import { scrollToElement } from "../lib/a11y";
 import { trackEvent } from "../lib/analytics";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { useNearViewport } from "../hooks/useNearViewport";
 import { prefetchDashboard } from "../lib/prefetch";
 import { MountOnFirstUse } from "../components/LazyBoundary";
 
@@ -71,9 +72,12 @@ export function LandingPage() {
       });
   };
 
+  // The directory sits below the fold: fetch it when the section is about to
+  // scroll into view (loading skeletons show until then), not during first paint.
+  const coachesNear = useNearViewport("coaching-section");
   useEffect(() => {
-    fetchCoaches();
-  }, []);
+    if (coachesNear) fetchCoaches();
+  }, [coachesNear]);
  
   const handleCrisisClick = () => {
     // Sensitive crisis interactions must never be transmitted to third-party analytics

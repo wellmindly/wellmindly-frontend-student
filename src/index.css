@@ -1,14 +1,49 @@
 @import "tailwindcss";
 @source not "../CLAUDE.md";
 
+/* Self-hosted variable fonts (SIL OFL 1.1, licences in src/assets/fonts), Latin
+   subset: Basic Latin, Latin-1 and common punctuation. Characters outside it
+   fall back to the system font. font-display: swap keeps text visible while the
+   file arrives, so the crisis strip never waits on a font. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/outfit-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./assets/fonts/lora-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("./assets/fonts/lora-italic-latin.woff2") format("woff2");
+}
+
 /* ============================================================================
    WellMindly - Student Design System
    ----------------------------------------------------------------------------
    ONE system. Every student surface reads from these tokens; no page invents
    its own colour, radius, shadow, z-index or motion values.
 
-   Fonts are loaded once from index.html (Outfit + Inter + Lora). Do not add
-   @import url(...) here - it blocks first paint.
+   Fonts (Outfit + Inter + Lora) are self-hosted: the @font-face rules below
+   point at src/assets/fonts, and index.html preloads Inter and Outfit. Do not
+   add @import url(...) or a fonts.googleapis.com link: a third-party stylesheet
+   blocks first paint.
 
      Outfit  → display / headings / numerals        (font-display)
      Inter   → body, UI, labels, controls           (font-sans)
