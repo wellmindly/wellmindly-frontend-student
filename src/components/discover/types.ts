@@ -40,7 +40,9 @@ export interface TestDef {
   options?: PictureOption[];
   scale?: [string, number][];
 }
-export interface SavedResult { t: number; summary: string; scores?: Record<string, number>; top?: string[]; levels?: string[][]; tone?: number; label?: string; aiFeedback?: { headline: string; narrative: string; tip: string; insights?: string[] } }
+export interface SavedResult { t: number; summary: string; scores?: Record<string, number>; top?: string[]; levels?: string[][]; tone?: number; label?: string; aiFeedback?: { headline: string; narrative: string; tip: string; insights?: string[] };
+  /** Failed attempts to sync this guest result to the server, and the earliest time to try again (lib/guestSync). */
+  syncTries?: number; retryAt?: number }
 
 // ─── Test Data ──────────────────────────────────────────────────
 export const TESTS: Record<string, TestDef> = {
