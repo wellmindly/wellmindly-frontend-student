@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 permissions:
   contents: read
@@ -86,3 +88,62 @@ jobs:
 
       - name: Critical e2e (crisis safety and core flows)
         run: npm run e2e:ci -- --trace off
+
+  # Catches Capacitor 8 / Android Gradle Plugin breakage before merge. Debug
+  # build only: it needs no keystore or secrets, and never runs a release task
+  # (release builds fail on purpose without android/keystore.properties, see
+  # docs/ANDROID_RELEASE.md). Not path-filtered: nearly every PR touches src/,
+  # and a workflow-level filter would leave the check missing instead of green.
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Capacitor CLI 8 requires Node >= 22 (docs/ANDROID_RELEASE.md).
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # JDK 21 as in docs/ANDROID_RELEASE.md; AGP 9.2.1 / Gradle 9.4.1 need 17+.
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # Caches ~/.gradle (wrapper, dependencies, build cache); saves only on main.
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      # gradlew is committed without the executable bit.
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Android unit tests
+        working-directory: android
+        run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: wellmindly-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
