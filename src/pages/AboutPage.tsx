@@ -64,7 +64,7 @@ export function AboutPage() {
               transition={{ delay: 0.2 }}
               className="text-lg text-ink-600 max-w-2xl mx-auto leading-relaxed mb-8"
             >
-              WellMindly is a private, evidence-backed self-discovery space designed for university students.
+              WellMindly is a private self-discovery space for university students, built on well-known approaches from counseling and psychology.
             </motion.p>
           </div>
         </section>

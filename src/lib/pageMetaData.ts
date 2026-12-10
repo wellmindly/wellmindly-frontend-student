@@ -38,7 +38,7 @@ export const PAGE_META = {
   counselors: {
     title: "For counselors",
     description:
-      "Join WellMindly as a counselor or coach. Set your own schedule and support students through booked sessions.",
+      "Join WellMindly as a counselor. Set your own schedule and support students through booked sessions.",
   },
   crisis: {
     title: "Crisis support and helplines",

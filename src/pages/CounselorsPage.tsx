@@ -79,7 +79,7 @@ export function CounselorsPage() {
     {
       icon: <UserPlus className="w-8 h-8 text-plum" />,
       title: "Collaborative Community",
-      description: "Connect with our panel of wellbeing counselors and coaches. Gain access to modern training, toolkits, and case peer reviews.",
+      description: "Connect with our panel of wellbeing counselors. Gain access to modern training, toolkits, and case peer reviews.",
     },
   ];
 
@@ -103,7 +103,7 @@ export function CounselorsPage() {
               animate={{ opacity: 1, y: 0 }}
               className="text-3xl sm:text-4xl md:text-5xl font-bold font-display leading-tight mb-5"
             >
-              Join our counselor and coach network
+              Join our counselor network
             </motion.h1>
             <motion.p 
               initial={{ opacity: 0, y: 15 }}
@@ -141,7 +141,7 @@ export function CounselorsPage() {
             <div className="space-y-6">
               <h2 className="text-3xl font-extrabold text-ink-900 font-display leading-snug">Become an Active Partner</h2>
               <p className="text-sm text-ink-soft leading-relaxed">
-                We value professionalism and student safety. Every counselor and coach on our platform undergoes a detailed credentials and license audit before onboarding.
+                We value professionalism and student safety. Every counselor on our platform undergoes a detailed credentials and license audit before onboarding.
               </p>
 
               <div className="space-y-6 pt-4">

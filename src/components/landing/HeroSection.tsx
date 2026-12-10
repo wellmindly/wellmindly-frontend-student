@@ -295,14 +295,14 @@ export function HeroSection({
               type="button"
               onClick={handleBook}
               className="sm:hidden absolute top-8 -right-2 z-20 bg-card/95 backdrop-blur-md border border-ink-200/90 hover:border-coral-400 rounded-2xl px-2.5 py-1.5 shadow-md flex items-center gap-1.5 active:scale-95 transition-all text-left cursor-pointer"
-              aria-label="Book a session: 1-on-1 coach"
+              aria-label="Book a session: 1-on-1 counselor"
             >
               <span className="w-6 h-6 rounded-xl bg-coral-50 text-coral-700 flex items-center justify-center shrink-0 border border-coral-200/60">
                 <Video className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
               <span className="flex flex-col">
                 <span className="text-2xs font-extrabold text-ink-900 leading-tight">
-                  Book a coach 💬
+                  Book a counselor 💬
                 </span>
                 <span className="text-2xs text-coral-700 font-semibold leading-tight">
                   1-on-1 session
@@ -378,7 +378,7 @@ export function HeroSection({
               type="button"
               onClick={handleBook}
               className="sm:absolute sm:top-8 sm:right-0 lg:-right-4 bg-card/95 backdrop-blur-md border border-ink-200 hover:border-coral-400 rounded-2xl p-3.5 sm:p-4 shadow-xl flex items-center gap-3 max-w-[240px] z-20 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
-              aria-label="Preview: Book a coach online"
+              aria-label="Preview: Book a counselor online"
             >
               <div className="hidden sm:flex w-8 h-8 bg-coral-100 text-coral-700 rounded-xl items-center justify-center shrink-0 select-none">
                 <Video className="w-4 h-4" aria-hidden="true" />
@@ -389,7 +389,7 @@ export function HeroSection({
                   <Badge tone="coral" size="sm">Preview</Badge>
                 </div>
                 <div className="text-xs font-bold text-ink-900 hover:text-coral-700 transition-colors sm:truncate">
-                  Book a coach online &rarr;
+                  Book a counselor online &rarr;
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="inline-flex items-center gap-0.5 text-2xs font-bold text-gold-800 bg-gold-50 px-1.5 py-0.5 rounded-md border border-gold-200/60">

@@ -34,7 +34,7 @@ export function EligibilityModal({ open, onClose, onNavigateTab }: EligibilityMo
         name: "Newsletter Subscriber",
         email: email.trim(),
         subject: "Waitlist: Human Counselling for All Students",
-        message: "Requested newsletter notification when human coaching opens up to all students.",
+        message: "Requested newsletter notification when human counseling opens up to all students.",
         hp_confirm: honeypot,
         _t: mountedAt,
         formToken,

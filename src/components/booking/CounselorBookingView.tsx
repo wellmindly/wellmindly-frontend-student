@@ -494,7 +494,7 @@ export function CounselorBookingView() {
                   </span>
                 </div>
                 <p className="text-2xs sm:text-xs text-plum-700 leading-relaxed">
-                  1-on-1 human coaching is currently reserved for university students. If you aren't enrolled yet, your turn is coming soon!
+                  1-on-1 human counseling is currently reserved for university students. If you aren't enrolled yet, your turn is coming soon!
                 </p>
                 <button
                   type="button"
