@@ -20,7 +20,6 @@ interface MessageListProps {
 
 const timeFormat: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
-/** Copies one reply. Clipboard access can be refused (permissions, non-secure page), so say so instead of failing silently. */
 /** WriteMindly's mark beside its replies, so they read as a reply and not as page copy. */
 function BotAvatar() {
   return (
@@ -33,6 +32,7 @@ function BotAvatar() {
   );
 }
 
+/** Copies one reply. Clipboard access can be refused (permissions, non-secure page), so say so instead of failing silently. */
 function CopyReplyButton({ text }: { text: string }) {
   const toasts = useOptionalToast();
   const copy = async () => {

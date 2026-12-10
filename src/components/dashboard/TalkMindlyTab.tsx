@@ -47,6 +47,9 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [profile, setProfile] = useState<TalkProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
+  /* Read once: the last room this session, pinned as "Continue" on the list. Updated
+     when the student goes back to the list or the room turns out to be gone. */
+  const [lastRoomId, setLastRoomId] = useState<string | null>(() => recallLastRoom());
   const [activeScreen, setActiveScreen] = useState<
     "onboarding" | "room-list" | "room-detail"
   >("room-list");
@@ -176,7 +179,10 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       const pendingNote = takePendingNote();
       if (saved && pendingNote) pendingNoteRef.current = pendingNote;
       if (saved) handleSelectRoom(saved);
-      else if (savedId && !roomList.some((r) => r.id === savedId)) forgetRoom();
+      else if (savedId && !roomList.some((r) => r.id === savedId)) {
+        forgetRoom();
+        setLastRoomId(null);
+      }
     } catch (err) {
       console.error("Failed to load rooms:", err);
       setRooms([]);
@@ -643,7 +649,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         roomsError={roomsError}
         onRetryRooms={fetchRooms}
         onSelectRoom={handleSelectRoom}
-        lastRoomId={recallLastRoom()}
+        lastRoomId={lastRoomId}
         activity={activity?.items}
         onOpenActivity={openActivityNote}
       />
@@ -666,6 +672,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         selectedRoom={selectedRoom}
         onBackToRooms={() => {
           leaveRoom();
+          setLastRoomId(recallLastRoom());
           setSelectedRoom(null);
           setActiveScreen("room-list");
         }}
