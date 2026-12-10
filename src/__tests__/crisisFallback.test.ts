@@ -9,6 +9,10 @@ describe("guessCountry", () => {
     const withEcuador = ["Ecuador", "United States", "India"];
     expect(guessCountry(withEcuador, "America/Guayaquil", "en-US")).toEqual({ country: "Ecuador", listed: true });
     expect(guessCountry(withEcuador, "Pacific/Galapagos", "en-US")).toEqual({ country: "Ecuador", listed: true });
+    // Offline too: the bundled list carries Ecuador's line, so the page never opens empty there.
+    const offline = [...new Set(FALLBACK_HOTLINES.map((h) => h.country))];
+    expect(guessCountry(offline, "America/Guayaquil", "es-EC")).toEqual({ country: "Ecuador", listed: true });
+    expect(FALLBACK_HOTLINES.find((h) => h.country === "Ecuador")?.phone).toBe("171");
     // Other zones are unchanged.
     expect(guessCountry(withEcuador, "America/New_York", "es-EC")).toEqual({ country: "United States", listed: true });
   });
