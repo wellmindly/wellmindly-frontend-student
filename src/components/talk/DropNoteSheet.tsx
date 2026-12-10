@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React, { useId, useLayoutEffect, useRef } from "react";
 import { Send } from "lucide-react";
 import { Button, Sheet, Textarea } from "../ui";
 import type { TalkProfile } from "./types";
@@ -25,6 +25,14 @@ export function DropNoteSheet({
   profile,
   onDropNote,
 }: DropNoteSheetProps) {
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = fieldRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [noteContent, isOpen]);
+
   const formId = useId();
 
   return (
@@ -53,7 +61,12 @@ export function DropNoteSheet({
           hideLabel
           value={noteContent}
           onChange={(e) => setNoteContent(e.target.value)}
-          placeholder="How are you doing today? e.g. Trying to hold on. Busy week but getting through..."
+          ref={fieldRef}
+          rows={3}
+          placeholder="What's on your mind? Keep it short and kind."
+          // Grows with the note instead of showing a desktop resize grip; the
+          // placeholder stays in the UI font, only the note itself is in Lora.
+          className="max-h-72 resize-none overflow-y-auto placeholder:font-sans"
           maxLength={280}
           reflective
           required

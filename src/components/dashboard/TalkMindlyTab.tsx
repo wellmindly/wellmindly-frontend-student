@@ -7,7 +7,7 @@ import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
 import { TalkRoomList } from "../talk/TalkRoomList";
-import { forgetRoom, recallRoom, rememberRoom, takePendingNote } from "../talk/roomMemory";
+import { forgetRoom, leaveRoom, recallLastRoom, recallRoom, rememberRoom, takePendingNote } from "../talk/roomMemory";
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
@@ -643,6 +643,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         roomsError={roomsError}
         onRetryRooms={fetchRooms}
         onSelectRoom={handleSelectRoom}
+        lastRoomId={recallLastRoom()}
         activity={activity?.items}
         onOpenActivity={openActivityNote}
       />
@@ -664,7 +665,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       <TalkNoteBoard
         selectedRoom={selectedRoom}
         onBackToRooms={() => {
-          forgetRoom();
+          leaveRoom();
           setSelectedRoom(null);
           setActiveScreen("room-list");
         }}

@@ -1,7 +1,7 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { Ref } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, Copy, RotateCw } from "lucide-react";
+import { ArrowDown, Copy, RotateCw, Sparkles } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useOptionalToast } from "../ui/Toast";
 import { CrisisHelplineCard } from "./CrisisHelplineCard";
@@ -21,6 +21,18 @@ interface MessageListProps {
 const timeFormat: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
 
 /** Copies one reply. Clipboard access can be refused (permissions, non-secure page), so say so instead of failing silently. */
+/** WriteMindly's mark beside its replies, so they read as a reply and not as page copy. */
+function BotAvatar() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-plum-100 text-plum-700"
+    >
+      <Sparkles className="h-4 w-4" />
+    </span>
+  );
+}
+
 function CopyReplyButton({ text }: { text: string }) {
   const toasts = useOptionalToast();
   const copy = async () => {
@@ -205,31 +217,39 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.15 }}
-                className="group"
+                className="group flex items-start gap-2.5"
                 data-index={i}
               >
-                <span className="sr-only">WriteMindly said:</span>
-                <p className="whitespace-pre-wrap text-base leading-7 text-ink-800 [overflow-wrap:anywhere]">{m.text}</p>
-                {m.crisis && <CrisisHelplineCard />}
-                <div className="flex items-center gap-2">
-                  <CopyReplyButton text={m.text} />
-                  <time
-                    dateTime={m.timestamp.toISOString()}
-                    className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
-                  >
-                    {time}
-                  </time>
+                <BotAvatar />
+                <div className="min-w-0 flex-1">
+                  <span className="sr-only">WriteMindly said:</span>
+                  <p className="max-w-[92%] whitespace-pre-wrap rounded-2xl rounded-tl-md border border-ink-200/70 bg-card px-4 py-2.5 text-base leading-7 text-ink-800 [overflow-wrap:anywhere]">
+                    {m.text}
+                  </p>
+                  {m.crisis && <CrisisHelplineCard />}
+                  <div className="flex items-center gap-2">
+                    <CopyReplyButton text={m.text} />
+                    <time
+                      dateTime={m.timestamp.toISOString()}
+                      className="mt-1 hidden text-2xs text-ink-500 opacity-0 transition-opacity group-hover:opacity-100 md:block"
+                    >
+                      {time}
+                    </time>
+                  </div>
                 </div>
               </motion.div>
             );
           })}
 
           {isLoading && (
-            <div role="status" className="flex items-center gap-1.5 py-1" data-testid="typing">
-              <span className="sr-only">WriteMindly is writing</span>
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
-              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none" />
+            <div role="status" className="flex items-start gap-2.5" data-testid="typing">
+              <BotAvatar />
+              <span className="flex h-11 items-center gap-1.5 rounded-2xl rounded-tl-md border border-ink-200/70 bg-card px-4">
+                <span className="sr-only">WriteMindly is writing</span>
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.3s]" />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none [animation-delay:-0.15s]" />
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-ink-400 animate-bounce motion-reduce:animate-none" />
+              </span>
             </div>
           )}
         </div>

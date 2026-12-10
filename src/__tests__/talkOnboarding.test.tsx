@@ -151,7 +151,7 @@ describe("TalkMindly crisis before profanity", () => {
     post.mockResolvedValue({ data: { isCrisis: true, message: "You are not alone. Please reach out.", reply: null } });
     render(<TalkMindlyTab />, { wrapper });
     fireEvent.click(await screen.findByText("Exam stress"));
-    fireEvent.click(await screen.findByText("0 replies"));
+    fireEvent.click(await screen.findByText("Reply"));
     const input = await screen.findByPlaceholderText("Add a friendly reply...");
     fireEvent.change(input, { target: { value: "shit, I want to kill myself" } });
     fireEvent.submit(input.closest("form")!);
