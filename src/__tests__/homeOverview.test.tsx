@@ -120,7 +120,8 @@ describe("OverviewTab", () => {
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Last 28 days")).toBeInTheDocument();
-    expect(screen.getByText("Quiz scores")).toBeInTheDocument();
+    expect(screen.queryByText("Check-in scores")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open My results" })).toBeInTheDocument();
   });
 
   it("does not show promo cards that duplicate the bottom nav", () => {

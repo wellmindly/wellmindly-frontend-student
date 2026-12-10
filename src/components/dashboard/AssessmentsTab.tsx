@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { ClipboardList, ChevronRight, Sparkles } from "lucide-react";
 import {
   bandForResult,
+  chartableCheckins,
   displayQuizTitle,
   displayClassification,
   hasRealScore,
@@ -14,6 +15,7 @@ import { ActionCard, Button, Card, EmptyState, ErrorState, SkeletonCard } from "
 import type { LoadStatus } from "../../lib/loadStatus";
 import { TESTS } from "../discover/types";
 import { BandStrip } from "./report/BandStrip";
+import { WellbeingChart } from "./WellbeingChart";
 
 // Counted from the quiz, so "five-question" cannot drift from the questions.
 const WELLBEING_QUESTIONS = countWord(TESTS.phq9.items?.length ?? 0);
@@ -152,6 +154,11 @@ export function AssessmentsTab({
                 </Button>
               </div>
             </>
+          )}
+
+          {/* Moved here from Home: one point is not a line, so it waits for two. */}
+          {resultsStatus === "ready" && chartableCheckins(resultsData?.timeline).length > 1 && (
+            <WellbeingChart timeline={resultsData?.timeline} />
           )}
 
           {/* History: a plain list of tappable rows, no card around them, and

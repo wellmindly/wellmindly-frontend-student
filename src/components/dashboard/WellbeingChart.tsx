@@ -3,12 +3,13 @@ import { Card, Button, EmptyState, ErrorState, Skeleton } from "../ui";
 import type { LoadStatus } from "../../lib/loadStatus";
 import { formatDayMonth, formatFullDate } from "../../lib/format";
 import { cn } from "../../lib/cn";
-import { displayQuizTitle, hasRealScore, isCheckinResult } from "../../lib/wellbeing";
+import { chartableCheckins, displayQuizTitle } from "../../lib/wellbeing";
 import type { TimelinePoint } from "../../types/student";
 
 export interface WellbeingChartProps {
   timeline: TimelinePoint[] | undefined;
-  onViewDetails: () => void;
+  /** Shows a "My results" link; leave out where the chart already sits in My results. */
+  onViewDetails?: () => void;
   status?: LoadStatus;
   onRetry?: () => void;
 }
@@ -35,9 +36,7 @@ export function WellbeingChart({
      Trajectory" plots one instrument family over time: the check-ins, which is
      also the server's own definition of a screening result. `hasRealScore` is the
      second half of the guard - a check-in row still has to carry a sane total. */
-  const scored = (timeline || []).filter(
-    (t) => isCheckinResult(t.quizTitle) && hasRealScore(t.quizTitle, t.score, t.maxScore)
-  );
+  const scored = chartableCheckins(timeline);
 
   const points = scored.map((report, idx, arr) => {
     const N = arr.length;
@@ -108,9 +107,9 @@ export function WellbeingChart({
       <Card padding="sm" className="sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id="wellbeing-chart-heading" className="text-base font-bold text-ink-900">
-              Quiz scores
-            </h2>
+            <h3 id="wellbeing-chart-heading" className="text-base font-bold text-ink-900">
+              Check-in scores
+            </h3>
             <p className="mt-0.5 text-sm text-ink-600">
               Scores from the check-in quizzes you have taken, over time
             </p>
@@ -120,9 +119,11 @@ export function WellbeingChart({
               </p>
             )}
           </div>
-          <Button variant="ghost" size="sm" onClick={onViewDetails}>
-            My results
-          </Button>
+          {onViewDetails && (
+            <Button variant="ghost" size="sm" onClick={onViewDetails}>
+              My results
+            </Button>
+          )}
         </div>
 
         {status === "loading" ? (
@@ -144,7 +145,7 @@ export function WellbeingChart({
                 ? "This line is made of your check-in results. Your other quiz results are in My results - they describe you rather than score you, so there is nothing to plot from them."
                 : "Your wellbeing snapshots appear here as a line you can follow. The first one gives it a starting point."
             }
-            action={{ label: "See assessments", onClick: onViewDetails }}
+            action={onViewDetails ? { label: "See assessments", onClick: onViewDetails } : undefined}
           />
         ) : (
           <>

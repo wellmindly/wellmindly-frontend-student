@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MoodTrend } from "../components/dashboard/overview/MoodTrend";
-import { buildMoodTrend, checkinRuns, summarizeMood } from "../lib/moodTrend";
+import { buildMoodTrend, checkinRuns, monotonePath, summarizeMood } from "../lib/moodTrend";
 import type { DailyCheckinRow } from "../types/student";
 
 const NOW = new Date("2026-11-30T09:00:00Z");
@@ -100,9 +100,9 @@ describe("MoodTrend", () => {
   it("shows the summary, the plain 7-day average and a text table of the days", () => {
     const rows = [daysAgo(0, 4), daysAgo(1, 3), daysAgo(2, 3), daysAgo(3, 3), daysAgo(10, 2)];
     render(<MoodTrend historicalCheckins={rows} now={NOW} timeZone="UTC" />);
-    expect(screen.getByTestId("mood-trend-summary")).toHaveTextContent("Most days in the last 4 weeks you felt Okay.");
+    expect(screen.getByTestId("mood-trend-summary")).toHaveTextContent("Most days in the last 2 weeks you felt Okay.");
     expect(screen.getByText(/7-day average: 3\.3 of 5/)).toBeInTheDocument();
-    const table = screen.getByRole("table", { name: /Daily mood for the last 28 days/ });
+    const table = screen.getByRole("table", { name: /Daily mood for the last 14 days/ });
     expect(within(table).getAllByRole("row")).toHaveLength(1 + rows.length);
     expect(screen.getByRole("img", { name: /5 check-ins/ })).toBeInTheDocument();
   });
@@ -111,5 +111,57 @@ describe("MoodTrend", () => {
     render(<MoodTrend historicalCheckins={[]} now={NOW} timeZone="UTC" />);
     expect(screen.queryByRole("img")).toBeNull();
     expect(screen.getByTestId("mood-trend-summary")).toBeInTheDocument();
+  });
+
+  it("opens on 14 days and switches to 28 with the toggle", () => {
+    const rows = [daysAgo(0, 4), daysAgo(1, 3), daysAgo(20, 2)];
+    render(<MoodTrend historicalCheckins={rows} now={NOW} timeZone="UTC" />);
+    const short = screen.getByRole("tab", { name: "14 days" });
+    expect(short).toHaveAttribute("aria-selected", "true");
+    let table = screen.getByRole("table", { name: /last 14 days/ });
+    expect(within(table).getAllByRole("row")).toHaveLength(1 + 2);
+    fireEvent.click(screen.getByRole("tab", { name: "28 days" }));
+    table = screen.getByRole("table", { name: /last 28 days/ });
+    expect(within(table).getAllByRole("row")).toHaveLength(1 + 3);
+    expect(screen.getByTestId("mood-trend-summary")).toHaveTextContent("in the last 4 weeks");
+  });
+
+  it("joins consecutive days with a curve and bridges a gap with a dashed line", () => {
+    const rows = [daysAgo(0, 4), daysAgo(1, 3), daysAgo(5, 2), daysAgo(6, 5)];
+    const { container } = render(<MoodTrend historicalCheckins={rows} now={NOW} timeZone="UTC" />);
+    const paths = container.querySelectorAll("svg path");
+    expect(paths).toHaveLength(2);
+    paths.forEach((p) => expect(p.getAttribute("d")).toMatch(/ C /));
+    expect(container.querySelectorAll("svg line[stroke-dasharray]")).toHaveLength(1);
+  });
+});
+
+describe("monotonePath", () => {
+  it("never bends past the points it joins", () => {
+    const pts = [
+      { x: 0, y: 200 },
+      { x: 100, y: 0 },
+      { x: 200, y: 0 },
+      { x: 300, y: 150 },
+    ];
+    const d = monotonePath(pts);
+    const nums = d.replace(/[MC]/g, " ").trim().split(/\s+/).map(Number);
+    const ys = nums.filter((_, i) => i % 2 === 1);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(200);
+    expect(d.startsWith("M 0 200")).toBe(true);
+    expect(d.endsWith("300 150")).toBe(true);
+  });
+
+  it("is a bare move for one point and empty for none", () => {
+    expect(monotonePath([{ x: 5, y: 6 }])).toBe("M 5 6");
+    expect(monotonePath([])).toBe("");
+  });
+});
+
+describe("summary window", () => {
+  it("names two weeks for a 14-day window", () => {
+    const rows = [daysAgo(0, 3), daysAgo(1, 3), daysAgo(2, 3)];
+    expect(summarizeMood(buildMoodTrend(rows, NOW, "UTC", 14))).toBe("Most days in the last 2 weeks you felt Okay.");
   });
 });

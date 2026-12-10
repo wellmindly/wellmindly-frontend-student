@@ -20,6 +20,7 @@ import { sinceLast, type SinceKind } from "./sinceLast";
 import { Button, Card, ProgressBar, Skeleton } from "../ui";
 import { useResultInsight } from "../../lib/resultInsight";
 import { trackEvent } from "../../lib/analytics";
+import { scrollToElement } from "../../lib/a11y";
 import {
   canShareImageFiles,
   isShareableResult,
@@ -75,6 +76,8 @@ export function ResultView({
 }: ResultViewProps) {
   const [showAllAttempts, setShowAllAttempts] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  // Bumped by "Share card" to open the card row (see the section list below).
+  const [cardOpens, setCardOpens] = useState(0);
   const ranked = data.scores ? rankDims(data.scores) : [];
   // Words for strengths / traits / values bars: rank within the student's own profile.
   const words = useMemo(() => (data.scores ? dimWords(data.scores) : {}), [data.scores]);
@@ -520,6 +523,14 @@ export function ResultView({
       : []),
   ];
 
+  const hasCard = allSections.some((sec) => sec.id === 'card');
+  const cardShareable = hasCard && isShareableResult(cur, data.kind) && !fullyLevel;
+  const openCard = () => {
+    setCardOpens((n) => n + 1);
+    // After the row has mounted open: bring it into view (instantly under reduced motion).
+    window.setTimeout(() => scrollToElement(document.getElementById('result-sec-card'), { block: 'center' }), 0);
+  };
+
   return (
     <Card
       ref={reportRef}
@@ -548,10 +559,19 @@ export function ResultView({
       {/* The answer comes first: headline, then the two things a student does with it. */}
       {content?.lead}
 
+      {/* Done is the main action. Sharing the card leads when there is one to
+          share; a PDF is a report idea, so it sits at the bottom (see below). */}
       <div className="no-print flex gap-2.5">
-        <Button variant="outline" className="flex-1" onClick={savePdf} leadingIcon={<Printer className="h-4 w-4" />}>
-          Save PDF
-        </Button>
+        {cardShareable && (
+          <Button
+            variant="secondary"
+            className="flex-1"
+            onClick={openCard}
+            leadingIcon={<Share2 className="h-4 w-4" />}
+          >
+            Share card
+          </Button>
+        )}
         <Button className="flex-1" onClick={() => goTo('hub')}>
           Done
         </Button>
@@ -565,7 +585,13 @@ export function ResultView({
       {allSections.length > 0 && (
         <div className="divide-y divide-ink-200/70 rounded-2xl border border-ink-200/70 bg-card">
           {allSections.map((sec) => (
-            <ResultSection key={sec.id} id={sec.id} title={sec.title} defaultOpen={sec.open}>
+            <ResultSection
+              // "Share card" reopens the card row: a new key mounts it open.
+              key={sec.id === 'card' ? `card-${cardOpens}` : sec.id}
+              id={sec.id}
+              title={sec.title}
+              defaultOpen={sec.open || (sec.id === 'card' && cardOpens > 0)}
+            >
               {sec.node}
             </ResultSection>
           ))}
@@ -575,6 +601,15 @@ export function ResultView({
       {/* One next step */}
       {onComingSoonClick && (
         <NextSteps supportFirst={!!copy?.supportFirst || isHeavyMood(data.pictureOption)} onOpen={onComingSoonClick} />
+      )}
+
+      {/* A one-tap mood pick is not a report, so it gets no PDF. */}
+      {data.kind !== "picture" && (
+        <div className="no-print">
+          <Button variant="ghost" size="sm" onClick={savePdf} leadingIcon={<Printer className="h-4 w-4" />}>
+            Save as PDF
+          </Button>
+        </div>
       )}
 
       {/* Was this helpful? */}

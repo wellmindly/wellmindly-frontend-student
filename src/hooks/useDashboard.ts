@@ -713,7 +713,7 @@ export function useDashboard() {
   };
 
   // Answering only records the choice. TestView moves to the next question after
-  // a short pause, and the last question ends with an explicit "See results".
+  // a short pause; the last answer opens the result the same way (TestView).
   const answerDiscoverLikert = (val: number) => {
     const cur = curDiscoverId ? TESTS[curDiscoverId] : null;
     if (!cur || !cur.items) return;

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { WellbeingChart } from "./WellbeingChart";
 import { TodayCard, NextSessionCard, NextStep, MoodMosaic, MoodTrend, WeekStrip, MoodReflection, TodayShelf, StartHere } from "./overview";
 import type { TodayShelfProps } from "./overview";
 import { completedTestIds } from "../discover/types";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { formatFullDate } from "../../lib/format";
 import { scrollToElement } from "../../lib/a11y";
+import { Button } from "../ui";
 import type { LoadStatus } from "../../lib/loadStatus";
 import type { DailyCheckinRow, ResultsData } from "../../types/student";
 
@@ -157,18 +157,19 @@ export function OverviewTab({
           id={TRENDS_ID}
           className="space-y-4 lg:col-span-12 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0"
         >
-          <div className="lg:col-span-2">
-            <MoodTrend
-              historicalCheckins={historicalCheckins}
-              status={checkinsStatus}
-              onRetry={onRetry}
-              timeZone={timeZone}
-            />
-          </div>
-          <WellbeingChart
-            timeline={resultsData?.timeline}
-            onViewDetails={onViewAssessments}
-            status={resultsStatus}
+          <MoodTrend
+            historicalCheckins={historicalCheckins}
+            status={checkinsStatus}
+            onRetry={onRetry}
+            timeZone={timeZone}
+          />
+          <MoodMosaic
+            historicalCheckins={historicalCheckins}
+            onRequestCheckin={() => {
+              setPickedFromTrends(true);
+              onRequestCheckin();
+            }}
+            status={checkinsStatus}
             onRetry={onRetry}
           />
           {pickedFromTrends && dailyMood !== null && (
@@ -179,15 +180,13 @@ export function OverviewTab({
               <MoodReflection rating={dailyMood} />
             </section>
           )}
-          <MoodMosaic
-            historicalCheckins={historicalCheckins}
-            onRequestCheckin={() => {
-              setPickedFromTrends(true);
-              onRequestCheckin();
-            }}
-            status={checkinsStatus}
-            onRetry={onRetry}
-          />
+          {/* Check-in scores live with the results they come from. */}
+          <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-600 lg:col-span-2">
+            Your check-in scores over time are in My results.
+            <Button variant="ghost" size="sm" onClick={onViewAssessments}>
+              Open My results
+            </Button>
+          </p>
         </div>
       )}
     </div>

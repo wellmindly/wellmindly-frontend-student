@@ -15,18 +15,24 @@ interface LikertModeProps {
   selected?: number;
   onPick: (v: number) => void;
   scale?: [string, number][];
+  /** Phones in the focused test view: answers sit at the bottom, in thumb reach. */
+  anchorEnd?: boolean;
 }
 
-export function LikertMode({ intro, question, selected, onPick, scale }: LikertModeProps) {
+export function LikertMode({ intro, question, selected, onPick, scale, anchorEnd = false }: LikertModeProps) {
   const groupId = useId();
   const options = scale || L5;
   return (
-    <div>
+    <div className={cn(anchorEnd && "max-md:flex max-md:flex-1 max-md:flex-col")}>
       <p className="text-ink-soft text-sm mb-3 sm:mb-4">{intro}</p>
       <h2 id={groupId} className="font-display font-medium text-xl sm:text-2xl leading-snug mb-4 text-ink-900 sm:mb-5">
         {question}
       </h2>
-      <div role="group" aria-labelledby={groupId} className="flex flex-col gap-2">
+      <div
+        role="group"
+        aria-labelledby={groupId}
+        className={cn("flex flex-col gap-2", anchorEnd && "max-md:mt-auto max-md:pt-4")}
+      >
         {options.map(([label, val]) => (
           <button
             key={val}

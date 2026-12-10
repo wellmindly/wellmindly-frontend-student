@@ -192,7 +192,7 @@ describe("result screen for profiles", () => {
 
   it("the PDF carries the on-screen headline, narrative, tip and dimension words", async () => {
     renderResult(<ResultView cur={TESTS.bigfive} data={{ resultId: "r", kind: "bigfive", archetype: pickArchetype({ Openness: 100, Warmth: 90, Conscientiousness: 10, Extraversion: 20, Steadiness: 30 }), scores: { Openness: 100, Warmth: 90, Conscientiousness: 10, Extraversion: 20, Steadiness: 30 } }} {...base} />);
-    fireEvent.click(screen.getByRole("button", { name: /save pdf/i }));
+    fireEvent.click(screen.getByRole("button", { name: /save (as )?pdf/i }));
     await waitFor(() => expect(pdf).toHaveBeenCalled());
     const a = pdf.mock.calls[0][0];
     expect(a.headline).toBe("You're The Storyteller.");

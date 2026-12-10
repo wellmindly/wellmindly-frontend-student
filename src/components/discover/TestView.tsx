@@ -12,6 +12,11 @@ import { LikertMode } from "./LikertMode";
 
 /** Pause after choosing an answer, long enough to see it register. */
 export const ANSWER_ADVANCE_MS = 250;
+/**
+ * Pause after the last answer before the result opens. Longer than the
+ * per-question pause so the choice visibly lands and Back can still undo it.
+ */
+export const FINISH_ADVANCE_MS = 700;
 
 /** Every question has an answer. A result is never scored from a gap. */
 export function isComplete(total: number, resp: (number | string)[]): boolean {
@@ -75,23 +80,54 @@ export function TestView({
     currentQi.current = qi;
   });
   const timer = useRef<number | undefined>(undefined);
-  const clearTimer = () => window.clearTimeout(timer.current);
-  useEffect(() => clearTimer, []);
-  useEffect(clearTimer, [qi]);
+  // An answer was just picked and the move on is scheduled: Next is not shown,
+  // so it cannot flash up for a quarter of a second.
+  const [pending, setPending] = useState(false);
+  const clearTimer = () => {
+    window.clearTimeout(timer.current);
+    setPending(false);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // One finish per visit to the last question, whether it comes from the timer
+  // or from "See results" (useDashboard also refuses a second submission).
+  const finished = useRef(false);
+  useEffect(() => {
+    clearTimer();
+    finished.current = false;
+  }, [qi]);
 
   const isPicture = cur.kind === "picture";
   const isPairs = cur.kind === "pairs";
   const isLast = qi >= total - 1;
   const answered = resp[qi] !== undefined;
   const canFinish = isComplete(total, resp);
+  // Read when the timer fires, after the parent has stored the last answer.
+  const canFinishRef = useRef(canFinish);
+  useEffect(() => {
+    canFinishRef.current = canFinish;
+  });
 
+  const finish = () => {
+    if (finished.current) return;
+    finished.current = true;
+    nextRef.current();
+  };
   const advanceSoon = () => {
     clearTimer();
-    if (isLast) return; // the last question waits for "See results"
     const from = qi;
-    timer.current = window.setTimeout(() => {
-      if (currentQi.current === from) nextRef.current();
-    }, ANSWER_ADVANCE_MS);
+    setPending(true);
+    timer.current = window.setTimeout(
+      () => {
+        setPending(false);
+        if (currentQi.current !== from) return;
+        // The last answer opens the result by itself, but only once every
+        // question has an answer: a result is never scored from a gap.
+        if (isLast) {
+          if (canFinishRef.current) finish();
+        } else nextRef.current();
+      },
+      isLast ? FINISH_ADVANCE_MS : ANSWER_ADVANCE_MS,
+    );
   };
   const pickLikert = (v: number) => {
     if (qi !== currentQi.current) return;
@@ -116,6 +152,10 @@ export function TestView({
   };
 
   const doneCount = Math.min(total, qi + (answered ? 1 : 0));
+  // Next only where it helps: on a question answered earlier (after Back).
+  // A fresh answer moves on by itself.
+  const showNext = !isLast && answered && !pending;
+  const showBar = qi > 0 || showNext || isLast;
   const pct = total > 0 ? (doneCount / total) * 100 : 0;
 
   return (
@@ -160,7 +200,8 @@ export function TestView({
           >
             <div
               className={cn("h-full bg-plum-500", !reduceMotion && "transition-[width] duration-300")}
-              style={{ width: `${pct}%` }}
+              // A sliver at 0% so the bar reads as a bar from the first question.
+              style={{ width: `${Math.max(pct, 2)}%` }}
             />
           </div>
         </div>
@@ -213,7 +254,10 @@ export function TestView({
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
               transition={{ duration: reduceMotion ? 0 : 0.3 }}
-              className={cn("mt-6 outline-none", focusChrome && "max-md:mt-0")}
+              className={cn(
+                "mt-6 outline-none",
+                focusChrome && "max-md:mt-0 max-md:flex max-md:min-h-full max-md:flex-1 max-md:flex-col",
+              )}
             >
               {isPicture && cur.options && <PictureMode options={cur.options} onPick={onPickPicture} />}
               {isPairs && cur.pairs && (
@@ -226,6 +270,7 @@ export function TestView({
                   selected={resp[qi] as number | undefined}
                   onPick={pickLikert}
                   scale={cur.scale}
+                  anchorEnd={focusChrome}
                 />
               )}
             </motion.div>
@@ -235,7 +280,12 @@ export function TestView({
         {/* Back / Next. On phones this is a bar pinned to the bottom of the
             screen (the page nav is hidden during a test), clear of the home
             indicator. A single picture question submits on tap, so it has none. */}
-        {!isPicture && (
+        {isLast && pending && canFinish && (
+          <p role="status" className="sr-only">
+            Showing your results.
+          </p>
+        )}
+        {!isPicture && showBar && (
           <div
             className={cn(
               "mt-8 flex gap-3 border-t border-line/40 pt-4",
@@ -252,18 +302,23 @@ export function TestView({
             >
               Back
             </Button>
-            <Button
-              variant="primary"
-              onClick={() => {
-                clearTimer();
-                if (isLast && !canFinish) return;
-                onNextQuestion();
-              }}
-              disabled={!answered || (isLast && !canFinish)}
-              className={cn("ml-auto", focusChrome && "max-md:flex-[2]")}
-            >
-              {isLast ? "See results" : "Next"}
-            </Button>
+            {(showNext || isLast) && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  clearTimer();
+                  if (isLast) {
+                    if (canFinish) finish();
+                    return;
+                  }
+                  onNextQuestion();
+                }}
+                disabled={!answered || (isLast && !canFinish)}
+                className={cn("ml-auto", focusChrome && "max-md:flex-[2]")}
+              >
+                {isLast ? "See results" : "Next"}
+              </Button>
+            )}
           </div>
         )}
       </Card>

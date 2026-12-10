@@ -40,16 +40,38 @@ function view(opts: { low?: boolean; resultId?: string | null } = {}) {
 beforeEach(() => post.mockReset().mockResolvedValue({ data: {} }));
 
 describe('result screen', () => {
-  it('puts Save PDF and Done above everything but the headline, with no survey', () => {
+  it('leads with Done, keeps Save as PDF below the sections, with no survey', () => {
     view();
-    const save = screen.getByRole('button', { name: /save pdf/i });
     const done = screen.getByRole('button', { name: 'Done' });
+    const save = screen.getByRole('button', { name: /save as pdf/i });
     const sections = screen.getByRole('button', { name: 'Your dimensions' });
     // DOCUMENT_POSITION_FOLLOWING (4): the second node comes after the first.
-    expect(save.compareDocumentPosition(sections) & 4).toBeTruthy();
     expect(done.compareDocumentPosition(sections) & 4).toBeTruthy();
+    expect(sections.compareDocumentPosition(save) & 4).toBeTruthy();
+    expect(done.className).toMatch(/bg-plum-500/); // primary
+    expect(screen.queryByRole('button', { name: /^save pdf$/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/tell us the truth/i)).not.toBeInTheDocument();
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+  });
+
+  it('check-ins have no share card, so there is no Share card button', () => {
+    view();
+    expect(screen.queryByRole('button', { name: 'Share card' })).not.toBeInTheDocument();
+  });
+
+  it('a mood snapshot has no PDF at all', () => {
+    const mood = TESTS.mood;
+    render(
+      <MemoryRouter>
+        <ResultView
+          cur={mood}
+          data={{ resultId: 'r-2', kind: 'picture', pictureOption: mood.options![0] }}
+          accent="red" cardRef={{ current: null }} onRetake={() => {}} goTo={vi.fn()}
+        />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /pdf/i })).not.toBeInTheDocument();
   });
 
   it('opens the ranking and "What stood out" by default, and keeps the rest collapsed until opened', () => {
@@ -84,6 +106,22 @@ describe('result screen', () => {
       </MemoryRouter>,
     );
     expect(screen.getByRole('button', { name: 'Your 12 strengths' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('a shareable result leads with Share card, which opens the card row', () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    render(
+      <MemoryRouter>
+        <ResultView cur={strengths} data={{ kind: 'strengths', top: ['Curiosity', 'Humour'], scores: { Curiosity: 90, Humour: 40 } }}
+          accent="red" cardRef={{ current: null }} onRetake={() => {}} goTo={() => {}} />
+      </MemoryRouter>,
+    );
+    const share = screen.getByRole('button', { name: 'Share card' });
+    const done = screen.getByRole('button', { name: 'Done' });
+    expect(share.compareDocumentPosition(done) & 4).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Your card' })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(share);
+    expect(screen.getByRole('button', { name: 'Your card' })).toHaveAttribute('aria-expanded', 'true');
   });
 });
 
