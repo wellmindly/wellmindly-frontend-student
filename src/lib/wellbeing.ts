@@ -284,6 +284,15 @@ export function isCheckinResult(quizTitle?: string | null): boolean {
   return t.includes("check-in") || t.includes("phq") || t.includes("screening");
 }
 
+/** The timeline rows the check-in score line is drawn from. */
+export function chartableCheckins<T extends { quizTitle: string; score: number; maxScore: number }>(
+  timeline: T[] | null | undefined,
+): T[] {
+  return (timeline ?? []).filter(
+    (t) => isCheckinResult(t.quizTitle) && hasRealScore(t.quizTitle, t.score, t.maxScore),
+  );
+}
+
 /**
  * Which answer on the 0-3 frequency scale a 0-100 per-question value is:
  * 0 Not at all, 1 Several days, 2 More than half the days, 3 Nearly every day.

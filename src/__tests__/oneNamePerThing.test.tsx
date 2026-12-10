@@ -109,6 +109,20 @@ describe("My results", () => {
     expect(container.querySelector(".bg-plum-100 > div")).toBeNull();
   });
 
+  it("check-in scores over time sit in My results once there are two to join", () => {
+    const { rerender } = render(<AssessmentsTab {...tabProps} resultsData={results([point({})])} />);
+    expect(screen.queryByRole("heading", { name: "Check-in scores" })).not.toBeInTheDocument();
+    rerender(
+      <AssessmentsTab
+        {...tabProps}
+        resultsData={results([point({ id: "r0", date: "2026-11-20T10:00:00Z", score: 6, percentage: 40 }), point({})])}
+      />,
+    );
+    expect(screen.getByRole("heading", { name: "Check-in scores" })).toBeInTheDocument();
+    // Already in My results: no link back to itself.
+    expect(screen.queryByRole("button", { name: "My results" })).not.toBeInTheDocument();
+  });
+
   it("the report panel uses the same band strip", () => {
     render(<ReportScorePanels report={point({ score: 2, classification: "" })} />);
     expect(screen.getByRole("list", { name: /A steady couple of weeks/ })).toBeInTheDocument();

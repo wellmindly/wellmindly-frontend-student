@@ -122,7 +122,7 @@ test.describe("sign-in on a short phone (iPhone SE 375x667)", () => {
   }
 });
 
-/** Answers the five wellbeing check-in items. Each answer advances on its own after a short delay. */
+/** Answers the five wellbeing check-in items. Each answer advances on its own, and the last one opens the result. */
 async function answerWellbeingCheckin(page: Page, answers: string[]) {
   await page.goto("/dashboard?tab=phq9");
   await expect(page.getByText("Little interest or pleasure in doing things?")).toBeVisible();
@@ -130,7 +130,7 @@ async function answerWellbeingCheckin(page: Page, answers: string[]) {
     await page.getByRole("button", { name: answer, exact: true }).click();
     if (i < answers.length - 1) await expect(page.getByText(`Question ${i + 2} of ${answers.length}`)).toBeAttached();
   }
-  await page.getByRole("button", { name: "See results" }).click();
+  // No "See results" tap: the result opens by itself after the last answer.
 }
 
 test.describe("wellbeing check-in support floor", () => {

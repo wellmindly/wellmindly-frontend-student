@@ -3,6 +3,8 @@ import type { DailyCheckinRow } from "../types/student";
 
 /** Days shown on the mood line, today included. */
 export const TREND_DAYS = 28;
+/** The shorter window the chart opens on. */
+export const SHORT_TREND_DAYS = 14;
 /** Fewer check-ins than this and a pattern would be a guess. */
 export const MIN_CHECKINS_FOR_SUMMARY = 3;
 
@@ -54,6 +56,7 @@ export function buildMoodTrend(
   rows: DailyCheckinRow[],
   now: Date = new Date(),
   timeZone?: string,
+  windowDays: number = TREND_DAYS,
 ): MoodTrend {
   const fmt = keyFormatter(timeZone);
   const keyOf = (d: Date) => fmt.format(d);
@@ -70,7 +73,7 @@ export function buildMoodTrend(
 
   const [y, m, d] = keyOf(now).split("-").map(Number);
   const days: TrendDay[] = [];
-  for (let i = TREND_DAYS - 1; i >= 0; i--) {
+  for (let i = Math.max(7, windowDays) - 1; i >= 0; i--) {
     // Calendar arithmetic in UTC so DST never skips or repeats a day.
     const u = new Date(Date.UTC(y, m - 1, d - i, 12));
     const key = u.toISOString().slice(0, 10);
@@ -120,6 +123,7 @@ export function checkinRuns(days: TrendDay[]): { index: number; rating: number }
  */
 export function summarizeMood(trend: MoodTrend): string | null {
   if (trend.count < MIN_CHECKINS_FOR_SUMMARY) return null;
+  const span = windowPhrase(trend.days.length);
   const entries = MOODS.map((mood) => ({ label: mood.label, n: trend.tally[mood.rating] }));
   const top = Math.max(...entries.map((e) => e.n));
   const leaders = entries.filter((e) => e.n === top);
@@ -129,12 +133,69 @@ export function summarizeMood(trend: MoodTrend): string | null {
       names.length === 2
         ? `${names[0]} and ${names[1]}`
         : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-    return `${joined} showed up about equally often in the last 4 weeks.`;
+    return `${joined} showed up about equally often in ${span}.`;
   }
   const leader = leaders[0];
   return top * 2 > trend.count
-    ? `Most days in the last 4 weeks you felt ${leader.label}.`
-    : `${leader.label} was the mood you logged most in the last 4 weeks.`;
+    ? `Most days in ${span} you felt ${leader.label}.`
+    : `${leader.label} was the mood you logged most in ${span}.`;
+}
+
+/** "the last 4 weeks" for 28 days, "the last 2 weeks" for 14, else "the last N days". */
+export function windowPhrase(days: number): string {
+  return days % 7 === 0 ? `the last ${days / 7} weeks` : `the last ${days} days`;
+}
+
+export interface ChartPoint {
+  x: number;
+  y: number;
+}
+
+/**
+ * SVG path through the points as a monotone cubic (Fritsch-Carlson), the same
+ * curve as d3's curveMonotoneX: smooth, but it never overshoots a point, so the
+ * line cannot suggest a mood above Great or below Low. Points must be sorted by x.
+ */
+export function monotonePath(points: ChartPoint[]): string {
+  const n = points.length;
+  if (n === 0) return "";
+  const f = (v: number) => Math.round(v * 100) / 100;
+  if (n === 1) return `M ${f(points[0].x)} ${f(points[0].y)}`;
+  const dx: number[] = [];
+  const slope: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(points[i + 1].x - points[i].x);
+    slope.push(dx[i] === 0 ? 0 : (points[i + 1].y - points[i].y) / dx[i]);
+  }
+  const tangent: number[] = new Array(n);
+  tangent[0] = slope[0];
+  tangent[n - 1] = slope[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    tangent[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
+  }
+  for (let i = 0; i < n - 1; i++) {
+    if (slope[i] === 0) {
+      tangent[i] = 0;
+      tangent[i + 1] = 0;
+      continue;
+    }
+    const a = tangent[i] / slope[i];
+    const b = tangent[i + 1] / slope[i];
+    const h = a * a + b * b;
+    if (h > 9) {
+      const t = 3 / Math.sqrt(h);
+      tangent[i] = t * a * slope[i];
+      tangent[i + 1] = t * b * slope[i];
+    }
+  }
+  let d = `M ${f(points[0].x)} ${f(points[0].y)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p = points[i];
+    const q = points[i + 1];
+    const h = dx[i] / 3;
+    d += ` C ${f(p.x + h)} ${f(p.y + tangent[i] * h)} ${f(q.x - h)} ${f(q.y - tangent[i + 1] * h)} ${f(q.x)} ${f(q.y)}`;
+  }
+  return d;
 }
 
 /** "3.4" for display. */

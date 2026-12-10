@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
+import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
-import { TestView, ANSWER_ADVANCE_MS } from "../components/discover/TestView";
+// No exit animation: the next question mounts at once, as with reduced motion,
+// so a test can answer it. The auto-advance timing under test is unchanged.
+vi.mock("../components/ui/PresenceSwap", () => ({
+  PresenceSwap: ({ children }: { children: React.ReactNode }) => children,
+}));
+
+import { TestView, ANSWER_ADVANCE_MS, FINISH_ADVANCE_MS } from "../components/discover/TestView";
 import type { TestDef } from "../components/discover/types";
 
 const test3 = {
@@ -57,21 +64,33 @@ describe("TestView", () => {
     expect(p.onNextQuestion).not.toHaveBeenCalled();
   });
 
-  it("ends on an explicit See results button instead of submitting by itself", () => {
+  it("See results still works on its own for a completed test", () => {
     vi.useFakeTimers();
     const p = setup(2, [3, 3, 5]);
-    act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS * 2));
+    act(() => void vi.advanceTimersByTime(FINISH_ADVANCE_MS * 2));
     expect(p.onNextQuestion).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "See results" }));
     fireEvent.click(screen.getByRole("button", { name: "See results" }));
     expect(p.onNextQuestion).toHaveBeenCalledTimes(1);
   });
 
-  it("the last answer alone does not submit", () => {
+  it("the last answer never submits while an earlier question has no answer", () => {
     vi.useFakeTimers();
     const p = setup(2, [3, 3]);
     fireEvent.click(screen.getByRole("button", { name: "Agree" }));
-    act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS * 2));
+    act(() => void vi.advanceTimersByTime(FINISH_ADVANCE_MS * 2));
     expect(p.onNextQuestion).not.toHaveBeenCalled();
+  });
+
+  it("a fresh question shows no Next button: the answer moves on by itself", () => {
+    setup(1, [3]);
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+  });
+
+  it("a question answered before (after Back) offers Next", () => {
+    setup(1, [3, 4]);
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
   });
 
   it("closing asks first once there are answers, and has a Help link", () => {
@@ -144,5 +163,50 @@ describe("TestView double taps", () => {
     expect(isComplete(3, [4, undefined as unknown as number, 3])).toBe(false);
     expect(isComplete(3, [4, 3])).toBe(false);
     expect(isComplete(3, [4, 3, 1])).toBe(true);
+  });
+});
+
+describe("TestView last answer", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const answerAll = () => {
+    for (let i = 0; i < 2; i++) {
+      fireEvent.click(screen.getAllByRole("button", { name: "Agree" }).at(-1)!);
+      act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS));
+    }
+    fireEvent.click(screen.getAllByRole("button", { name: "Agree" }).at(-1)!);
+  };
+
+  it("opens the result by itself after a short pause, exactly once", () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<Harness onFinish={onFinish} />);
+    answerAll();
+    act(() => void vi.advanceTimersByTime(ANSWER_ADVANCE_MS));
+    expect(onFinish).not.toHaveBeenCalled(); // the choice gets a moment to register
+    act(() => void vi.advanceTimersByTime(FINISH_ADVANCE_MS));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0][0]).toEqual([4, 4, 4]);
+  });
+
+  it("See results during the pause submits once, not twice", () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<Harness onFinish={onFinish} />);
+    answerAll();
+    fireEvent.click(screen.getByRole("button", { name: "See results" }));
+    act(() => void vi.advanceTimersByTime(FINISH_ADVANCE_MS * 2));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it("Back during the pause cancels the submit", () => {
+    vi.useFakeTimers();
+    const onFinish = vi.fn();
+    render(<Harness onFinish={onFinish} />);
+    answerAll();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    act(() => void vi.advanceTimersByTime(FINISH_ADVANCE_MS * 2));
+    expect(onFinish).not.toHaveBeenCalled();
+    expect(screen.getByTestId("qi").textContent).toBe("1");
   });
 });

@@ -127,7 +127,7 @@ describe('Your summary', () => {
     post.mockResolvedValue(GOOD);
     strengths();
     await screen.findByText(SUMMARY);
-    fireEvent.click(screen.getByRole('button', { name: /save pdf/i }));
+    fireEvent.click(screen.getByRole('button', { name: /save (as )?pdf/i }));
     await waitFor(() => expect(downloadPdf).toHaveBeenCalledTimes(1));
     expect(downloadPdf.mock.calls[0][0]).toMatchObject({ aiSummary: SUMMARY, aiNoticing: ['Curiosity and kindness sit together.', 'Humour is lower.'] });
   });
@@ -136,7 +136,7 @@ describe('Your summary', () => {
     post.mockRejectedValue({ response: { status: 503 } });
     strengths('r-fail');
     await waitFor(() => expect(insightCalls()).toHaveLength(1));
-    fireEvent.click(screen.getByRole('button', { name: /save pdf/i }));
+    fireEvent.click(screen.getByRole('button', { name: /save (as )?pdf/i }));
     await waitFor(() => expect(downloadPdf).toHaveBeenCalledTimes(1));
     expect(downloadPdf.mock.calls[0][0].aiSummary).toBeUndefined();
   });
