@@ -97,6 +97,19 @@ describe('Sign in with Apple (iOS)', () => {
     expect(loginSuccess).not.toHaveBeenCalled();
   });
 
+  it('leaves out the native Google button on iOS builds without an iOS client ID', () => {
+    // The test build sets no VITE_GOOGLE_IOS_CLIENT_ID, like a local Xcode build.
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: /sign in with apple/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /sign in with google/i })).not.toBeInTheDocument();
+  });
+
+  it('keeps the native Google button on Android', () => {
+    platform.current = 'android';
+    render(<MemoryRouter><LoginPage /></MemoryRouter>);
+    expect(screen.getByRole('button', { name: /sign in with google/i })).toBeInTheDocument();
+  });
+
   it.each(['android', 'web'])('does not show the Apple button on %s', (p) => {
     platform.current = p;
     render(<MemoryRouter><LoginPage /></MemoryRouter>);

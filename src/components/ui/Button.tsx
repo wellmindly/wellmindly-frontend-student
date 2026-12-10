@@ -130,10 +130,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const isBlocked = disabled || loading;
 
-  // Every primary action taps back on device. Light impact, fired on activation
-  // (so it covers keyboard too) and only after the caller's own handler runs.
+  // Primary actions tap back on device (light impact, fired on activation so it
+  // covers keyboard too). Only primary: a buzz on every secondary, ghost and
+  // close button is noise, and the OS keeps haptics for moments that matter.
   const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
-    hapticTap();
+    if (variant === "primary") hapticTap();
     onClick?.(e);
   };
 
@@ -207,17 +208,13 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
     { variant = "ghost", size = "md", label, icon, round, className, type = "button", onClick, ...rest },
     ref,
   ) {
-    const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
-      hapticTap();
-      onClick?.(e);
-    };
     return (
       <button
         ref={ref}
         type={type}
         aria-label={label}
         title={label}
-        onClick={handleClick}
+        onClick={onClick}
         className={cn(
           buttonBase,
           VARIANTS[variant],

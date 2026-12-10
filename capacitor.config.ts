@@ -4,6 +4,14 @@ const config: CapacitorConfig = {
   appId: 'com.wellmindly.app',
   appName: 'WellMindly',
   webDir: 'dist',
+  // Brand paper behind the webview, so nothing flashes white between the
+  // splash and the first paint, or behind the keyboard while it animates.
+  backgroundColor: '#F7F9F7',
+  ios: {
+    // The page handles the notch and home indicator itself with
+    // env(safe-area-inset-*); the scroll view must not add its own inset.
+    contentInset: 'never',
+  },
   // Production talks only to https://api.wellmindly.com, so plain-HTTP and
   // mixed content stay off in the store build.
   server: {
@@ -38,12 +46,13 @@ const config: CapacitorConfig = {
       splashFullScreen: true,
       splashImmersive: false,
     },
-    // Edge-to-edge: transparent bar, dark icons for the light app surface. The
-    // app pads content with env(safe-area-inset-top) so nothing hides beneath it.
-    StatusBar: {
-      overlaysWebView: true,
+    // Capacitor core's SystemBars (there is no @capacitor/status-bar here):
+    // dark icons for the light app surface from the first frame, before
+    // initNativeShell() runs, and real inset values in --safe-area-inset-* on
+    // Android WebViews that misreport env(safe-area-inset-*).
+    SystemBars: {
+      insetsHandling: 'css',
       style: 'LIGHT',
-      backgroundColor: '#00000000',
     },
     // Resize the whole webview when the keyboard opens so inputs and the fixed
     // bottom nav stay above it.

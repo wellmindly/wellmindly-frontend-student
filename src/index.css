@@ -514,6 +514,18 @@ html.native .selectable * {
   -webkit-user-select: text;
   user-select: text;
 }
+/* Keyboard up (`keyboard-open`, set from the Capacitor Keyboard events). The
+   webview has already shrunk above the keys, so the home-indicator inset no
+   longer touches anything: drop it, or sheets and composers float a gap above
+   the keyboard. The phone tab bar steps aside like a native tab bar does, so
+   the field being typed in keeps the space. */
+:root.native.keyboard-open {
+  --safe-area-bottom: 0px;
+  --dock-offset: 0px;
+}
+html.native.keyboard-open nav[aria-label="Primary"] {
+  display: none;
+}
 
 /* Horizontal snap rails (coach carousels, mood pickers, chip rows). */
 @utility snap-rail {
