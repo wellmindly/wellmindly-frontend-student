@@ -741,13 +741,13 @@ export function useDashboard() {
 
       // Feedback is the reflection line on the Home hero plus this small toast.
       // It used to open a second blocking sheet with a "Got it" button.
-      toast("Check-in saved.", { tone: "success", duration: 2500 });
+      toast("Mood saved.", { tone: "success", duration: 2500 });
     } catch (err) {
       console.error("Failed to save daily check-in:", err);
       // The mood was shown optimistically. Leaving it there after the save
       // failed told the student "checked in" for a day the server never saw.
       setDailyMood(previousMood);
-      toast("We couldn't save your check-in. Check your connection and try again.", {
+      toast("We couldn't save your mood. Check your connection and try again.", {
         tone: "error",
       });
     }

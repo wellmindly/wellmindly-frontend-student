@@ -65,7 +65,7 @@ describe("Profile", () => {
 describe("navigation names", () => {
   it("uses the bottom-bar names everywhere and knows the profile tab", () => {
     expect(TAB_LABELS).toMatchObject({
-      overview: "Home", discover: "Quizzes", writemindly: "AI Bot", talkmindly: "Talk", sessionbooking: "Sessions",
+      overview: "Home", discover: "Quizzes", writemindly: "Write", talkmindly: "Talk", checkin: "Two-week check-in", sessionbooking: "Sessions",
     });
     expect(normalizeTab("profile")).toBe("profile");
   });

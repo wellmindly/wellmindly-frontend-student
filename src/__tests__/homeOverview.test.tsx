@@ -33,10 +33,12 @@ describe("pickNextAction", () => {
     expect(pickNextAction(1, latest(1), NOW)?.cta).toBe("Book a session");
   });
   it("offers the first check-in when there is none", () => {
-    expect(pickNextAction(4, null, NOW)?.title).toMatch(/2-minute check-in/);
+    expect(pickNextAction(4, null, NOW)?.title).toBe("Take the two-week check-in");
+    // The question count comes from the quiz, not from hand-typed copy.
+    expect(pickNextAction(4, null, NOW)?.support).toMatch(/^Six short questions/);
   });
   it("offers a refresh once the last check-in is over 14 days old", () => {
-    expect(pickNextAction(4, latest(20), NOW)?.title).toMatch(/fresh check-in/);
+    expect(pickNextAction(4, latest(20), NOW)?.title).toMatch(/fresh two-week check-in/);
   });
   it("shows nothing when nothing is due, never an 'up to date' card", () => {
     expect(pickNextAction(4, latest(2), NOW)).toBeNull();

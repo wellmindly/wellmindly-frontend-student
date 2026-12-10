@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { Card, Button } from "../../ui";
 import { ClipboardList, CalendarCheck } from "lucide-react";
-import { formatRelative } from "../../../lib/format";
+import { capitalize, countWord, formatRelative } from "../../../lib/format";
+import { TESTS } from "../../discover/types";
+import { TAB_LABELS } from "../navLabels";
 import type { LatestResult } from "../../../types/student";
 import { useNow } from "../../../hooks/useNow";
 
@@ -14,6 +16,9 @@ export interface NextStepProps {
 
 // Suggest a fresh check-in after 14 days so the trend stays current.
 const STALE_AFTER_DAYS = 14;
+
+// Counted from the quiz itself, so the copy cannot drift from the questions.
+const CHECKIN_QUESTIONS = countWord(TESTS.checkin.items?.length ?? 0);
 
 export interface NextAction {
   title: string;
@@ -45,8 +50,8 @@ export function pickNextAction(
   if (latestResult === null) {
     return {
       kind: "checkin",
-      title: "Take the 2-minute check-in",
-      support: "Six short questions. It gives your trends something to follow.",
+      title: `Take the ${TAB_LABELS.checkin.toLowerCase()}`,
+      support: `${capitalize(CHECKIN_QUESTIONS)} short questions, about two minutes. It gives your trends something to follow.`,
       cta: "Start",
     };
   }
@@ -54,8 +59,8 @@ export function pickNextAction(
   if (age > STALE_AFTER_DAYS * 864e5) {
     return {
       kind: "checkin",
-      title: "Time for a fresh check-in?",
-      support: `Your last one was ${formatRelative(latestResult.date)}. Two minutes, six questions.`,
+      title: `Time for a fresh ${TAB_LABELS.checkin.toLowerCase()}?`,
+      support: `Your last result was ${formatRelative(latestResult.date)}. Two minutes, ${CHECKIN_QUESTIONS} questions.`,
       cta: "Start",
     };
   }

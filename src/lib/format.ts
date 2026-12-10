@@ -79,3 +79,15 @@ export function formatRating(value: number | null | undefined): string | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
   return value.toFixed(1);
 }
+
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** "six" for 6, "12" for 12. For copy like "six short questions", built from real counts. */
+export function countWord(n: number): string {
+  return Number.isInteger(n) && n >= 0 && n < COUNT_WORDS.length ? COUNT_WORDS[n] : String(n);
+}
+
+/** "Sleep" for "sleep". Dimension keys arrive in whatever case they were stored in. */
+export function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

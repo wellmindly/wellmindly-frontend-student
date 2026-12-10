@@ -5,10 +5,10 @@
  */
 export const TAB_LABELS: Record<string, string> = {
   overview: "Home",
-  checkin: "Check-in",
+  checkin: "Two-week check-in",
   assessments: "My results",
   discover: "Quizzes",
-  writemindly: "AI Bot",
+  writemindly: "Write",
   talkmindly: "Talk",
   sessionbooking: "Sessions",
   profile: "Profile",

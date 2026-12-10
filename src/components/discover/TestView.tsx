@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, LifeBuoy, X } from "lucide-react";
 import { Button, Card, ConfirmSheet, IconButton, PresenceSwap, ProgressBar } from "../ui";
 import { cn } from "../../lib/cn";
+import { displayQuizTitle } from "../../lib/wellbeing";
 import type { TestDef, PictureOption } from "./types";
 import { PictureMode } from "./PictureMode";
 import { PairMode } from "./PairMode";
@@ -130,7 +131,7 @@ export function TestView({
             <IconButton label="Close test" size="sm" variant="ghost" icon={<X />} onClick={requestClose} />
             <div className="min-w-0 flex-1 text-center">
               <p className="truncate text-2xs font-bold uppercase leading-tight tracking-[0.12em] text-ink-600">
-                {cur.title}
+                {displayQuizTitle(cur.title)}
               </p>
               {total > 1 && (
                 <p className="text-sm font-semibold leading-tight text-ink-900">
@@ -190,7 +191,7 @@ export function TestView({
           )}
         >
           <div className={cn(focusChrome && "max-md:hidden")}>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-600">{cur.title}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-600">{displayQuizTitle(cur.title)}</p>
             <ProgressBar
               className="mt-4"
               tone={cur.tone}

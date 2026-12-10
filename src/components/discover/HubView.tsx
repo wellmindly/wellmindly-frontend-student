@@ -1,6 +1,7 @@
 import { Check, ChevronRight } from "lucide-react";
 import { Chip } from "../ui";
 import { cn } from "../../lib/cn";
+import { displayQuizTitle } from "../../lib/wellbeing";
 import { DiscoverIcon } from "./DiscoverIcon";
 import { TESTS, DISCOVER_TEST_ORDER, HUB_TAGLINE, loadAll } from "./types";
 
@@ -85,7 +86,7 @@ export function HubView({ startTest, goTo, as = "h1", doneIds, lastResults }: Hu
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-display text-base font-semibold leading-snug text-ink">
-                    {t.title}
+                    {displayQuizTitle(t.title)}
                   </span>
                   <span className="mt-0.5 flex items-center gap-2 text-xs font-medium text-ink-soft">
                     <span>{testDuration(t.tag)}</span>

@@ -94,7 +94,7 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
         </div>
         <div className={rowBase}>
           <span className="min-w-0 flex-1">
-            <span className="block font-semibold text-ink-900">WriteMindly (AI Bot)</span>
+            <span className="block font-semibold text-ink-900">WriteMindly (Write)</span>
             <span className="block text-xs text-ink-500">
               {aiOn
                 ? "You've allowed your messages to be sent to our AI provider."

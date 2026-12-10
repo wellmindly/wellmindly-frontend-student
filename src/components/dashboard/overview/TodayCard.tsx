@@ -48,7 +48,7 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
         <Card padding="sm" className="sm:p-6">
           <ErrorState
             className="py-4"
-            title="We couldn't load today's check-in"
+            title="We couldn't load today's mood"
             onRetry={onRetry}
           />
         </Card>
@@ -97,9 +97,14 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
         ) : (
           <div>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 id="today-heading" className="text-base font-bold text-ink-900">
-                How are you feeling?
-              </h2>
+              <div>
+                {/* "Daily mood" is this feature's one name (toast, drawer, week strip);
+                    "check-in" belongs to the two-week quiz. */}
+                <p className="text-2xs font-bold uppercase tracking-[0.12em] text-ink-500">Daily mood</p>
+                <h2 id="today-heading" className="text-base font-bold text-ink-900">
+                  How are you feeling?
+                </h2>
+              </div>
               {editing && (
                 <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>
                   Cancel

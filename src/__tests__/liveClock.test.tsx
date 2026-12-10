@@ -85,11 +85,11 @@ describe('NextStep follows the clock', () => {
     const { container } = render(<NextStep {...props} latestResult={result(13.99)} />);
     expect(container).toBeEmptyDOMElement();
     act(() => { vi.advanceTimersByTime(30 * min); });
-    expect(screen.getByText(/time for a fresh check-in/i)).toBeInTheDocument();
+    expect(screen.getByText(/time for a fresh two-week check-in/i)).toBeInTheDocument();
   });
 
   it('prompts for a first check-in when there is no result', () => {
     render(<NextStep {...props} latestResult={null} />);
-    expect(screen.getByText(/take the 2-minute check-in/i)).toBeInTheDocument();
+    expect(screen.getByText(/take the two-week check-in/i)).toBeInTheDocument();
   });
 });

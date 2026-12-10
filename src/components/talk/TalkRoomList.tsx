@@ -4,6 +4,7 @@ import { getAvatarEmoji } from "./types";
 import { EmptyState, ErrorState } from "../ui";
 import type { TalkActivityItem } from "../../lib/talkActivity";
 import { TalkReplyActivity } from "./TalkReplyActivity";
+import { TAB_LABELS } from "../dashboard/navLabels";
 
 interface TalkRoomListProps {
   profile: TalkProfile | null;
@@ -34,8 +35,9 @@ export function TalkRoomList({
   return (
     <div className="mx-auto max-w-2xl space-y-4 text-left animate-fade-in">
       <header className="border-b border-ink-200/70 pb-3">
-        <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">TalkMindly</h2>
-        <p className="mt-1 text-sm leading-relaxed text-ink-500">Notes from other students. Read them, or add one of your own.</p>
+        {/* Same name as the nav tab; the brand name sits in the subtitle. */}
+        <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">{TAB_LABELS.talkmindly}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink-500">TalkMindly · anonymous notes from other students. Read them, or add one of your own.</p>
         {profile?.talkNickname && (
           <p className="mt-2 flex items-center gap-1.5 text-xs text-ink-500">
             <span aria-hidden="true" className="text-base leading-none">

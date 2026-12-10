@@ -1,19 +1,22 @@
 import { motion } from "framer-motion";
+import { ClipboardList, ChevronRight, Sparkles } from "lucide-react";
 import {
-  ClipboardList,
-  Activity,
-  ChevronRight,
-  Sparkles,
-} from "lucide-react";
-import {
+  bandForResult,
   displayQuizTitle,
   displayClassification,
   hasRealScore,
   displayMaxScore,
+  isWellbeingCheckin,
 } from "../../lib/wellbeing";
+import { countWord, formatDayMonth } from "../../lib/format";
 import type { ResultsData, TimelinePoint } from "../../types/student";
-import { Button, EmptyState, ErrorState, SkeletonCard } from "../ui";
+import { ActionCard, Button, Card, EmptyState, ErrorState, SkeletonCard } from "../ui";
 import type { LoadStatus } from "../../lib/loadStatus";
+import { TESTS } from "../discover/types";
+import { BandStrip } from "./report/BandStrip";
+
+// Counted from the quiz, so "five-question" cannot drift from the questions.
+const WELLBEING_QUESTIONS = countWord(TESTS.phq9.items?.length ?? 0);
 
 interface AssessmentsTabProps {
   resultsData: ResultsData | null;
@@ -58,23 +61,18 @@ export function AssessmentsTab({
   );
 
   const pct = showLatestScore ? latestScore / latestMaxScore : 0;
+  // Wellbeing check-in: a higher total means more hard days, so it gets the
+  // band strip instead of a bar that fills up as things get heavier.
+  const latestIsWellbeing = isWellbeingCheckin(latestResult?.quizTitle);
 
 
   return (
     <div className="space-y-8 animate-fade-in">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h2 className="font-display text-2xl font-semibold text-ink-900 sm:text-3xl">My results</h2>
-          <p className="mt-1 text-sm text-ink-500">Your recent check-ins and quizzes.</p>
-        </div>
-        <Button
-          variant="primary"
-          size="md"
-          leadingIcon={<Activity className="h-4 w-4" />}
-          onClick={onStartScreening}
-        >
-          Start the check-in
-        </Button>
+      {/* One way in to the Wellbeing check-in: the empty state below (and Home's
+          next step). The header button duplicated it. */}
+      <div className="mb-6">
+        <h2 className="font-display text-2xl font-semibold text-ink-900 sm:text-3xl">My results</h2>
+        <p className="mt-1 text-sm text-ink-500">Your recent check-ins and quizzes.</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -95,7 +93,7 @@ export function AssessmentsTab({
             <EmptyState
               icon={<ClipboardList className="h-8 w-8" />}
               title="No check-ins yet"
-              description="Take the five-question wellbeing check-in to start tracking how your weeks are going. It's a reflection tool, not a diagnosis."
+              description={`Take the ${WELLBEING_QUESTIONS}-question wellbeing check-in to start tracking how your weeks are going. It's a reflection tool, not a diagnosis.`}
               action={{ label: "Take the wellbeing check-in", onClick: onStartScreening }}
             />
           ) : (
@@ -119,7 +117,13 @@ export function AssessmentsTab({
                     latestScore
                   )}
                 </p>
-                {showLatestScore && (
+                {showLatestScore && latestIsWellbeing && (
+                  <BandStrip
+                    className="mt-5"
+                    band={bandForResult(latestScore, resultsData.latestResult.classification)}
+                  />
+                )}
+                {showLatestScore && !latestIsWellbeing && (
                   <div className="mt-5">
                     <div className="flex items-baseline justify-between text-sm">
                       <span className="text-ink-600">Score</span>
@@ -145,23 +149,14 @@ export function AssessmentsTab({
             </>
           )}
 
-          {/* Quiz Results History List */}
-          {resultsStatus === "ready" && (
-          <div className="rounded-3xl border border-ink-200/70 bg-card p-5 shadow-sm sm:p-7">
-            <h2 className="mb-4 font-display text-lg font-semibold text-ink-900">History</h2>
-
-            {!resultsData || !resultsData.timeline || resultsData.timeline.length === 0 ? (
-              <EmptyState
-                size="sm"
-                title="Nothing here yet"
-                // This list renders resultsData.timeline, the server's history.
-                // Signed-in quizzes are posted to the same endpoint
-                // (useDashboard submitDiscoverToBackend) and appear here too, so
-                // the old pointer to a browser-only "My collection" was wrong.
-                description="Your completed check-ins and quizzes will show up here."
-              />
-            ) : (
-              (() => {
+          {/* History: a plain list of tappable rows, no card around them, and
+              no section at all until there is something in it. */}
+          {resultsStatus === "ready" && resultsData?.timeline && resultsData.timeline.length > 0 && (
+            <section aria-labelledby="history-heading">
+              <h3 id="history-heading" className="mb-3 font-display text-lg font-semibold text-ink-900">
+                History
+              </h3>
+              {(() => {
                 const itemsPerPage = 5;
                 const reversedTimeline = [...resultsData.timeline].reverse();
                 const totalPages = Math.ceil(reversedTimeline.length / itemsPerPage);
@@ -172,69 +167,54 @@ export function AssessmentsTab({
                 );
 
                 return (
-                  <div className="space-y-4">
-                    <div className="space-y-4">
+                  <>
+                    <ul className="space-y-2">
                       {paginatedTimeline.map((report) => {
-                        const dateStr = new Date(report.date).toLocaleDateString(undefined, {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        });
                         // Same reason as the card above: the unscored quizzes in
                         // this history print a placeholder over a denominator
                         // that was never theirs.
-                        const showScore = hasRealScore(
-                          report.quizTitle,
-                          report.score,
-                          displayMaxScore(report.quizTitle, report.maxScore)
-                        );
+                        const max = displayMaxScore(report.quizTitle, report.maxScore);
+                        const showScore = hasRealScore(report.quizTitle, report.score, max);
                         return (
-                          <button
-                            key={report.id}
-                            onClick={() => setSelectedReport(report)}
-                            className="w-full flex items-center justify-between text-left p-5 bg-paper-2 hover:bg-ink-100/70 border border-ink-100 hover:border-plum/20 rounded-2xl transition-all cursor-pointer group focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-plum-500/12 focus-visible:border-plum-400"
-                          >
-                            <div className="flex items-center gap-4">
-                              <div className="h-10 w-10 bg-plum/10 text-plum rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform">
+                          <li key={report.id}>
+                            <ActionCard
+                              padding="sm"
+                              onClick={() => setSelectedReport(report)}
+                              className="group flex items-center gap-3.5"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-plum-100 text-plum-600"
+                              >
                                 <ClipboardList className="h-5 w-5" />
-                              </div>
-                              <div>
-                                <h4 className="font-bold text-ink-800 leading-snug group-hover:text-plum transition-colors">
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate font-semibold leading-snug text-ink-900">
                                   {displayQuizTitle(report.quizTitle)}
-                                </h4>
-                                <p className="text-xs text-ink-500 font-medium mt-1">
-                                  Completed on {dateStr} ·{" "}
-                                  <span className="font-semibold text-ink-500">
-                                    {displayClassification(
-                                      report.quizTitle,
-                                      report.classification,
-                                      report.score
-                                    )}
-                                  </span>
-                                </p>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
+                                </span>
+                                <span className="mt-0.5 block truncate text-xs text-ink-500">
+                                  {formatDayMonth(report.date)} ·{" "}
+                                  {displayClassification(report.quizTitle, report.classification, report.score)}
+                                </span>
+                              </span>
                               {showScore && (
-                                <div className="text-right">
-                                  <span className="text-lg font-black text-ink-800">
-                                    {report.score}
-                                  </span>
-                                  <span className="text-xs text-ink-500 font-bold">
-                                    /{displayMaxScore(report.quizTitle, report.maxScore)}
-                                  </span>
-                                </div>
+                                <span className="shrink-0 text-right">
+                                  <span className="text-base font-bold text-ink-800">{report.score}</span>
+                                  <span className="text-xs font-semibold text-ink-500">/{max}</span>
+                                </span>
                               )}
-                              <ChevronRight className="h-4 w-4 text-ink-500 group-hover:translate-x-0.5 transition-transform" />
-                            </div>
-                          </button>
+                              <ChevronRight
+                                className="h-4 w-4 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                                aria-hidden="true"
+                              />
+                            </ActionCard>
+                          </li>
                         );
                       })}
-                    </div>
+                    </ul>
 
-                    {/* Pagination Controls */}
                     {totalPages > 1 && (
-                      <div className="flex items-center justify-between border-t border-ink-100 pt-6 mt-6">
+                      <div className="mt-4 flex items-center justify-between">
                         <Button
                           variant="secondary"
                           size="sm"
@@ -256,37 +236,32 @@ export function AssessmentsTab({
                         </Button>
                       </div>
                     )}
-                  </div>
+                  </>
                 );
-              })()
-            )}
-          </div>
+              })()}
+            </section>
           )}
         </div>
 
-        {/* Recommended Actions Sidebar - more quizzes */}
-        <div className="space-y-6">
-          <div className="bg-gradient-to-br from-plum to-plum-400 rounded-3xl p-8 shadow-md text-plum-50 relative overflow-hidden border border-plum-50/10">
-            {/* Ambient glow */}
-            <div className="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-plum-50/10 blur-xl pointer-events-none" />
-            <div className="relative z-10">
-              <h3 className="text-xl font-black mb-4 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-gold-300" /> More quizzes
-              </h3>
-              <p className="text-plum-50/90 text-sm font-medium mb-6 leading-relaxed">
-                Deepen your insights! Explore interactive tests on signature strengths, core values,
-                and what matters most to you.
-              </p>
-              <Button
-                variant="secondary"
-                fullWidth
-                trailingIcon={<ChevronRight className="h-4 w-4" />}
-                onClick={onExploreDiscover}
-              >
-                Browse quizzes
-              </Button>
-            </div>
-          </div>
+        {/* More quizzes: a normal card in the app's voice, not a gradient banner. */}
+        <div>
+          <Card padding="md">
+            <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-ink-900">
+              <Sparkles className="h-5 w-5 text-plum-500" aria-hidden="true" /> More quizzes
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-600">
+              Strengths, values and personality. Two minutes each.
+            </p>
+            <Button
+              variant="secondary"
+              fullWidth
+              className="mt-4"
+              trailingIcon={<ChevronRight className="h-4 w-4" />}
+              onClick={onExploreDiscover}
+            >
+              Browse quizzes
+            </Button>
+          </Card>
         </div>
       </div>
     </div>
