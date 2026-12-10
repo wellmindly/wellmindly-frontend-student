@@ -1,6 +1,6 @@
 import { Clock } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { ErrorState, Skeleton } from "../ui";
+import { Button, ErrorState, Skeleton } from "../ui";
 import { formatClock, localHour } from "./time";
 import type { SlotOption } from "./types";
 
@@ -27,6 +27,17 @@ export interface SlotGridProps {
   onSelectSlot: (slot: SlotOption) => void;
   /** True when the student narrowed to one counselor, so "any counselor" copy is wrong. */
   filtered: boolean;
+  /** What the rest of the visible range holds, once the chosen day has nothing free. */
+  emptyRange?: {
+    checking: boolean;
+    rangeDays: number;
+    /** The counselor the times are narrowed to, or null for anyone. */
+    counselorName: string | null;
+    nextDay: { label: string; onGo: () => void } | null;
+    /** Nothing free on any day in the range (for this counselor, when narrowed). */
+    rangeEmpty: boolean;
+    onAnyCounselor?: () => void;
+  };
 }
 
 const PARTS = [
@@ -43,6 +54,7 @@ export function SlotGrid({
   selectedSlot,
   onSelectSlot,
   filtered,
+  emptyRange,
 }: SlotGridProps) {
   const shown = slots.filter((s) => s.unavailableReason !== "SLOT_IN_THE_PAST");
   const openCount = shown.filter((s) => s.counselorIds.length > 0).length;
@@ -77,15 +89,47 @@ export function SlotGrid({
   }
 
   if (openCount === 0) {
+    const weeks = emptyRange ? Math.round(emptyRange.rangeDays / 7) : 2;
+    const span = `the next ${weeks} weeks`;
+    const whole = emptyRange?.rangeEmpty;
     return (
-      <div className="space-y-1 rounded-2xl border border-ink-200/80 bg-paper p-6 text-center">
+      <div
+        className="space-y-2 rounded-2xl border border-ink-200/80 bg-paper p-6 text-center"
+        aria-live="polite"
+      >
         <Clock className="mx-auto h-6 w-6 text-ink-400" aria-hidden="true" />
-        <p className="text-xs font-semibold text-ink-700">Nothing free on this date</p>
-        <p className="text-2xs text-ink-500">
-          {filtered
-            ? "Try another date, or choose Any counselor."
-            : "Pick another date from the row above."}
+        <p className="text-sm font-semibold text-ink-800">
+          {whole
+            ? emptyRange?.counselorName
+              ? `${emptyRange.counselorName} has no open times in ${span}`
+              : `No open times in ${span}`
+            : "Nothing free on this date"}
         </p>
+        <p className="text-xs text-ink-600">
+          {whole
+            ? emptyRange?.counselorName
+              ? emptyRange.onAnyCounselor
+                ? "Other counselors have times. Choose Any counselor, or pick another counselor above."
+                : "Try another counselor above."
+              : "New times appear as counselors add them. Check again in a few days."
+            : emptyRange?.checking
+              ? "Looking for the next free date…"
+              : emptyRange?.nextDay
+                ? `The next free date is ${emptyRange.nextDay.label}.`
+                : filtered
+                  ? "Try another date, or choose Any counselor."
+                  : "Pick another date from the row above."}
+        </p>
+        {!whole && emptyRange?.nextDay && (
+          <Button variant="secondary" size="sm" className="mt-1" onClick={emptyRange.nextDay.onGo}>
+            Show {emptyRange.nextDay.label}
+          </Button>
+        )}
+        {whole && emptyRange?.onAnyCounselor && (
+          <Button variant="secondary" size="sm" className="mt-1" onClick={emptyRange.onAnyCounselor}>
+            Any counselor
+          </Button>
+        )}
       </div>
     );
   }

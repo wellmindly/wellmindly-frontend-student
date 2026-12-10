@@ -1,6 +1,7 @@
 import { Star } from "lucide-react";
 import { Sheet, Button, Avatar } from "../ui";
 import type { Counselor } from "./types";
+import { counselorInitials } from "./names";
 import { formatRating } from "../../lib/format";
 
 /* ============================================================================
@@ -54,7 +55,7 @@ export function CounselorBioModal({
             <Avatar
               src={counselor.avatarUrl}
               name={counselor.name}
-              initials={counselor.name.trim()[0]?.toUpperCase() ?? "?"}
+              initials={counselorInitials(counselor.name)}
               size="lg"
               className="h-16 w-16 rounded-2xl"
             />

@@ -42,17 +42,19 @@ describe('MySessionsList follows the clock', () => {
   it('opens the join link without a re-render from elsewhere', () => {
     renderList(sessionAt(15));
     expect(screen.queryByText('Join')).not.toBeInTheDocument();
-    expect(screen.getByText(/join opens 10 minutes before/i)).toBeInTheDocument();
+    // A real button from the start, disabled and saying when it opens.
+    expect(screen.getByRole('button', { name: /^Join at / })).toBeDisabled();
     act(() => { vi.advanceTimersByTime(6 * min); });
     expect(screen.getByText('Join')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Join at / })).not.toBeInTheDocument();
   });
 
-  it('swaps Join for Feedback once the session is over', () => {
+  it('swaps Join for Rate session once the session is over', () => {
     renderList(sessionAt(-20));
     expect(screen.getByText('Join')).toBeInTheDocument();
-    expect(screen.queryByText('Feedback')).not.toBeInTheDocument();
+    expect(screen.queryByText('Rate session')).not.toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(40 * min); });
-    expect(screen.getByText('Feedback')).toBeInTheDocument();
+    expect(screen.getByText('Rate session')).toBeInTheDocument();
     act(() => { vi.advanceTimersByTime(30 * min); });
     expect(screen.queryByText('Join')).not.toBeInTheDocument();
   });
@@ -64,13 +66,13 @@ describe('MySessionsList without a meeting link', () => {
     expect(screen.getByText('Link not ready yet')).toBeInTheDocument();
     expect(screen.queryByText('Join')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.queryByText(/join opens 10 minutes before/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Join at / })).not.toBeInTheDocument();
   });
 
-  it('keeps the usual note before the window opens', () => {
+  it('keeps the disabled "Join at" button before the window opens', () => {
     renderList({ ...sessionAt(60), meetingLink: null as unknown as string });
     expect(screen.queryByText('Link not ready yet')).not.toBeInTheDocument();
-    expect(screen.getByText(/join opens 10 minutes before/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Join at / })).toBeDisabled();
   });
 });
 

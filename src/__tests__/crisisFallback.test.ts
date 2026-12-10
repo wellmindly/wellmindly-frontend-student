@@ -5,6 +5,14 @@ import { FALLBACK_HOTLINES } from "../components/crisis/fallbackHotlines";
 const AVAILABLE = ["England", "India", "United States"];
 
 describe("guessCountry", () => {
+  it("opens on Ecuador for Ecuador's time zones, mainland and Galápagos", () => {
+    const withEcuador = ["Ecuador", "United States", "India"];
+    expect(guessCountry(withEcuador, "America/Guayaquil", "en-US")).toEqual({ country: "Ecuador", listed: true });
+    expect(guessCountry(withEcuador, "Pacific/Galapagos", "en-US")).toEqual({ country: "Ecuador", listed: true });
+    // Other zones are unchanged.
+    expect(guessCountry(withEcuador, "America/New_York", "es-EC")).toEqual({ country: "United States", listed: true });
+  });
+
   it("uses the timezone first", () => {
     expect(guessCountry(AVAILABLE, "Asia/Kolkata", "en-US")).toEqual({ country: "India", listed: true });
     expect(guessCountry(AVAILABLE, "Europe/London", "en-US")).toEqual({ country: "England", listed: true });

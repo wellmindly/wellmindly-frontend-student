@@ -28,6 +28,8 @@ const TIMEZONE_REGION: Record<string, string> = {
   "Europe/Paris": "FR", "Europe/Berlin": "DE", "Europe/Madrid": "ES", "Europe/Rome": "IT", "Europe/Amsterdam": "NL",
   "Europe/Dublin": "IE", "Europe/Istanbul": "TR", "Europe/Moscow": "RU",
   "America/Sao_Paulo": "BR", "America/Mexico_City": "MX", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO",
+  // Ecuador: mainland and the Galápagos, so a phone there opens on Ecuador's helplines.
+  "America/Guayaquil": "EC", "Pacific/Galapagos": "EC",
 };
 
 /**

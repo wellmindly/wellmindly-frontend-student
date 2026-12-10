@@ -2,6 +2,7 @@ import { Users } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Avatar, Skeleton } from "../ui";
 import type { Counselor } from "./types";
+import { counselorFirstName, counselorInitials } from "./names";
 
 /* ============================================================================
    CounselorRow
@@ -20,9 +21,6 @@ export interface CounselorRowProps {
   loading?: boolean;
 }
 
-function firstName(name: string) {
-  return name.trim().split(/\s+/)[0] || name;
-}
 
 export function CounselorRow({ counselors, selectedId, onSelect, loading = false }: CounselorRowProps) {
   if (loading) {
@@ -89,7 +87,7 @@ export function CounselorRow({ counselors, selectedId, onSelect, loading = false
             className={item(selected)}
           >
             <span className={cn("flex", ring(selected))}>
-              <Avatar src={c.avatarUrl} name={c.name} size="sm" />
+              <Avatar src={c.avatarUrl} name={c.name} initials={counselorInitials(c.name)} size="sm" />
             </span>
             <span
               className={cn(
@@ -97,7 +95,7 @@ export function CounselorRow({ counselors, selectedId, onSelect, loading = false
                 selected ? "font-bold text-ink-900" : "font-medium text-ink-600",
               )}
             >
-              {firstName(c.name)}
+              {counselorFirstName(c.name)}
             </span>
           </button>
         );

@@ -5,6 +5,7 @@ import type { Counselor, Slot, SlotOption, SlotUnavailableReason, BookedSession 
 import { CounselorRow } from "./CounselorRow";
 import { DateStrip } from "./DateStrip";
 import { SlotGrid } from "./SlotGrid";
+import { nextOpenDay, useRangeAvailability } from "./rangeAvailability";
 import { BookingBar } from "./BookingBar";
 import { ConfirmBookingSheet } from "./ConfirmBookingSheet";
 import { MySessionsList } from "./MySessionsList";
@@ -296,6 +297,22 @@ export function CounselorBookingView() {
       .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
   }, [rawSlots, counselorFilter]);
 
+  /* The chosen day has nothing free: look across the whole visible range, so the
+     empty state can point at the next free date, or say plainly that there is
+     nothing for two weeks instead of leaving a blank grid to click through. */
+  const dayIsos = useMemo(() => days.map((d) => d.iso), [days]);
+  const dayHasNothing =
+    isUniversityStudent && !loadingSlots && !slotsError && !slotOptions.some((s) => s.counselorIds.length > 0);
+  const range = useRangeAvailability(dayIsos, dayHasNothing, slotsVersion);
+  const pickDate = (d: string) => {
+    setSelectedDate(d);
+    setSelectedSlot(null);
+    setPickedCounselorId(null);
+    setBookingError(null);
+  };
+  const nextDay = range.avail ? nextOpenDay(range.avail, dayIsos, selectedDate, counselorFilter) : null;
+  const anyoneInRange = range.avail ? [...range.avail.values()].some((set) => set.size > 0) : false;
+
   // A slot chosen before a filter change or a refresh can stop being bookable.
   // Drop it rather than letting the student submit something the server will reject.
   useEffect(() => {
@@ -541,16 +558,7 @@ export function CounselorBookingView() {
                 <p className="px-1 text-2xs font-bold uppercase tracking-wide text-ink-500">
                   {selectedMonth}
                 </p>
-                <DateStrip
-                  days={days}
-                  selectedDate={selectedDate}
-                  onSelectDate={(d) => {
-                    setSelectedDate(d);
-                    setSelectedSlot(null);
-                    setPickedCounselorId(null);
-                    setBookingError(null);
-                  }}
-                />
+                <DateStrip days={days} selectedDate={selectedDate} onSelectDate={pickDate} />
               </div>
 
               <p className="px-1 text-2xs text-ink-500">
@@ -573,6 +581,20 @@ export function CounselorBookingView() {
                   setBookingError(null);
                 }}
                 filtered={counselorFilter !== null}
+                emptyRange={{
+                  checking: range.checking,
+                  rangeDays: DAYS_AHEAD,
+                  counselorName: filteredCounselor?.name ?? null,
+                  nextDay: nextDay
+                    ? {
+                        label: days.find((d) => d.iso === nextDay)?.fullLabel ?? nextDay,
+                        onGo: () => pickDate(nextDay),
+                      }
+                    : null,
+                  rangeEmpty: !!range.avail && !nextDay,
+                  onAnyCounselor:
+                    counselorFilter !== null && anyoneInRange ? () => setCounselorFilter(null) : undefined,
+                }}
               />
             </section>
           )}
