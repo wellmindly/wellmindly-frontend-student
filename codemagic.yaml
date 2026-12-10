@@ -60,7 +60,7 @@ workflows:
       - name: Set build number
         # Codemagic's per-workflow counter (monotonic, so every upload is accepted).
         # VERSIONING_SYSTEM=apple-generic is set in the pbxproj so agvtool works.
-        # The marketing version (1.0.10) comes from MARKETING_VERSION in the pbxproj.
+        # The marketing version (1.0.11) comes from MARKETING_VERSION in the pbxproj.
         script: |
           cd ios/App
           agvtool new-version -all "$BUILD_NUMBER"
