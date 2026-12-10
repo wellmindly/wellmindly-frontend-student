@@ -142,7 +142,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         p("We keep your personal information for as long as your account is active and for as long as needed to provide the Service. When you delete content or your account, we delete or anonymise the associated personal data within 30 days, except where we must retain it to comply with the law, resolve disputes, or enforce our agreements, and except in the safety case below."),
         ul([
-          "Safety exception: if you delete a TalkMindly post that was flagged as a possible risk to your safety, we hide it from you and other students, but keep it and its replies for up to 90 days so our team can reach out to you. It is then deleted. If you delete your account, the post is deleted with it.",
+          "Safety exception: if you delete a TalkMindly post that was flagged as a possible risk to your safety, it is hidden straight away from you and from other students. Our safety team can still see the post and its replies for up to 90 days, so they can check on your safety. After 90 days it is removed. If you delete your account, the post is deleted with your account.",
           "Account deletion removes your account and the personal data linked to it.",
           "Security audit-log entries are kept, without the link to your account.",
           "Encrypted database backups are kept for up to 7 days, so deleted data can remain in a backup for that long.",
