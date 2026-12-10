@@ -44,16 +44,16 @@ export function CoachingSection({
           With a human
         </span>
         <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-ink-900 text-balance">
-          Book a coach when you want to talk.
+          Book a counselor when you want to talk.
         </h2>
         <p className="text-base text-ink-600 max-w-2xl text-pretty mt-3 mx-auto">
-          When you'd rather talk it through, book a confidential session with a trained student coach.
+          When you'd rather talk it through, book a confidential session with a trained student counselor.
         </p>
       </motion.div>
 
       {error ? (
         <ErrorState
-          title="We couldn't load coaches"
+          title="We couldn't load counselors"
           description="Check your connection and try again."
           onRetry={onRetry}
           className="my-8"
@@ -67,7 +67,7 @@ export function CoachingSection({
       ) : coaches.length === 0 ? (
         <EmptyState
           icon={<Users className="h-6 w-6" aria-hidden="true" />}
-          title="No coaches available"
+          title="No counselors available"
           description="Please check back later or explore other support options."
           className="my-8"
         />
@@ -76,7 +76,7 @@ export function CoachingSection({
       )}
 
       <p className="text-xs text-ink-600 text-center max-w-2xl mx-auto mt-8 leading-relaxed">
-        Our coaches are trained peer mentors focused on emotional balance, stress relief, and academic coping. Professional counseling guidance is provided whenever specialized support is needed.
+        Our counselors are trained peer mentors focused on emotional balance, stress relief, and academic coping. Professional counseling guidance is provided whenever specialized support is needed.
       </p>
     </section>
   );
@@ -132,7 +132,7 @@ function CoachCarousel({
             onClick={() => handleScroll("left")}
             disabled={!canScrollLeft}
             className="w-11 h-11 rounded-full border border-ink-200 bg-card/90 backdrop-blur-sm text-ink-700 flex items-center justify-center hover:bg-ink-100 hover:text-ink-900 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-plum-500 cursor-pointer"
-            aria-label="Previous coaches"
+            aria-label="Previous counselors"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -141,7 +141,7 @@ function CoachCarousel({
             onClick={() => handleScroll("right")}
             disabled={!canScrollRight}
             className="w-11 h-11 rounded-full border border-ink-200 bg-card/90 backdrop-blur-sm text-ink-700 flex items-center justify-center hover:bg-ink-100 hover:text-ink-900 disabled:opacity-30 disabled:cursor-not-allowed transition-all shadow-sm focus-visible:outline-2 focus-visible:outline-plum-500 cursor-pointer"
-            aria-label="Next coaches"
+            aria-label="Next counselors"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>

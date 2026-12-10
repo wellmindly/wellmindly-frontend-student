@@ -118,7 +118,7 @@ export async function downloadSampleReport(): Promise<void> {
   doc.text("64%", 185, 183);
 
   // Moderate Risk: 24%
-  doc.text("Moderate Tiers (Surfacing Peer Coaching Sessions)", 15, 196);
+  doc.text("Moderate Tiers (Surfacing Peer Counseling Sessions)", 15, 196);
   doc.setFillColor(254, 243, 199);
   doc.rect(15, 199, 180, 4, "F");
   doc.setFillColor(245, 158, 11);

@@ -58,7 +58,7 @@ export function CoachBookingModal({
         <div className="min-w-0">
           <p className="font-bold text-plum-900">University students only for now</p>
           <p className="text-2xs text-plum-700 leading-relaxed mt-0.5">
-            1-on-1 human coaching is currently open to university students. Not in uni?{" "}
+            1-on-1 human counseling is currently open to university students. Not in uni?{" "}
             {onOpenEligibility && (
               <button
                 type="button"
