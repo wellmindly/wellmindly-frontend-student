@@ -83,14 +83,17 @@ const backHandlers: BackHandler[] = [];
 /* Open overlays that are not registered handlers: every Sheet (and so every
    modal built on it), the cookie settings dialog and the public-site menu. They
    all close on Escape already, so back sends them an Escape instead of each one
-   wiring up its own listener. Returns true when something was open. */
+   wiring up its own listener. Returns true only when something actually closed:
+   a dialog that ignores Escape leaves the event un-prevented, and back then
+   goes on to navigate as usual instead of being swallowed. */
 export function closeTopOverlay(doc: Document = document): boolean {
   const dialogs = doc.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]');
   if (dialogs.length > 0) {
     const top = dialogs[dialogs.length - 1];
     const target = top.contains(doc.activeElement) ? (doc.activeElement as HTMLElement) : top;
-    target.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }));
-    return true;
+    const escape = new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true });
+    target.dispatchEvent(escape);
+    if (escape.defaultPrevented) return true;
   }
   const menuToggle = doc.querySelector<HTMLElement>('[aria-controls="landing-mobile-nav"][aria-expanded="true"]');
   if (menuToggle) {

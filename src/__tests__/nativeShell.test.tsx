@@ -105,6 +105,18 @@ describe('native shell', () => {
     expect(h.exitApp).toHaveBeenCalledTimes(1);
   });
 
+  it('back is not swallowed by a dialog that ignores Escape', () => {
+    initNativeShell();
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    document.body.appendChild(dialog);
+    expect(closeTopOverlay()).toBe(false);
+    h.listeners.backButton({ canGoBack: false });
+    expect(h.exitApp).toHaveBeenCalledTimes(1);
+    dialog.remove();
+  });
+
   it('back closes the public-site menu', () => {
     const toggle = document.createElement('button');
     toggle.setAttribute('aria-controls', 'landing-mobile-nav');
