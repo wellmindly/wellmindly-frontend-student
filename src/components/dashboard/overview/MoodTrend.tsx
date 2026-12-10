@@ -45,14 +45,11 @@ export function MoodTrend({
   const n = trend.days.length;
   const xFor = (i: number) => (i / (n - 1)) * VB_W;
   // Days with a check-in only. Consecutive days are joined by a smooth line;
-  // a gap is bridged by a faint dashed line so a missing day never reads as a reading.
+  // the line breaks at a day with no check-in, so nothing is drawn for a day
+  // the student did not log. A lone day between gaps is a dot on its own.
   const runs = checkinRuns(trend.days).map((run) =>
     run.map((p) => ({ index: p.index, x: xFor(p.index), y: yFor(p.rating) })),
   );
-  const bridges = runs.slice(1).map((run, k) => {
-    const from = runs[k][runs[k].length - 1];
-    return { key: `${from.index}-${run[0].index}`, from, to: run[0] };
-  });
   const summary = summarizeMood(trend);
   const logged = trend.days.filter((d) => d.rating != null);
   const step = Math.round((n - 1) / 3);
@@ -140,20 +137,6 @@ export function MoodTrend({
                           vectorEffect="non-scaling-stroke"
                           className={r === 1 ? "stroke-ink-300" : "stroke-ink-100"}
                           strokeWidth="1"
-                        />
-                      ))}
-                      {bridges.map((b) => (
-                        <line
-                          key={b.key}
-                          x1={b.from.x}
-                          y1={b.from.y}
-                          x2={b.to.x}
-                          y2={b.to.y}
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeDasharray="4 5"
-                          vectorEffect="non-scaling-stroke"
-                          className="text-plum-300"
                         />
                       ))}
                       {runs
