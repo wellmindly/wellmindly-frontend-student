@@ -93,6 +93,11 @@ describe("My results", () => {
     fireEvent.click(screen.getByRole("button", { name: /Browse quizzes/ }));
     expect(tabProps.onExploreDiscover).toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Start the check-in" })).not.toBeInTheDocument();
+    // A student with results can still retake the Wellbeing check-in, from one place.
+    const retake = screen.getAllByRole("button", { name: "Take the wellbeing check-in" });
+    expect(retake).toHaveLength(1);
+    fireEvent.click(retake[0]);
+    expect(tabProps.onStartScreening).toHaveBeenCalled();
   });
 
   it("a Wellbeing check-in result shows its band, not a bar that fills as things get heavier", () => {

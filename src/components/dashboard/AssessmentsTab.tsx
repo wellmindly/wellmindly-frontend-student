@@ -68,8 +68,8 @@ export function AssessmentsTab({
 
   return (
     <div className="space-y-8 animate-fade-in">
-      {/* One way in to the Wellbeing check-in: the empty state below (and Home's
-          next step). The header button duplicated it. */}
+      {/* One way in to the Wellbeing check-in at a time: the empty state, or the
+          latest-result card once there is one. The header button duplicated them. */}
       <div className="mb-6">
         <h2 className="font-display text-2xl font-semibold text-ink-900 sm:text-3xl">My results</h2>
         <p className="mt-1 text-sm text-ink-500">Your recent check-ins and quizzes.</p>
@@ -145,6 +145,11 @@ export function AssessmentsTab({
                 <p className="mt-4 text-xs leading-relaxed text-ink-500">
                   A reflection, not a diagnosis. Tap any result below to open it.
                 </p>
+                {/* Retaking lives here once there is a result; before that the
+                    empty state is the way in. */}
+                <Button variant="secondary" size="sm" className="mt-4" onClick={onStartScreening}>
+                  Take the wellbeing check-in
+                </Button>
               </div>
             </>
           )}
