@@ -40,7 +40,7 @@ const ul = (items: string[]): LegalBlock => ({ kind: "ul", items });
 export const PRIVACY_POLICY: LegalDoc = {
   title: "Privacy Policy",
   tagline: "What we collect, why, and the control you have over it.",
-  updated: "December 1, 2026",
+  updated: "December 11, 2026",
   intro: [
     "WellMindly is a warm, private space for students to check in with how they feel, reflect, connect with peers, and book support. This policy explains what personal information we collect, how we use and protect it, and the choices and rights you have. We've tried to write it in plain language.",
     "This policy applies to the WellMindly student web app, Android app and iOS app (together, the \"Service\"), operated by WellMindly, founded by Runita Marwah (\"WellMindly\", \"we\", \"us\"). If you do not agree with this policy, please do not use the Service.",
@@ -84,7 +84,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       blocks: [
         p("Where data-protection law requires a legal basis (for example, the EU/UK GDPR, UAE PDPL, India's DPDP Act, or Australia's Privacy Act), we rely on:"),
         ul([
-          "Your consent — for sensitive wellbeing data such as mood check-ins, assessment responses, and journal entries. You can withdraw consent at any time by deleting the content or your account (see Section 8).",
+          "Your consent — for sensitive wellbeing data such as mood check-ins, assessment responses, and journal entries. You can withdraw consent at any time by deleting the content or your account (see Section 8, and the safety exception in Section 7).",
           "Performance of a contract — to provide the features you ask us for, such as your account, bookings, and peer spaces.",
           "Our legitimate interests — to keep the Service secure, prevent abuse, and improve how it works, balanced against your rights.",
           "Legal obligation — where we must process data to comply with the law.",
@@ -140,8 +140,9 @@ export const PRIVACY_POLICY: LegalDoc = {
       id: "retention",
       heading: "7. How long we keep your information",
       blocks: [
-        p("We keep your personal information for as long as your account is active and for as long as needed to provide the Service. When you delete content or your account, we delete or anonymise the associated personal data within 30 days, except where we must retain it to comply with the law, resolve disputes, or enforce our agreements."),
+        p("We keep your personal information for as long as your account is active and for as long as needed to provide the Service. When you delete content or your account, we delete or anonymise the associated personal data within 30 days, except where we must retain it to comply with the law, resolve disputes, or enforce our agreements, and except in the safety case below."),
         ul([
+          "Safety exception: if you delete a TalkMindly post that was flagged as a possible risk to your safety, we hide it from you and other students, but keep it and its replies for up to 90 days so our team can reach out to you. It is then deleted. If you delete your account, the post is deleted with it.",
           "Account deletion removes your account and the personal data linked to it.",
           "Security audit-log entries are kept, without the link to your account.",
           "Encrypted database backups are kept for up to 7 days, so deleted data can remain in a backup for that long.",
