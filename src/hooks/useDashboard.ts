@@ -82,10 +82,22 @@ export function useDashboard() {
    * setActiveTab and by the back/forward sync effect, so a URL change and a
    * click end up in exactly the same state.
    */
+  // A quiz started from outside the Quizzes tab (Home's "For today"). Held
+  // until the URL has caught up, because the URL-sync effect below re-applies
+  // "discover" once navigate() lands, which would otherwise reset to the hub.
+  const pendingTestRef = useRef<string | null>(null);
+
   const applyTab = useCallback((tab: string) => {
     if (tab === "checkin" || tab === "phq9") {
       _setActiveTab(tab === "checkin" ? "checkin" : "discover");
       setCurDiscoverId(tab);
+      setDiscoverQi(0);
+      setDiscoverResp([]);
+      setDiscoverResultData(null);
+      setDiscoverView("test");
+    } else if (tab === "discover" && pendingTestRef.current) {
+      _setActiveTab("discover");
+      setCurDiscoverId(pendingTestRef.current);
       setDiscoverQi(0);
       setDiscoverResp([]);
       setDiscoverResultData(null);
@@ -120,7 +132,17 @@ export function useDashboard() {
   const urlTab = normalizeTab(rawUrlTab);
   useEffect(() => {
     if (urlTab !== activeTab) applyTab(rawUrlTab ?? "overview");
+    else if (urlTab === "discover") pendingTestRef.current = null;
   }, [urlTab, rawUrlTab, activeTab, applyTab]);
+
+  /** Opens a quiz straight from another tab, e.g. Home's "Next quiz" row. */
+  const openDiscoverTest = useCallback(
+    (id: string) => {
+      pendingTestRef.current = id;
+      setActiveTab("discover");
+    },
+    [setActiveTab],
+  );
 
   const [greeting] = useState(() => {
     const hour = new Date().getHours();
@@ -739,9 +761,9 @@ export function useDashboard() {
       await api.post("/students/me/daily-checkin", checkinBody(rating));
       fetchCheckins();
 
-      // Feedback is the reflection line on the Home hero plus this small toast.
-      // It used to open a second blocking sheet with a "Got it" button.
-      toast("Mood saved.", { tone: "success", duration: 2500 });
+      // Feedback happens in place: the face moves into the Today card, the
+      // reflection line appears and today's dot fills in the week strip. A
+      // success toast on top of that covered the strip, so there is none.
     } catch (err) {
       console.error("Failed to save daily check-in:", err);
       // The mood was shown optimistically. Leaving it there after the save
@@ -805,6 +827,7 @@ export function useDashboard() {
     discoverResp,
     discoverResultData,
     startDiscoverTest,
+    openDiscoverTest,
     finishDiscoverTest,
     answerDiscoverLikert,
     answerDiscoverPair,

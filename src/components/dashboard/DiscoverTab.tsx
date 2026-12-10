@@ -1,7 +1,7 @@
 import { HubView } from "../discover/HubView";
 import { TestView, isComplete } from "../discover/TestView";
 import { ResultView } from "../discover/ResultView";
-import { TESTS, HUB_TAGLINE } from "../discover/types";
+import { TESTS, HUB_TAGLINE, completedTestIds } from "../discover/types";
 import type { PictureOption } from "../discover/types";
 import type { DiscoverResultData } from "../../hooks/useDashboard";
 import type { RefObject } from "react";
@@ -67,10 +67,7 @@ export function DiscoverTab({
 
   // Completed tests come from the server's history, matched on title the same
   // way useDashboard reopens a result from it.
-  const doneTitles = new Set<string>(
-    (resultsData?.timeline ?? []).map((r: { quizTitle?: string }) => r.quizTitle),
-  );
-  const doneIds = new Set(Object.keys(TESTS).filter((id) => doneTitles.has(TESTS[id].title)));
+  const doneIds = completedTestIds(resultsData?.timeline);
   // Latest result per test, from the same history (the timeline is newest-last
   // or newest-first depending on the caller, so compare dates rather than assume).
   const lastResults: Record<string, string> = {};

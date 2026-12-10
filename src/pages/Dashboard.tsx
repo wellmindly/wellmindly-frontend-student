@@ -7,6 +7,7 @@ import { DashboardLayout } from "../components/dashboard/DashboardLayout";
 import { OverviewTab } from "../components/dashboard/OverviewTab";
 import { ProfileTab } from "../components/dashboard/ProfileTab";
 import { TAB_LABELS } from "../components/dashboard/navLabels";
+import { recallRoomName, rememberPendingNote, rememberRoom } from "../components/talk/roomMemory";
 
 
 
@@ -84,6 +85,20 @@ export function Dashboard() {
             resultsStatus={db.resultsStatus}
             onRetry={db.retryHome}
             timeZone={storedTimeZone(db.user)}
+            shelf={{
+              talkActivity: talkActivity.items,
+              lastRoomName: recallRoomName(),
+              onOpenWrite: config.enableWriteMindly ? () => openFeature("writemindly") : undefined,
+              onOpenTalk: (item) => {
+                // Talk reopens the remembered room and, with a pending note, that note.
+                if (item) {
+                  rememberRoom(item.roomId, item.roomName);
+                  rememberPendingNote(item.noteId);
+                }
+                openFeature("talkmindly");
+              },
+              onStartQuiz: db.openDiscoverTest,
+            }}
           />
         )}
 

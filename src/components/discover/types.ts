@@ -300,6 +300,21 @@ const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven"
 /** "Five short tests", from the list the hub really shows. */
 export const HUB_TAGLINE = `${COUNT_WORDS[DISCOVER_TEST_ORDER.length] ?? DISCOVER_TEST_ORDER.length} short tests, private to you. Never a diagnosis.`;
 
+/** "2 min" from a tag like "Strengths · 2 min". */
+export function testDuration(tag?: string): string {
+  const part = tag?.split("·").pop()?.trim();
+  return part && /\d/.test(part) ? part : "~2 min";
+}
+
+/**
+ * Tests the student has finished, from the server's history, matched on the
+ * stored title (the same way the Quizzes hub and useDashboard match them).
+ */
+export function completedTestIds(timeline: ReadonlyArray<{ quizTitle?: string }> | null | undefined): Set<string> {
+  const titles = new Set((timeline ?? []).map((r) => r.quizTitle));
+  return new Set(Object.keys(TESTS).filter((id) => titles.has(TESTS[id].title)));
+}
+
 // ─── Storage ─────────────────────────────────────────────────────
 export function loadAll(): Record<string, SavedResult[]> {
   try { const v = localStorage.getItem(STORAGE_KEY); return v ? JSON.parse(v) : {}; } catch { return {}; }

@@ -66,9 +66,9 @@ export const MOODS: readonly MoodLevel[] = [
     text: "text-rose-700",
     affirmation: {
       emoji: "💜", // guard-ignore
-      title: "Gentle Reminder",
+      title: "A hard day",
       message:
-        "It's okay to have tough days. Remember to take gentle breaths and reach out to campus resources or someone you trust.",
+        "That sounds like a hard day. You don't have to fix it right now. Help is one tap away if you need it.",
     },
   },
   {
@@ -82,9 +82,9 @@ export const MOODS: readonly MoodLevel[] = [
     text: "text-coral-700",
     affirmation: {
       emoji: "🌿", // guard-ignore
-      title: "Self-Care Moment",
+      title: "A low day",
       message:
-        "Be gentle with yourself today. Taking a short break, walking in nature, or listening to a favorite song might help ease things.",
+        "Low days happen. Something small, like water, a short walk or one song, can take the edge off.",
     },
   },
   {
@@ -98,8 +98,8 @@ export const MOODS: readonly MoodLevel[] = [
     text: "text-gold-800",
     affirmation: {
       emoji: "🌱", // guard-ignore
-      title: "Steady & Balanced",
-      message: "A steady, balanced day. Keep taking it one step at a time!",
+      title: "An okay day",
+      message: "An okay day counts. Take the next hour as it comes.",
     },
   },
   {
@@ -113,15 +113,14 @@ export const MOODS: readonly MoodLevel[] = [
     text: "text-sage-700",
     affirmation: {
       emoji: "☀️", // guard-ignore
-      title: "Bright Energy",
-      message:
-        "Keep riding this positive wave. Try sharing some of your good energy with a friend or colleague today.",
+      title: "A good day",
+      message: "Nice. If you can, share some of it with a friend today.",
     },
   },
   {
     rating: 5,
     label: "Great",
-    summary: "Thriving",
+    summary: "Really good",
     dot: "bg-teal-500",
     color: "var(--color-teal-500)",
     soft: "bg-teal-50",
@@ -129,9 +128,8 @@ export const MOODS: readonly MoodLevel[] = [
     text: "text-teal-700",
     affirmation: {
       emoji: "🎉", // guard-ignore
-      title: "Thriving & Strong",
-      message:
-        "Your light is shining bright today. Celebrate this moment and keep doing what makes you thrive!",
+      title: "A great day",
+      message: "Good to hear. Notice what helped today so you can come back to it.",
     },
   },
 ] as const;

@@ -3,7 +3,7 @@ import { Chip } from "../ui";
 import { cn } from "../../lib/cn";
 import { displayQuizTitle } from "../../lib/wellbeing";
 import { DiscoverIcon } from "./DiscoverIcon";
-import { TESTS, DISCOVER_TEST_ORDER, HUB_TAGLINE, loadAll } from "./types";
+import { TESTS, DISCOVER_TEST_ORDER, HUB_TAGLINE, loadAll, testDuration } from "./types";
 
 interface HubViewProps {
   startTest: (id: string) => void;
@@ -26,10 +26,7 @@ interface HubViewProps {
 }
 
 /** "Self-check · 2 min" -> "2 min". Falls back to the same ballpark the old cards promised. */
-export function testDuration(tag?: string): string {
-  const part = tag?.split("·").pop()?.trim();
-  return part && /\d/.test(part) ? part : "~2 min";
-}
+export { testDuration } from "./types";
 
 /** A result label worth printing on a row: short, and not a raw enum. */
 export function cleanResultLabel(label?: string | null): string | null {
