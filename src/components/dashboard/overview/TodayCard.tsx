@@ -97,7 +97,11 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
               </Button>
             </div>
 
-            <MoodReflection rating={currentMood.rating} className="mt-3" />
+            {/* With no success toast, this is what a screen reader hears after a tap. */}
+            <div role="status" aria-live="polite">
+              <span className="sr-only">Mood saved: {currentMood.label}.</span>
+              <MoodReflection rating={currentMood.rating} className="mt-3" />
+            </div>
           </div>
         ) : (
           <div>

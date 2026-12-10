@@ -30,7 +30,7 @@ export interface OverviewTabProps {
   /** Account time zone for the mood trend; omitted means the device zone. */
   timeZone?: string;
   /** The "For today" shelf. Omitted: no shelf (the shelf needs somewhere to send the student). */
-  shelf?: Omit<TodayShelfProps, "doneIds" | "className">;
+  shelf?: Omit<TodayShelfProps, "doneIds" | "className" | "onBookSession">;
 }
 
 const TRENDS_ID = "home-trends";
@@ -82,6 +82,12 @@ export function OverviewTab({
     historicalCheckins.length === 0 &&
     !(resultsData?.timeline?.length);
   const doneIds = completedTestIds(resultsData?.timeline);
+  // On a low day NextStep already leads with booking; the shelf does not repeat it.
+  const shelfProps = shelf && {
+    ...shelf,
+    doneIds,
+    onBookSession: dailyMood !== null && dailyMood <= 2 ? undefined : onBookSession,
+  };
   // The shelf needs to know what is already done before it suggests a quiz.
   const shelfReady = shelf && resultsStatus === "ready";
   // Tailwind's lg. One shelf in the DOM, placed by width: under the faces on
@@ -126,7 +132,7 @@ export function OverviewTab({
         )}
         {/* Under the faces so the mood tap stays the hero. On large screens it
             moves to the right column under the week strip instead. */}
-        {shelfReady && !(wide && weekShown) && <TodayShelf {...shelf} doneIds={doneIds} />}
+        {shelfReady && shelfProps && !(wide && weekShown) && <TodayShelf {...shelfProps} />}
       </div>
 
       {/* When the whole API is down one message is enough: the Today card already
@@ -142,7 +148,7 @@ export function OverviewTab({
           onRetry={onRetry}
           todayRating={dailyMood}
         />
-        {shelfReady && wide && <TodayShelf {...shelf} doneIds={doneIds} className="mt-6" />}
+        {shelfReady && shelfProps && wide && <TodayShelf {...shelfProps} className="mt-6" />}
       </div>
       )}
 

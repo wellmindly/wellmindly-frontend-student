@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 
 describe("TodayShelf", () => {
-  it("offers Write, Talk and the next untaken quiz, at most three rows", () => {
+  it("offers Write, Talk and the next untaken quiz", () => {
     const h = handlers();
     render(<TodayShelf doneIds={new Set(["mood"])} {...h} />);
     const rows = screen.getAllByRole("button");
@@ -46,6 +46,14 @@ describe("TodayShelf", () => {
     expect(h.onStartQuiz).toHaveBeenCalledWith("strengths");
     fireEvent.click(screen.getByText("Write it out"));
     expect(h.onOpenWrite).toHaveBeenCalled();
+  });
+
+  it("adds a counselor row when booking is offered, and never more than four rows", () => {
+    const book = vi.fn();
+    render(<TodayShelf doneIds={new Set()} talkActivity={[reply]} {...handlers()} onBookSession={book} />);
+    expect(screen.getAllByRole("button")).toHaveLength(4);
+    fireEvent.click(screen.getByText("Talk to a counselor"));
+    expect(book).toHaveBeenCalled();
   });
 
   it("names the room the student was last in", () => {
@@ -141,9 +149,16 @@ describe("Home first run", () => {
     expect(screen.queryByRole("heading", { name: "Start here" })).toBeNull();
   });
 
-  it("renders the shelf when given somewhere to send the student", () => {
+  it("renders the shelf, with booking, when given somewhere to send the student", () => {
     wrap(<OverviewTab {...base} dailyMood={3} historicalCheckins={[]} shelf={handlers()} />);
     expect(screen.getByRole("heading", { name: "For today" })).toBeInTheDocument();
+    expect(screen.getByText("Talk to a counselor")).toBeInTheDocument();
+  });
+
+  it("on a low day the shelf leaves booking to the next-step card", () => {
+    wrap(<OverviewTab {...base} dailyMood={2} historicalCheckins={[]} shelf={handlers()} />);
+    expect(screen.queryByText("Talk to a counselor")).toBeNull();
+    expect(screen.getByRole("button", { name: "Book a session" })).toBeInTheDocument();
   });
 });
 
@@ -168,5 +183,19 @@ describe("mood reflection copy", () => {
       const text = `${m.affirmation.title} ${m.affirmation.message} ${m.summary}`;
       expect(text).not.toMatch(/!|colleague|thriv/i);
     }
+  });
+});
+
+describe("save announcement", () => {
+  it("the Today summary is a polite live region that names the saved mood", async () => {
+    const { TodayCard } = await import("../components/dashboard/overview/TodayCard");
+    render(
+      <MemoryRouter>
+        <TodayCard dailyMood={4} onDailyCheckin={() => {}} />
+      </MemoryRouter>,
+    );
+    const status = screen.getByRole("status");
+    expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status).toHaveTextContent("Mood saved: Good.");
   });
 });

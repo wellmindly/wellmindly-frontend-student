@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrainCircuit, ChevronRight, MessageSquare, MessageSquareReply, Sparkles } from "lucide-react";
+import { BrainCircuit, CalendarCheck, ChevronRight, MessageSquare, MessageSquareReply, Sparkles } from "lucide-react";
 import { ActionCard } from "../../ui";
 import { cn } from "../../../lib/cn";
 import { DISCOVER_TEST_ORDER, TESTS, testDuration } from "../../discover/types";
@@ -17,6 +17,8 @@ export interface TodayShelfProps {
   /** Opens Talk; with an item, at that note. */
   onOpenTalk: (item?: TalkActivityItem) => void;
   onStartQuiz: (id: string) => void;
+  /** Omitted: no counselor row (e.g. when Home's next step already offers booking). */
+  onBookSession?: () => void;
   className?: string;
 }
 
@@ -29,13 +31,16 @@ interface ShelfRow {
   onClick: () => void;
 }
 
+/** Enough to fill the first visit without turning Home into a menu. */
+const MAX_ROWS = 4;
+
 /** First quiz in hub order the student has not taken, or null when all are done. */
 export function nextQuizId(doneIds: ReadonlySet<string>): string | null {
   return DISCOVER_TEST_ORDER.find((id) => TESTS[id] && !doneIds.has(id)) ?? null;
 }
 
 /**
- * "For today": up to three small things to do after the mood tap, built only
+ * "For today": up to four small things to do after the mood tap, built only
  * from what the app already knows. No streaks, no counts to keep up, no
  * invented content: a row with nothing real behind it is not drawn.
  */
@@ -46,6 +51,7 @@ export function TodayShelf({
   onOpenWrite,
   onOpenTalk,
   onStartQuiz,
+  onBookSession,
   className,
 }: TodayShelfProps) {
   const rows: ShelfRow[] = [];
@@ -98,7 +104,18 @@ export function TodayShelf({
     });
   }
 
-  const shown = rows.slice(0, 3);
+  if (onBookSession) {
+    rows.push({
+      key: "book",
+      title: "Talk to a counselor",
+      support: "Book a private session. You get a meeting link once it's confirmed.",
+      icon: <CalendarCheck className="h-5 w-5" />,
+      tint: "bg-sage-100 text-sage-700",
+      onClick: onBookSession,
+    });
+  }
+
+  const shown = rows.slice(0, MAX_ROWS);
   if (!shown.length) return null;
 
   return (
