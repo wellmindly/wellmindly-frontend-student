@@ -331,13 +331,15 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             </button>
           </div>
 
-          {/* Phones: Profile sits next to Help (Help stays the one coloured control). */}
+          {/* Profile at every width; Sign out lives in Profile and the menu, not in
+              the main slot of the header. On phones it sits next to Help (Help stays
+              the one coloured control); wider screens have the helpline strip above. */}
           <button
             type="button"
             onClick={() => handleNav("profile")}
             aria-label="Profile"
             aria-current={activeTab === "profile" ? "page" : undefined}
-            className="ml-auto flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 md:hidden"
+            className="ml-auto flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
           >
             <Avatar name={`${props.firstName} ${props.lastName}`} initials={props.initials} size="sm" />
           </button>
@@ -357,18 +359,6 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             Help
           </Link>
 
-          <button
-            type="button"
-            onClick={props.logout}
-            className={cn(
-              "ml-2 hidden items-center gap-2 rounded-full md:ml-auto border border-ink-200 bg-card px-5 py-2.5",
-              "text-sm font-semibold text-ink-700 transition-colors hover:border-ink-300 hover:bg-ink-50",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 sm:flex",
-            )}
-          >
-            Sign out
-            <LogOut className="h-4 w-4 text-ink-400" />
-          </button>
         </header>
         </div>
 

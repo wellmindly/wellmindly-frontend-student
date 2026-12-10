@@ -48,4 +48,14 @@ export const FALLBACK_HOTLINES: CrisisHotline[] = [
     category: "Crisis & Suicide Support",
     country: "England",
   },
+  {
+    id: "fallback-ec-msp-171",
+    name: "Línea de Apoyo Emocional (MSP)",
+    description:
+      "Free emotional support and crisis line run by Ecuador's Ministerio de Salud Pública (MSP). Call 171 and choose option 6. In Spanish.",
+    phone: "171",
+    website: "",
+    category: "Crisis & Suicide Support",
+    country: "Ecuador",
+  },
 ];

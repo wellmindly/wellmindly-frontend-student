@@ -92,6 +92,39 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('CounselorBookingView', () => {
+  it('a counselor with nothing in the whole two weeks gets a plain empty state, not a blank grid', async () => {
+    // Daniel (c2) has no bookable time on any day; Asha (c1) only on 5 June.
+    get.mockImplementation((url: string) => {
+      if (url.startsWith('/v1/students/counselors/slots')) {
+        const date = new URL(url, 'http://x').searchParams.get('date')!;
+        const open = date === '2026-06-05';
+        return Promise.resolve({
+          data: {
+            success: true,
+            data: counselors.map((c) => ({
+              id: c.id,
+              slots: [{ startTime: `${date}T08:00:00.000Z`, endTime: `${date}T09:00:00.000Z`, counselorId: c.id, isAvailable: open && c.id === 'c1' }],
+            })),
+          },
+        });
+      }
+      if (url === '/v1/students/counselors') return Promise.resolve({ data: { success: true, data: counselors } });
+      if (url === '/v1/students/sessions/me') return Promise.resolve({ data: { success: true, data: [] } });
+      return Promise.reject(new Error('unmocked ' + url));
+    });
+    renderView();
+
+    // Any counselor: today is empty, so it points at the next free date.
+    const show = await screen.findByRole('button', { name: /^Show .*June 5/ });
+    click(screen.getByRole('radio', { name: 'Daniel Okafor' }));
+    expect(await screen.findByText('Daniel Okafor has no open times in the next 2 weeks')).toBeInTheDocument();
+    click(screen.getByRole('button', { name: 'Any counselor' }));
+    expect(await screen.findByRole('button', { name: /^Show .*June 5/ })).toBeInTheDocument();
+    click(screen.getByRole('button', { name: /^Show .*June 5/ }));
+    expect(await screen.findByRole('button', { name: /1 counselor free/i })).toBeInTheDocument();
+    expect(show).not.toBeInTheDocument();
+  });
+
   it('lists times on the student\'s clock and books with the server\'s own UTC values', async () => {
     post.mockResolvedValue({
       data: {
