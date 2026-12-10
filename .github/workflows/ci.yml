@@ -147,3 +147,64 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
+
+  # Compiles the iOS app for the Simulator on every PR, so Capacitor/plugin or
+  # Xcode breakage shows up before merge. No signing (CODE_SIGNING_ALLOWED=NO),
+  # no secrets, no archive and no upload: TestFlight builds stay in Codemagic
+  # (codemagic.yaml, docs/IOS_RELEASE.md). Swift packages resolve from
+  # node_modules (ios/App/CapApp-SPM/Package.swift), so npm ci comes first.
+  # macos-15 rather than macos-26: the macos-26 pool was too small to pick
+  # the job up at all. Capacitor 8 wants Xcode 26, which macos-15 also carries.
+  ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Capacitor CLI 8 requires Node >= 22.
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor
+        run: npx cap sync ios
+
+      # Newest installed Xcode 26.x (not a beta), else the image default.
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version
+
+      - name: Build for iOS Simulator (unsigned)
+        working-directory: ios/App
+        # Full log only on failure; the success path prints warnings and the result.
+        run: |
+          LOG="$RUNNER_TEMP/xcodebuild.log"
+          if ! xcodebuild build \
+            -project App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" > "$LOG" 2>&1; then
+            grep -E 'error:' "$LOG" | sort -u | head -50
+            tail -150 "$LOG"
+            exit 1
+          fi
+          grep -E 'warning:' "$LOG" | grep -v '/SourcePackages/' | sort -u | head -30 || true
+          tail -3 "$LOG"
