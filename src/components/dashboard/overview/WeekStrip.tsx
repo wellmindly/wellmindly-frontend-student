@@ -2,6 +2,8 @@ import { MOODS, moodByRating } from "../../../lib/mood";
 import { dayKey } from "../../../lib/format";
 import { cn } from "../../../lib/cn";
 import { ChevronDown } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { spring } from "../../../lib/motion";
 import { Card, ErrorState, Skeleton } from "../../ui";
 import type { LoadStatus } from "../../../lib/loadStatus";
 import type { DailyCheckinRow } from "../../../types/student";
@@ -14,10 +16,16 @@ export interface WeekStripProps {
   controlsId: string;
   status?: LoadStatus;
   onRetry?: () => void;
+  /**
+   * Today's mood as the Home card knows it. Wins over the fetched rows for
+   * today, so the dot fills the moment the student taps a face instead of
+   * after the check-ins request comes back.
+   */
+  todayRating?: number | null;
 }
 
-/** Last row for a day wins: it is the rating the student meant. */
-export function lastSevenDays(rows: DailyCheckinRow[], today: Date = new Date()) {
+/** Last row for a day wins: it is the rating the student meant. `todayRating`, when set, wins for today. */
+export function lastSevenDays(rows: DailyCheckinRow[], today: Date = new Date(), todayRating: number | null = null) {
   const byDay = new Map<string, DailyCheckinRow>();
   for (const c of rows) byDay.set(dayKey(c.createdAt), c);
   const days: { date: Date; key: string; rating: number | null }[] = [];
@@ -25,7 +33,7 @@ export function lastSevenDays(rows: DailyCheckinRow[], today: Date = new Date())
     const d = new Date(today);
     d.setDate(today.getDate() - i);
     const key = dayKey(d);
-    days.push({ date: d, key, rating: byDay.get(key)?.rating ?? null });
+    days.push({ date: d, key, rating: (i === 0 ? todayRating : null) ?? byDay.get(key)?.rating ?? null });
   }
   return days;
 }
@@ -44,7 +52,9 @@ export function WeekStrip({
   controlsId,
   status = "ready",
   onRetry,
+  todayRating = null,
 }: WeekStripProps) {
+  const reduceMotion = useReducedMotion();
   if (status === "loading") {
     return (
       <section aria-label="This week" aria-busy="true">
@@ -71,9 +81,11 @@ export function WeekStrip({
       </section>
     );
   }
-  const days = lastSevenDays(historicalCheckins);
+  const days = lastSevenDays(historicalCheckins, new Date(), todayRating);
+  // A count, not a streak: no flame, nothing lost by missing a day.
+  const logged = days.filter((d) => d.rating !== null).length;
   const summary = days
-    .map((d) => `${WEEKDAY_LONG.format(d.date)} ${d.rating ? moodByRating(d.rating).label : "no check-in"}`)
+    .map((d) => `${WEEKDAY_LONG.format(d.date)} ${d.rating ? moodByRating(d.rating).label : "not logged"}`)
     .join(", ");
   const todayKey = days[days.length - 1].key;
 
@@ -110,14 +122,24 @@ export function WeekStrip({
             const mood = d.rating ? MOODS.find((m) => m.rating === d.rating) : undefined;
             return (
               <span key={d.key} className="flex flex-col items-center gap-1.5">
-                <span
-                  className={cn(
-                    "h-8 w-8 rounded-full sm:h-9 sm:w-9",
-                    !mood && "border border-dashed border-ink-300",
-                    !mood && d.key === todayKey && "border-plum-400",
-                  )}
-                  style={mood ? { backgroundColor: mood.color } : undefined}
-                />
+                {mood ? (
+                  <motion.span
+                    // Keyed on the rating so a new or changed mood for today pops in.
+                    key={`${d.key}-${mood.rating}`}
+                    initial={reduceMotion || d.key !== todayKey ? false : { scale: 0.4, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={spring.bouncy}
+                    className="h-8 w-8 rounded-full sm:h-9 sm:w-9"
+                    style={{ backgroundColor: mood.color }}
+                  />
+                ) : (
+                  <span
+                    className={cn(
+                      "h-8 w-8 rounded-full border border-dashed border-ink-300 sm:h-9 sm:w-9",
+                      d.key === todayKey && "border-plum-400",
+                    )}
+                  />
+                )}
                 <span
                   className={cn(
                     "text-xs font-semibold",
@@ -129,6 +151,22 @@ export function WeekStrip({
               </span>
             );
           })}
+        </span>
+
+        {/* The colours had no key outside "See trends". Decorative here: the
+            sr-only summary above already names each day's mood. */}
+        <span className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1" aria-hidden="true">
+          <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            {MOODS.map((m) => (
+              <span key={m.rating} className="inline-flex items-center gap-1 text-2xs font-medium text-ink-500">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: m.color }} />
+                {m.label}
+              </span>
+            ))}
+          </span>
+          <span className="text-2xs font-medium text-ink-500">
+            {logged} of 7 days logged
+          </span>
         </span>
       </button>
     </section>

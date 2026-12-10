@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { WellbeingChart } from "./WellbeingChart";
-import { TodayCard, NextSessionCard, NextStep, MoodMosaic, MoodTrend, WeekStrip, MoodReflection } from "./overview";
+import { TodayCard, NextSessionCard, NextStep, MoodMosaic, MoodTrend, WeekStrip, MoodReflection, TodayShelf, StartHere } from "./overview";
+import type { TodayShelfProps } from "./overview";
+import { completedTestIds } from "../discover/types";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { formatFullDate } from "../../lib/format";
 import { scrollToElement } from "../../lib/a11y";
 import type { LoadStatus } from "../../lib/loadStatus";
@@ -26,6 +29,8 @@ export interface OverviewTabProps {
   onRetry?: () => void;
   /** Account time zone for the mood trend; omitted means the device zone. */
   timeZone?: string;
+  /** The "For today" shelf. Omitted: no shelf (the shelf needs somewhere to send the student). */
+  shelf?: Omit<TodayShelfProps, "doneIds" | "className" | "onBookSession">;
 }
 
 const TRENDS_ID = "home-trends";
@@ -52,6 +57,7 @@ export function OverviewTab({
   resultsStatus = "ready",
   onRetry,
   timeZone,
+  shelf,
 }: OverviewTabProps) {
   const [showTrends, setShowTrends] = useState(false);
   const opened = useRef(false);
@@ -65,6 +71,29 @@ export function OverviewTab({
      unscored Discover quizzes match it, so a two-minute Values sort cannot make
      the next-step card claim a check-in the student never took. */
   const latestCheckinResult = resultsData?.latestResult ?? null;
+
+  // First run: nothing logged and nothing taken yet. Only decided once both
+  // requests have answered, so a slow network never shows it to a regular.
+  const isFirstRun =
+    moodStatus === "ready" &&
+    checkinsStatus === "ready" &&
+    resultsStatus === "ready" &&
+    dailyMood === null &&
+    historicalCheckins.length === 0 &&
+    !(resultsData?.timeline?.length);
+  const doneIds = completedTestIds(resultsData?.timeline);
+  // On a low day NextStep already leads with booking; the shelf does not repeat it.
+  const shelfProps = shelf && {
+    ...shelf,
+    doneIds,
+    onBookSession: dailyMood !== null && dailyMood <= 2 ? undefined : onBookSession,
+  };
+  // The shelf needs to know what is already done before it suggests a quiz.
+  const shelfReady = shelf && resultsStatus === "ready";
+  // Tailwind's lg. One shelf in the DOM, placed by width: under the faces on
+  // phones and tablets, in the right column under the week on large screens.
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const weekShown = !(moodStatus === "error" && checkinsStatus === "error");
 
   useEffect(() => {
     if (showTrends && !opened.current) {
@@ -89,6 +118,7 @@ export function OverviewTab({
           status={moodStatus}
           onRetry={onRetry}
         />
+        <StartHere show={isFirstRun} />
         {onOpenSessions && <NextSessionCard onOpenSessions={onOpenSessions} />}
         {/* A suggestion needs both facts. Guessing from missing data would say
             "take your first check-in" to someone whose history simply did not load. */}
@@ -100,6 +130,9 @@ export function OverviewTab({
             onBookSession={onBookSession}
           />
         )}
+        {/* Under the faces so the mood tap stays the hero. On large screens it
+            moves to the right column under the week strip instead. */}
+        {shelfReady && shelfProps && !(wide && weekShown) && <TodayShelf {...shelfProps} />}
       </div>
 
       {/* When the whole API is down one message is enough: the Today card already
@@ -113,7 +146,9 @@ export function OverviewTab({
           controlsId={TRENDS_ID}
           status={checkinsStatus}
           onRetry={onRetry}
+          todayRating={dailyMood}
         />
+        {shelfReady && shelfProps && wide && <TodayShelf {...shelfProps} className="mt-6" />}
       </div>
       )}
 

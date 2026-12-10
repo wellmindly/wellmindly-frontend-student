@@ -7,7 +7,7 @@ import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
 import { TalkRoomList } from "../talk/TalkRoomList";
-import { forgetRoom, recallRoom, rememberRoom } from "../talk/roomMemory";
+import { forgetRoom, recallRoom, rememberRoom, takePendingNote } from "../talk/roomMemory";
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
@@ -173,6 +173,8 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       // Coming back from another tab: reopen the room they were in, if it still exists.
       const savedId = recallRoom();
       const saved = savedId && !currentRoomIdRef.current ? roomList.find((r) => r.id === savedId) : null;
+      const pendingNote = takePendingNote();
+      if (saved && pendingNote) pendingNoteRef.current = pendingNote;
       if (saved) handleSelectRoom(saved);
       else if (savedId && !roomList.some((r) => r.id === savedId)) forgetRoom();
     } catch (err) {
@@ -190,7 +192,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
     setNotes([]);
     setSelectedRoom(room);
     setActiveScreen("room-detail");
-    rememberRoom(room.id);
+    rememberRoom(room.id, room.name);
   };
 
   // Opening a note marks it seen, but only the author's own notes carry the signal.

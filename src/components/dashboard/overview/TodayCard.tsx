@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Card, Button, ErrorState, Skeleton } from "../../ui";
 import type { LoadStatus } from "../../../lib/loadStatus";
 import { MoodReflection } from "./MoodReflection";
@@ -23,6 +23,9 @@ export interface TodayCardProps {
  */
 export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry }: TodayCardProps) {
   const [editing, setEditing] = useState(false);
+  const reduceMotion = useReducedMotion();
+  // The tapped face travels into the summary, so the save has a visible moment.
+  const faceLayoutId = (rating: number) => (reduceMotion ? undefined : `today-face-${rating}`);
 
   if (status === "loading") {
     return (
@@ -66,7 +69,9 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
         {showSummary && currentMood ? (
           <div>
             <div className="flex items-center gap-3.5">
-              <span
+              <motion.span
+                layoutId={faceLayoutId(currentMood.rating)}
+                transition={spring.soft}
                 className={cn(
                   "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl",
                   currentMood.soft,
@@ -74,7 +79,7 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
                 )}
               >
                 <MoodFace rating={currentMood.rating} className="h-8 w-8" />
-              </span>
+              </motion.span>
 
               <h2 id="today-heading" className="min-w-0 flex-1 text-base font-bold text-ink-900">
                 Today: {currentMood.label}
@@ -92,13 +97,17 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
               </Button>
             </div>
 
-            <MoodReflection rating={currentMood.rating} className="mt-3" />
+            {/* With no success toast, this is what a screen reader hears after a tap. */}
+            <div role="status" aria-live="polite">
+              <span className="sr-only">Mood saved: {currentMood.label}.</span>
+              <MoodReflection rating={currentMood.rating} className="mt-3" />
+            </div>
           </div>
         ) : (
           <div>
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                {/* "Daily mood" is this feature's one name (toast, drawer, week strip);
+                {/* "Daily mood" is this feature's one name (Start here, week strip);
                     "check-in" belongs to the two-week quiz. */}
                 <p className="text-2xs font-bold uppercase tracking-[0.12em] text-ink-500">Daily mood</p>
                 <h2 id="today-heading" className="text-base font-bold text-ink-900">
@@ -131,7 +140,9 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum",
                   )}
                 >
-                  <span
+                  <motion.span
+                    layoutId={faceLayoutId(mood.rating)}
+                    transition={spring.soft}
                     className={cn(
                       "flex h-11 w-11 items-center justify-center rounded-full sm:h-14 sm:w-14",
                       mood.soft,
@@ -139,7 +150,7 @@ export function TodayCard({ dailyMood, onDailyCheckin, status = "ready", onRetry
                     )}
                   >
                     <MoodFace rating={mood.rating} className="h-7 w-7 sm:h-9 sm:w-9" />
-                  </span>
+                  </motion.span>
                   <span className="text-xs font-semibold text-ink-600">{mood.label}</span>
                 </motion.button>
               ))}

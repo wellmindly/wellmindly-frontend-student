@@ -229,6 +229,19 @@ describe("useDashboard load status and quiz save retry", () => {
     expect(result.current.dailyMood).toBe(3);
   });
 
+  it("openDiscoverTest opens that quiz from another tab, not the hub", async () => {
+    get.mockResolvedValue({ data: { checkin: null, checkins: [], timeline: [], latestResult: null } });
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    act(() => result.current.openDiscoverTest("strengths"));
+    await waitFor(() => expect(result.current.activeTab).toBe("discover"));
+    expect(result.current.discoverView).toBe("test");
+    expect(result.current.curDiscoverId).toBe("strengths");
+    // Once settled, a plain switch to Quizzes shows the hub again.
+    act(() => result.current.setActiveTab("overview"));
+    act(() => result.current.setActiveTab("discover"));
+    await waitFor(() => expect(result.current.discoverView).toBe("hub"));
+  });
+
   it("keeps the answers when a quiz save fails and Retry sends the same body", async () => {
     get.mockResolvedValue({ data: { checkin: null, checkins: [], timeline: [], latestResult: null } });
     // The provider renders the toast stack, so the Retry button is in the document.
