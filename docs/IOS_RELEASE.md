@@ -44,7 +44,7 @@ Enrol as an organisation so the store shows the company, not a person.
    associated domains yet).
 2. **Keys > +**: name "WellMindly Sign in with Apple", tick **Sign in with Apple**,
    configure it for the primary App ID above, download the `.p8` once and store
-   it in the password manager. Note the **Key ID**. The backend needs this key to
+   it in the password manager. Note the **Key ID**. The backend uses this key to
    revoke Apple tokens when a student deletes their account (App Store
    guideline 5.1.1(v)); see section 7.
 3. Google Cloud Console (same project as the web and Android OAuth clients):
@@ -155,10 +155,11 @@ a short Beta App Review; that is still not a store submission.
 
 - Backend: Sign in with Apple tokens are verified against the bundle id
   (`APPLE_BUNDLE_ID`, default `com.wellmindly.app`), so sign-in works today.
-  Token **revocation on account deletion** (guideline 5.1.1(v)) is not built
-  yet: it needs `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (the
-  `.p8` from 2.2) in the Elastic Beanstalk environment and the revocation code
-  in the backend.
+  Token **revocation on account deletion** (guideline 5.1.1(v)) is implemented
+  in wellmindly-backend PR #2 (open). Before submission it needs a rebase and
+  merge, its database migration run on production, and `APPLE_TEAM_ID`,
+  `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (the `.p8` from 2.2) set in the Elastic
+  Beanstalk environment. The app already sends the authorization code it needs.
 - Review notes: a demo student account (email and password) that is not a real
   student, and a line that Google and Apple sign-in are both offered.
 - Screenshots: 6.9" and 6.5" iPhone, plus 13" iPad because the app runs on
