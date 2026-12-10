@@ -201,9 +201,13 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
       await SocialLogin.initialize({ apple: { useProperTokenExchange: true } });
 
       const nonce = crypto.randomUUID();
+      // Apple gets only the SHA-256 of the nonce (the plugin passes it through as is) and
+      // the backend gets the raw value, so a captured identity token can't be replayed.
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce));
+      const hashedNonce = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
       const login = await SocialLogin.login({
         provider: 'apple',
-        options: { scopes: ['email', 'name'], nonce },
+        options: { scopes: ['email', 'name'], nonce: hashedNonce },
       });
       const result = login.provider === 'apple' ? login.result : null;
       if (!result?.idToken) {
