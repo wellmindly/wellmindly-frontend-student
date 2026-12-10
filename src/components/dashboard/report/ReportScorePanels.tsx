@@ -1,4 +1,5 @@
-import { displayClassification, displayMaxScore, hasRealScore } from "../../../lib/wellbeing";
+import { bandForResult, displayClassification, displayMaxScore, hasRealScore, isWellbeingCheckin } from "../../../lib/wellbeing";
+import { BandStrip } from "./BandStrip";
 import type { TimelinePoint } from "../../../types/student";
 
 export function ReportScorePanels({ report }: { report: TimelinePoint }) {
@@ -50,7 +51,11 @@ export function ReportScorePanels({ report }: { report: TimelinePoint }) {
             report.answers?.scores as Record<string, number> | undefined
           )}
         </span>
-        {showScore && (
+        {showScore && isWellbeingCheckin(report.quizTitle) && (
+          // Higher is heavier here, so a filling bar pointed the wrong way.
+          <BandStrip band={bandForResult(report.score, report.classification)} />
+        )}
+        {showScore && !isWellbeingCheckin(report.quizTitle) && (
           <div className="w-full bg-plum/10 h-3 rounded-full overflow-hidden">
             <div
               className="bg-plum h-full rounded-full transition-all duration-1000"

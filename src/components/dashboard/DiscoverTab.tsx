@@ -6,6 +6,8 @@ import type { PictureOption } from "../discover/types";
 import type { DiscoverResultData } from "../../hooks/useDashboard";
 import type { RefObject } from "react";
 import { cn } from "../../lib/cn";
+import { capitalize, countWord } from "../../lib/format";
+import { TAB_LABELS } from "./navLabels";
 import { InteractiveQuizLoader } from "../discover/InteractiveQuizLoader";
 
 interface DiscoverTabProps {
@@ -106,10 +108,12 @@ export function DiscoverTab({
     >
       <header className={cn("border-b border-ink-200/70 pb-3", (inTest || discoverView === "result") && "max-md:hidden")}>
         <h2 className="font-display text-xl font-semibold leading-tight text-ink-900 sm:text-2xl">
-          {isCheckinMode ? "Emotional check-in" : "Quizzes"}
+          {isCheckinMode ? TAB_LABELS.checkin : TAB_LABELS.discover}
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-ink-500">
-          {isCheckinMode ? "A two-minute wellbeing snapshot." : HUB_TAGLINE}
+          {isCheckinMode
+            ? `${capitalize(countWord(TESTS.checkin.items?.length ?? 0))} short questions about how the last two weeks have felt.`
+            : HUB_TAGLINE}
         </p>
       </header>
 

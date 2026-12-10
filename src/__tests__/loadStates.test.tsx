@@ -37,7 +37,7 @@ describe("TodayCard load states", () => {
   it("error: calm message with Retry, no picker", () => {
     const retry = vi.fn();
     render(<TodayCard dailyMood={null} onDailyCheckin={noop} status="error" onRetry={retry} />);
-    expect(screen.getByRole("alert")).toHaveTextContent(/couldn't load today's check-in/i);
+    expect(screen.getByRole("alert")).toHaveTextContent(/couldn't load today's mood/i);
     expect(screen.queryByText("How are you feeling?")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /try again/i }));
     expect(retry).toHaveBeenCalled();
@@ -154,7 +154,12 @@ describe("AssessmentsTab (My results) load states", () => {
   it("empty", () => {
     render(<AssessmentsTab {...props} resultsStatus="ready" />);
     expect(screen.getByText("No check-ins yet")).toBeInTheDocument();
-    expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+    // No empty History card next to the empty state, and one way in, not two.
+    expect(screen.queryByText("History")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /wellbeing check-in/i })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Start the check-in" })).not.toBeInTheDocument();
+    // The question count comes from the quiz definition.
+    expect(screen.getByText(/five-question wellbeing check-in/)).toBeInTheDocument();
   });
 });
 

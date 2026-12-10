@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
+import { RotateCw } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { fadeInUp } from "../../lib/motion";
 import { Button } from "./Button";
@@ -159,7 +160,14 @@ export function ErrorState({
       <h3 className="font-display text-lg font-semibold text-ink-900">{title}</h3>
       <p className="measure-tight mt-2 text-sm text-ink-600">{description}</p>
       {onRetry && (
-        <Button variant="outline" className="mt-5" onClick={onRetry} loading={retrying}>
+        // Secondary, not outline: an outline button on a white card read as plain text.
+        <Button
+          variant="secondary"
+          className="mt-5"
+          onClick={onRetry}
+          loading={retrying}
+          leadingIcon={<RotateCw className="h-4 w-4" aria-hidden="true" />}
+        >
           Try again
         </Button>
       )}

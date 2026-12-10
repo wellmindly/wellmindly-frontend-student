@@ -10,6 +10,7 @@ import {
   frequencyLabel,
   frequencyStep,
   displayMaxScore,
+  displayQuizTitle,
 } from "../../lib/wellbeing";
 import type { TestDef, PictureOption, TestTone } from "./types";
 import { FeedbackForm } from "./FeedbackForm";
@@ -530,14 +531,14 @@ export function ResultView({
       {/* Printable page header */}
       <div className="mb-6 hidden border-b border-ink-200 pb-4 print:block">
         <h1 className="font-display text-2xl font-bold text-ink-900">WellMindly</h1>
-        <p className="text-xs font-bold uppercase tracking-wider text-ink-500">{cur.title} Assessment Report</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-ink-500">{displayQuizTitle(cur.title)} Assessment Report</p>
       </div>
 
       {/* category badge */}
       <div className="no-print flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: accent }} />
-          <span className="text-xs font-bold uppercase tracking-wider text-ink-500">{cur.title}</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-ink-500">{displayQuizTitle(cur.title)}</span>
         </div>
         <span className="hidden rounded-full border border-line bg-paper-2 px-3 py-1 text-2xs font-bold text-ink-500 sm:inline">
           {cur.tag || '~2 min'}

@@ -1,4 +1,4 @@
-import { emotionalLabelFor } from "./checkinCopy";
+import { EMOTIONAL_CHECKIN_DISPLAY_TITLE, emotionalLabelFor, isEmotionalCheckin } from "./checkinCopy";
 /* ============================================================================
    The wellbeing check-in scale - single source of truth.
    ----------------------------------------------------------------------------
@@ -350,5 +350,8 @@ export function bandForAnswers(score: number, scores?: Record<string, number> | 
  */
 export function displayQuizTitle(quizTitle?: string | null): string {
   if (isWellbeingCheckin(quizTitle)) return WELLBEING_TITLE;
+  // Three things used to be called "check-in". The six-item one is the
+  // "Two-week check-in" on every screen; its stored title is unchanged.
+  if (isEmotionalCheckin(quizTitle)) return EMOTIONAL_CHECKIN_DISPLAY_TITLE;
   return quizTitle ?? "";
 }

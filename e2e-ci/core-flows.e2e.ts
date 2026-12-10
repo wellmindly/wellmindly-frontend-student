@@ -13,10 +13,10 @@ const VIEWPORTS = [
 // The seven tabs of the student dashboard (src/components/dashboard/navLabels.ts).
 const DASHBOARD_TABS = [
   { tab: "overview", title: "Home" },
-  { tab: "checkin", title: "Check-in" },
+  { tab: "checkin", title: "Two-week check-in" },
   { tab: "assessments", title: "My results" },
   { tab: "discover", title: "Quizzes" },
-  { tab: "writemindly", title: "AI Bot" },
+  { tab: "writemindly", title: "Write" },
   { tab: "talkmindly", title: "Talk" },
   { tab: "sessionbooking", title: "Sessions" },
 ];

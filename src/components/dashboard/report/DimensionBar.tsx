@@ -1,3 +1,5 @@
+import { capitalize } from "../../../lib/format";
+
 interface DimensionBarProps {
   label: string;
   status: string;
@@ -16,7 +18,7 @@ export function DimensionBar({
   return (
     <div>
       <div className="flex justify-between items-center text-xs mb-1.5">
-        <span className="font-semibold text-ink-700">{label}</span>
+        <span className="font-semibold text-ink-700">{capitalize(label)}</span>
         <span className={`font-bold ${statusColor}`}>{status}</span>
       </div>
       <div className="w-full bg-ink-100 h-2 rounded-full overflow-hidden">

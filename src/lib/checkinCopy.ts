@@ -20,6 +20,13 @@ import { bandForAnswers, frequencyStep, isWellbeingCheckin, needsSupportFloor } 
 
 export const EMOTIONAL_CHECKIN_TITLE = "Emotional check-in";
 
+/**
+ * What students see for the six-item check-in. The stored title stays
+ * EMOTIONAL_CHECKIN_TITLE (result rows are matched on it), so only screens
+ * change: see displayQuizTitle in lib/wellbeing.ts.
+ */
+export const EMOTIONAL_CHECKIN_DISPLAY_TITLE = "Two-week check-in";
+
 export type CheckinBandId = "steady" | "okay" | "low" | "heavy";
 
 export interface CheckinCopy {
