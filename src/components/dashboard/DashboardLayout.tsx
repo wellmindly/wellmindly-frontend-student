@@ -300,7 +300,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
         {/* Top bar */}
         <header
           className={cn(
-            "flex min-h-12 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-3 backdrop-blur-md max-md:pt-safe md:h-20 md:min-h-16 md:px-8",
+            "flex min-h-12 shrink-0 items-center justify-between border-b border-ink-200/50 bg-card/85 px-3 backdrop-blur-md max-md:pt-[var(--safe-area-top)] md:h-20 md:min-h-16 md:px-8",
             (chatMode || testMode) && "max-md:hidden",
           )}
         >

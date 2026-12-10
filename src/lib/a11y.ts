@@ -62,6 +62,9 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>(
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && closeOnEscape) {
+        // preventDefault marks the Escape as handled, which is how the native
+        // back button (closeTopOverlay in native.ts) knows a dialog closed.
+        e.preventDefault();
         e.stopPropagation();
         onCloseRef.current?.();
         return;
