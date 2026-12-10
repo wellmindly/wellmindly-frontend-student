@@ -153,8 +153,10 @@ jobs:
   # no secrets, no archive and no upload: TestFlight builds stay in Codemagic
   # (codemagic.yaml, docs/IOS_RELEASE.md). Swift packages resolve from
   # node_modules (ios/App/CapApp-SPM/Package.swift), so npm ci comes first.
+  # macos-15 rather than macos-26: the macos-26 pool was too small to pick
+  # the job up at all. Capacitor 8 wants Xcode 26, which macos-15 also carries.
   ios-simulator:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -176,8 +178,12 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync ios
 
-      - name: Xcode version
-        run: xcodebuild -version
+      # Newest installed Xcode 26.x (not a beta), else the image default.
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -vi beta | sort -V | tail -1 || true)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version
 
       - name: Build for iOS Simulator (unsigned)
         working-directory: ios/App
