@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useSessionHold } from "../../lib/sessionExpiry";
 
 /**
  * Shown under a reply when the backend flags crisis phrasing. Static (no
@@ -6,6 +7,8 @@ import { Link } from "react-router-dom";
  * rather than replacing it.
  */
 export function CrisisHelplineCard() {
+  // A session that ends while this is on screen must not take it away.
+  useSessionHold();
   return (
     <section
       role="region"

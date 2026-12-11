@@ -14,6 +14,7 @@ import { RepliesDrawer } from "../talk/RepliesDrawer";
 import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
+import { readDraft, writeDraft } from "../../lib/drafts";
 import type { TalkActivity } from "../../hooks/useTalkActivity";
 import type { TalkActivityItem } from "../../lib/talkActivity";
 
@@ -94,14 +95,17 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
 
   // Post / Drop Note State
   const [isDropNoteOpen, setIsDropNoteOpen] = useState(false);
-  const [noteContent, setNoteContent] = useState("");
+  // Unsent note and reply start from drafts kept in memory across a forced sign-out (lib/drafts.ts).
+  const [noteContent, setNoteContent] = useState(() => readDraft("talk-note"));
   const [submittingNote, setSubmittingNote] = useState(false);
   const [profanityWarning, setProfanityWarning] = useState(false);
   const [replyProfanityWarning, setReplyProfanityWarning] = useState(false);
 
   // Selected Note / Replies Drawer State
   const [selectedNote, setSelectedNote] = useState<TalkNote | null>(null);
-  const [replyContent, setReplyContent] = useState("");
+  const [replyContent, setReplyContent] = useState(() => readDraft("talk-reply"));
+  useEffect(() => writeDraft("talk-note", noteContent), [noteContent]);
+  useEffect(() => writeDraft("talk-reply", replyContent), [replyContent]);
   const [submittingReply, setSubmittingReply] = useState(false);
 
   // Crisis alert and Confirmation states

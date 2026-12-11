@@ -13,6 +13,7 @@ import { trackEvent } from "../lib/analytics";
 import { safeRedirectPath } from "../lib/safeRedirect";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 import { safeSession } from '../lib/safeStorage';
+import { SESSION_ENDED_MESSAGE, clearSessionEndedNotice, sessionEndedNotice } from '../lib/sessionExpiry';
 
 /** Resolve the ?redirect= param to a safe in-app path, appending showResult if present. */
 function resolveRedirect(params: URLSearchParams, testIdParam: string | null): string {
@@ -103,6 +104,9 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
   const [globalError, setGlobalError] = useState<string | null>(null);
   const [globalSuccess, setGlobalSuccess] = useState<string | null>(null);
   const [failedAttempt, setFailedAttempt] = useState(0);
+  // Set when the server ended the session and ProtectedRoute brought the student here.
+  const [sessionNotice] = useState(() => (sessionEndedNotice() ? SESSION_ENDED_MESSAGE : null));
+  useEffect(() => { clearSessionEndedNotice(); }, []);
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -454,6 +458,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
           <AuthAlerts 
             error={globalError}
             success={globalSuccess}
+            notice={sessionNotice}
             onClearError={() => setGlobalError(null)}
             onClearSuccess={() => setGlobalSuccess(null)}
           />

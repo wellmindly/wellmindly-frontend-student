@@ -1,8 +1,11 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ReactNode } from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { CHAT_MAX_CHARS } from "./types";
+import { readDraft, writeDraft } from "../../lib/drafts";
+
+const DRAFT = "writemindly";
 
 /** About five lines at text-base / leading-6, plus the field's padding. */
 export const COMPOSER_MAX_HEIGHT = 5 * 24 + 16;
@@ -24,10 +27,21 @@ interface ComposerProps {
   keyboardOpen: boolean;
   /** Rendered just above the field (the low-quota hint). */
   notice?: ReactNode;
+  /** Text to put back in an empty field, such as a send that failed because the session ended. */
+  restore?: { text: string; id: number } | null;
 }
 
-export function Composer({ onSend, sending, keyboardOpen, notice }: ComposerProps) {
-  const [value, setValue] = useState("");
+export function Composer({ onSend, sending, keyboardOpen, notice, restore }: ComposerProps) {
+  // Starts from an unsent draft kept in memory across a forced sign-out (lib/drafts.ts).
+  const [value, setValue] = useState(() => readDraft(DRAFT));
+
+  useEffect(() => {
+    writeDraft(DRAFT, value);
+  }, [value]);
+
+  useEffect(() => {
+    if (restore?.text) setValue((current) => (current.trim() ? current : restore.text));
+  }, [restore]);
   const ref = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const canSend = !sending && value.trim().length > 0;

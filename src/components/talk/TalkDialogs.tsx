@@ -1,6 +1,7 @@
 import { LifeBuoy } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button, Sheet, ConfirmSheet } from "../ui";
+import { useSessionHold } from "../../lib/sessionExpiry";
 
 interface CrisisModalProps {
   isOpen: boolean;
@@ -14,6 +15,8 @@ export function CrisisModal({
   crisisAlertMessage,
 }: CrisisModalProps) {
   const navigate = useNavigate();
+  // While this is open, a session that ends must not swap it for the sign-in page.
+  useSessionHold(isOpen);
 
   return (
     <Sheet

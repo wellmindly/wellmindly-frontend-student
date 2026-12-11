@@ -75,6 +75,7 @@ export function WriteMindlyTab({ onBack }: { onBack?: () => void }) {
         onSend={(text) => chat.send(text)}
         sending={chat.isLoading}
         keyboardOpen={keyboardOpen}
+        restore={chat.restore}
         notice={
           out ? (
             <div role="status" className="mb-2 rounded-2xl bg-gold-50 px-3 py-2.5 text-center text-sm text-gold-800">
