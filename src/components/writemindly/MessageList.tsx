@@ -1,10 +1,11 @@
 import { forwardRef, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { Ref } from "react";
 import { motion } from "framer-motion";
-import { ArrowDown, Copy, RotateCw, Sparkles } from "lucide-react";
+import { ArrowDown, Copy, LogIn, RotateCw, Sparkles } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useOptionalToast } from "../ui/Toast";
 import { CrisisHelplineCard } from "./CrisisHelplineCard";
+import { endSession, useSessionHeld } from "../../lib/sessionExpiry";
 import { isNearBottom, scrollToBottom } from "./scroll";
 import { STARTERS, type ChatMessage } from "./types";
 
@@ -64,6 +65,7 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
   const nearBottom = useRef(true);
   const seenCount = useRef(0);
   const [showJump, setShowJump] = useState(false);
+  const sessionHeld = useSessionHeld();
 
   const setRefs = useCallback(
     (node: HTMLDivElement | null) => {
@@ -190,15 +192,30 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(function
                       <p role="alert" className="text-right text-sm text-danger">
                         {m.error}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => onRetry(m.id)}
-                        disabled={isLoading}
-                        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-plum-700 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-50"
-                      >
-                        <RotateCw className="h-4 w-4" aria-hidden="true" />
-                        Retry
-                      </button>
+                      {m.sessionEnded ? (
+                        // Sign-in ends the session the normal way (the text is kept as a
+                        // draft). Not offered while crisis support is on screen.
+                        !sessionHeld && (
+                          <button
+                            type="button"
+                            onClick={endSession}
+                            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-plum-700 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+                          >
+                            <LogIn className="h-4 w-4" aria-hidden="true" />
+                            Sign in
+                          </button>
+                        )
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onRetry(m.id)}
+                          disabled={isLoading}
+                          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-plum-700 hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-50"
+                        >
+                          <RotateCw className="h-4 w-4" aria-hidden="true" />
+                          Retry
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <time

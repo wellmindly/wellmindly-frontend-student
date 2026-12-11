@@ -223,7 +223,8 @@ describe('sends that carry what the student wrote never end the session', () => 
     fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
 
     await waitFor(() => expect(screen.getByLabelText('Your message')).toHaveValue('I want to die'), { timeout: 5000 });
-    expect(screen.getByRole('button', { name: /retry|send again|try again/i })).toBeInTheDocument();
+    // A retry would only fail again: the message offers sign-in (sessionEndedChat.test.tsx).
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
     expect(localStorage.getItem('token')).not.toBeNull();
     expect(sessionEndedNotice()).toBe(false);
 

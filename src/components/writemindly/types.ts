@@ -16,6 +16,8 @@ export interface ChatMessage {
   status?: "sent" | "failed";
   /** Why a failed message did not send. */
   error?: string;
+  /** Failed because the session ended (401): offer sign-in, not a retry that cannot work. */
+  sessionEnded?: boolean;
 }
 
 export const STARTERS = [

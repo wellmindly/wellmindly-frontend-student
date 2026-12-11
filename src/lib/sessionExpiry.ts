@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { currentToken } from './sessionToken';
 
 /**
@@ -20,6 +20,13 @@ import { currentToken } from './sessionToken';
  * fails in place with the text kept, and the next ordinary call ends it.
  */
 export const SESSION_ENDED_MESSAGE = 'Your session ended, please sign in again.';
+/** Shown in place of a WriteMindly message, Talk note or reply that got a 401. */
+export const SESSION_ENDED_SEND_MESSAGE = 'Your session ended. Sign in again to send this.';
+
+/** A send failed because the server no longer accepts the session. */
+export function isSessionEndedError(err: unknown): boolean {
+  return (err as { response?: { status?: number } } | null)?.response?.status === 401;
+}
 
 /** /auth routes that need a signed-in session; every other /auth route is a sign-in, OTP or reset step. */
 const AUTH_SESSION_ROUTES = new Set(['/auth/me', '/auth/account']);
@@ -83,6 +90,8 @@ export function shouldEndSession(error: unknown): boolean {
 let handler: (() => void) | null = null;
 let notice = false;
 let holds = 0;
+const holdListeners = new Set<() => void>();
+const emitHolds = () => holdListeners.forEach((fn) => fn());
 /** The token that got a 401 while a crisis surface held the session open. */
 let pending: string | null = null;
 
@@ -115,11 +124,13 @@ export function endSession(): void {
  */
 export function holdSessionEnd(): () => void {
   holds += 1;
+  emitHolds();
   let released = false;
   return () => {
     if (released) return;
     released = true;
     holds -= 1;
+    emitHolds();
     if (holds > 0) return;
     const token = pending;
     pending = null;
@@ -139,4 +150,22 @@ export function sessionEndedNotice(): boolean {
 
 export function clearSessionEndedNotice(): void {
   notice = false;
+}
+
+/** True while a crisis surface holds the session open. */
+export function isSessionHeld(): boolean {
+  return holds > 0;
+}
+
+function subscribeHolds(fn: () => void): () => void {
+  holdListeners.add(fn);
+  return () => holdListeners.delete(fn);
+}
+
+/**
+ * Re-renders when crisis holds come and go. A "Sign in" action is only offered
+ * while nothing holds the session, so it never replaces crisis support.
+ */
+export function useSessionHeld(): boolean {
+  return useSyncExternalStore(subscribeHolds, isSessionHeld, () => false);
 }

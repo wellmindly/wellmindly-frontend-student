@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import api, { apiErrorMessage } from "../../services/api";
 import { SLOW_REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE, isTimeoutError } from "../../services/requestTimeouts";
 import { trackEvent } from "../../lib/analytics";
+import { SESSION_ENDED_SEND_MESSAGE, isSessionEndedError } from "../../lib/sessionExpiry";
 import { AI_CONSENT_KEY, type ChatMessage } from "./types";
 import { getLocalTimeZone, checkinTimezoneParams } from "../../lib/timezone";
 import { clearChat, loadChat, saveChat } from "./chatStore";
@@ -138,16 +139,18 @@ export function useChatSession() {
         .catch((err) => {
           console.error("WriteMindly chat request failed:", err);
           if (sid !== sessionIdRef.current) return;
-          const error = failureReason(err);
           // The session ended (401): this send does not sign out (lib/sessionExpiry.ts),
-          // so put the text back in the field as well, where it outlives the sign-out.
-          if ((err as { response?: { status?: number } })?.response?.status === 401) {
+          // so put the text back in the field as well, where it outlives the sign-out,
+          // and say so plainly instead of the server's "Token has expired."
+          const sessionEnded = isSessionEndedError(err);
+          const error = sessionEnded ? SESSION_ENDED_SEND_MESSAGE : failureReason(err);
+          if (sessionEnded) {
             setRestore((prev) => ({ text: body, id: (prev?.id ?? 0) + 1 }));
           }
           const left = (err as { response?: { data?: { remainingPercent?: unknown } } })?.response?.data?.remainingPercent;
           if (typeof left === "number") setRemainingPercent(left);
           setMessages((prev) =>
-            prev.map((m) => (m.id === userMessage.id ? { ...m, status: "failed", error } : m)),
+            prev.map((m) => (m.id === userMessage.id ? { ...m, status: "failed", error, sessionEnded } : m)),
           );
         })
         .finally(() => {
@@ -163,7 +166,8 @@ export function useChatSession() {
 
   const retry = useCallback(
     (id: string) => {
-      const failed = messagesRef.current.find((m) => m.id === id && m.status === "failed");
+      // A send the session refused would only fail again; the message offers sign-in instead.
+      const failed = messagesRef.current.find((m) => m.id === id && m.status === "failed" && !m.sessionEnded);
       if (failed) send(failed.text, id);
     },
     [send],

@@ -15,6 +15,7 @@ import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
 import { readDraft, writeDraft } from "../../lib/drafts";
+import { SESSION_ENDED_SEND_MESSAGE, isSessionEndedError } from "../../lib/sessionExpiry";
 import type { TalkActivity } from "../../hooks/useTalkActivity";
 import type { TalkActivityItem } from "../../lib/talkActivity";
 
@@ -113,7 +114,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [crisisAlertMessage, setCrisisAlertMessage] = useState("");
   const [customAlert, setCustomAlert] = useState<{
     show: boolean;
-    type: "confirm-delete" | "confirm-delete-reply" | "confirm-report" | "error" | "info";
+    type: "confirm-delete" | "confirm-delete-reply" | "confirm-report" | "error" | "info" | "session-ended";
     targetId?: string;
     message: string;
   }>({ show: false, type: "info", message: "" });
@@ -422,6 +423,11 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         );
         setIsCrisisModalOpen(true);
       } else {
+        if (isSessionEndedError(err)) {
+          // The text stays in the field (and as a draft); a retry would only fail again.
+          setCustomAlert({ show: true, type: "session-ended", message: SESSION_ENDED_SEND_MESSAGE });
+          return;
+        }
         const errMsg = apiErrorMessage(err, "Failed to post note.");
         if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setProfanityWarning(true);
         setCustomAlert({
@@ -486,6 +492,11 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         );
         setIsCrisisModalOpen(true);
       } else {
+        if (isSessionEndedError(err)) {
+          // The text stays in the field (and as a draft); a retry would only fail again.
+          setCustomAlert({ show: true, type: "session-ended", message: SESSION_ENDED_SEND_MESSAGE });
+          return;
+        }
         const errMsg = apiErrorMessage(err, "Failed to post reply.");
         if (err?.response?.status === 400 && /friendly/i.test(errMsg)) setReplyProfanityWarning(true);
         setCustomAlert({
