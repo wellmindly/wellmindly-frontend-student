@@ -54,3 +54,17 @@ export function quizEventParams(
   if (id && SCREENER_IDS.has(id)) return { quiz_category: 'other', quiz_name: 'other' };
   return { quiz_category: category, quiz_name: quizNameFor(id) };
 }
+
+/**
+ * Discover quiz titles (TESTS[*].title; a unit test keeps them in step). A page
+ * title that names one is not sent to analytics as it is (cleanPageTitle).
+ */
+export const QUIZ_TITLES = [
+  'Wellbeing check-in',
+  'Emotional check-in',
+  'Mood snapshot',
+  'Signature strengths',
+  'Personality profile',
+  'What matters most',
+  'Strength & shadow',
+] as const;
