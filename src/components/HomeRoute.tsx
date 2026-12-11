@@ -2,14 +2,11 @@ import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AppSplash } from "./AppSplash";
+import { safeLocal } from "../lib/safeStorage";
 
 /** True when the browser holds a signed-in session that AuthProvider is still checking. */
 function hasStoredSession(): boolean {
-  try {
-    return Boolean(localStorage.getItem("token") && localStorage.getItem("user"));
-  } catch {
-    return false;
-  }
+  return Boolean(safeLocal.get("token") && safeLocal.get("user"));
 }
 
 /**
