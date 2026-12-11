@@ -13,6 +13,7 @@ import { forgetRoom } from "../components/talk/roomMemory";
 import { forgetAllSeen } from "../lib/talkActivity";
 import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
+import { setMemoryToken } from '../lib/sessionToken';
 import { safeLocal } from '../lib/safeStorage';
 
 
@@ -102,6 +103,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // Any other failure (offline, 5xx) keeps the stored session.
           const status = err?.response?.status;
           if (status === 401 || status === 403) {
+            setMemoryToken(null);
             safeLocal.remove(TOKEN_KEY);
             safeLocal.remove(USER_KEY);
             clearChat();
@@ -133,11 +135,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     clearChat();
     safeLocal.set(TOKEN_KEY, newToken);
     safeLocal.set(USER_KEY, JSON.stringify(newUser));
+    // If storage is blocked the write above was skipped: keep the token in memory
+    // so API calls in this tab stay signed in (lib/sessionToken.ts). When the write
+    // worked, storage stays the only source, so other tabs' sign-outs still apply.
+    setMemoryToken(safeLocal.get(TOKEN_KEY) === newToken ? null : newToken);
     setToken(newToken);
     setUser(newUser);
   }, []);
 
   const logout = useCallback(() => {
+    setMemoryToken(null);
     safeLocal.remove(TOKEN_KEY);
     safeLocal.remove(USER_KEY);
     forgetRoom();
