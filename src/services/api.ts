@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { Capacitor } from '@capacitor/core';
 import { REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE, isTimeoutError } from './requestTimeouts';
-import { safeLocal } from '../lib/safeStorage';
+import { currentToken } from '../lib/sessionToken';
 
 let baseURL = import.meta.env.VITE_API_URL || 'https://api.wellmindly.com/api';
 
@@ -47,7 +47,7 @@ export const apiErrorMessage = (err: unknown, fallback: string): string => {
 
 api.interceptors.request.use(
   (config) => {
-    const token = safeLocal.get('token');
+    const token = currentToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
