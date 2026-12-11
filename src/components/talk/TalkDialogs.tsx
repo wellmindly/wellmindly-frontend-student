@@ -1,7 +1,7 @@
-import { LifeBuoy } from "lucide-react";
+import { LifeBuoy, LogIn } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button, Sheet, ConfirmSheet } from "../ui";
-import { useSessionHold } from "../../lib/sessionExpiry";
+import { endSession, useSessionHeld, useSessionHold } from "../../lib/sessionExpiry";
 
 interface CrisisModalProps {
   isOpen: boolean;
@@ -69,6 +69,42 @@ export function TalkAlertDialog({
   onConfirm,
 }: TalkAlertDialogProps) {
   const isConfirm = customAlert.type.startsWith("confirm");
+  const sessionHeld = useSessionHeld();
+
+  if (customAlert.type === "session-ended") {
+    // Sign-in ends the session the normal way (the note or reply is kept as a
+    // draft). Not offered while crisis support is on screen.
+    return (
+      <Sheet
+        open={customAlert.show}
+        onClose={onClose}
+        title="Sign in again"
+        size="sm"
+        footer={
+          <div className="flex flex-col gap-2">
+            {!sessionHeld && (
+              <Button
+                fullWidth
+                variant="primary"
+                leadingIcon={<LogIn className="w-4 h-4" />}
+                onClick={() => {
+                  onClose();
+                  endSession();
+                }}
+              >
+                Sign in
+              </Button>
+            )}
+            <Button fullWidth variant="ghost" onClick={onClose}>
+              {sessionHeld ? "Okay" : "Not now"}
+            </Button>
+          </div>
+        }
+      >
+        <p className="text-sm leading-relaxed text-ink-700">{customAlert.message}</p>
+      </Sheet>
+    );
+  }
 
   if (isConfirm) {
     const title =
