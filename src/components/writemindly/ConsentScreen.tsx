@@ -19,19 +19,23 @@ const crisisLinkClass =
  * screen scrolls naturally; there is no nested clipped box.
  */
 export function ConsentScreen({ declined, hasPending, onAllow, onDecline, onReview }: ConsentScreenProps) {
+  // Same words and link as before; now a callout under the heading instead of a
+  // loose line above it, so the screen reads heading first.
+  const crisis = (
+    <p className="rounded-2xl border border-coral-200 bg-coral-50 px-4 py-3 text-sm leading-relaxed text-ink-700">
+      If you are in crisis or in danger right now, you don&rsquo;t need to allow anything first.{" "}
+      <Link to="/crisis" className={crisisLinkClass}>
+        See helplines near you
+      </Link>
+      .
+    </p>
+  );
   return (
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">
-      <div className="mx-auto flex min-h-full w-full max-w-md flex-col justify-center gap-5 py-4">
-        <p className="text-sm leading-relaxed text-ink-700">
-          If you are in crisis or in danger right now, you don&rsquo;t need to allow anything first.{" "}
-          <Link to="/crisis" className={crisisLinkClass}>
-            See helplines near you
-          </Link>
-          .
-        </p>
-
+      <div className="mx-auto flex w-full max-w-md flex-col gap-5 pb-6 pt-4 md:pt-8">
         {declined ? (
           <div className="space-y-4">
+            {crisis}
             <p className="text-base leading-relaxed text-ink-700">
               No problem. WriteMindly stays off until you allow it. Check-ins, TalkMindly and helplines work without it.
             </p>
@@ -44,7 +48,8 @@ export function ConsentScreen({ declined, hasPending, onAllow, onDecline, onRevi
             <div>
               <ShieldCheck className="h-6 w-6 text-sage-600" aria-hidden="true" />
               <h3 className="mt-2 font-display text-xl font-semibold text-ink-900">Before you start</h3>
-              <p className="mt-2 text-base leading-relaxed text-ink-700">
+              <div className="mt-3">{crisis}</div>
+              <p className="mt-3 text-base leading-relaxed text-ink-700">
                 WriteMindly replies using <strong className="font-semibold text-ink-900">Google Gemini</strong>, an AI
                 service from Google. To get a reply, the message you type and the earlier messages in this chat are
                 sent to Google, which uses them to write the answer. We don&rsquo;t send your name, email or account

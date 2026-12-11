@@ -40,6 +40,17 @@ export function RepliesDrawer({
       size="sm"
       footer={
         <form id={formId} onSubmit={onPostReply} className="space-y-3 text-left">
+          {/* Who the reply is from, before typing it, not after. */}
+          {profile?.talkNickname && (
+            <p className="flex items-center gap-1.5 text-xs text-ink-500">
+              <span aria-hidden="true" className="text-base leading-none">
+                {getAvatarEmoji(profile.talkAvatar || "panda")}
+              </span>
+              <span>
+                Replying as <span className="font-semibold text-ink-800">{profile.talkNickname}</span>
+              </span>
+            </p>
+          )}
           <Input
             label="Your reply"
             hideLabel
@@ -66,12 +77,6 @@ export function RepliesDrawer({
             Posts are checked automatically, including by an AI service, to keep this space safe.
           </p>
 
-          <div className="flex items-center gap-3 p-2 bg-paper-2 border border-ink-200/70 rounded-xl">
-            <span className="text-xl">{getAvatarEmoji(profile?.talkAvatar || "panda")}</span>
-            <div className="text-2xs text-ink-500 font-bold">
-              Reply as: <span className="text-ink-900">{profile?.talkNickname}</span>
-            </div>
-          </div>
         </form>
       }
     >

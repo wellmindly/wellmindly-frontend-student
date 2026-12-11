@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -13,7 +13,6 @@ import {
   MessageSquare,
   Calendar,
   UserRound,
-  LifeBuoy,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { config } from "../../config";
@@ -21,7 +20,7 @@ import { cn } from "../../lib/cn";
 import { spring, tween } from "../../lib/motion";
 import { useKeyboardState } from "../../hooks/useKeyboardInset";
 import { useScrollTopOnChange } from "../../lib/a11y";
-import { Avatar, CrisisBanner, IconButton, PresenceSwap, useToast } from "../ui";
+import { Avatar, CrisisBanner, HelpPill, IconButton, PresenceSwap, useToast } from "../ui";
 import { hapticTap, setStatusBarTheme, registerBackHandler } from "../../lib/native";
 import logoPng from "../../assets/logo.png";
 import { DeleteAccountFlow } from "./DeleteAccountFlow";
@@ -345,19 +344,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
           </button>
 
           {/* Always-visible one-tap route to helplines on phones. */}
-          <Link
-            to="/crisis"
-            onClick={() => hapticTap()}
-            aria-label="Help: crisis helplines"
-            className={cn(
-              "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 md:hidden",
-              "border border-coral-200 bg-coral-50 text-sm font-semibold text-coral-800",
-              "transition-colors hover:bg-coral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500",
-            )}
-          >
-            <LifeBuoy className="h-4 w-4" aria-hidden="true" />
-            Help
-          </Link>
+          <HelpPill onClick={() => hapticTap()} className="md:hidden" />
 
         </header>
         </div>

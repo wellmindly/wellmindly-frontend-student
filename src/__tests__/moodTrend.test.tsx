@@ -126,13 +126,16 @@ describe("MoodTrend", () => {
     expect(screen.getByTestId("mood-trend-summary")).toHaveTextContent("in the last 4 weeks");
   });
 
-  it("joins consecutive days with a curve and bridges a gap with a dashed line", () => {
+  it("joins consecutive days with a curve and breaks the line at a gap", () => {
     const rows = [daysAgo(0, 4), daysAgo(1, 3), daysAgo(5, 2), daysAgo(6, 5)];
     const { container } = render(<MoodTrend historicalCheckins={rows} now={NOW} timeZone="UTC" />);
     const paths = container.querySelectorAll("svg path");
     expect(paths).toHaveLength(2);
     paths.forEach((p) => expect(p.getAttribute("d")).toMatch(/ C /));
-    expect(container.querySelectorAll("svg line[stroke-dasharray]")).toHaveLength(1);
+    // Nothing is drawn across the days without a check-in.
+    expect(container.querySelectorAll("svg line[stroke-dasharray]")).toHaveLength(0);
+    const ends = [...paths].map((p) => p.getAttribute("d")!);
+    expect(ends.every((d) => (d.match(/ C /g) ?? []).length === 1)).toBe(true);
   });
 });
 

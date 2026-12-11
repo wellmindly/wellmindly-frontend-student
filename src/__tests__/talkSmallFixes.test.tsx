@@ -173,3 +173,15 @@ describe("AI Bot copy", () => {
     render(list());
   });
 });
+
+describe("Continue on the room list", () => {
+  it("pins the room the student just left", async () => {
+    setupApi(() => [mkNote(1)]);
+    render(<TalkMindlyTab />, { wrapper });
+    fireEvent.click(await screen.findByText("Exam stress"));
+    expect(await screen.findByText("Note number 1")).toBeInTheDocument();
+    expect(screen.queryByText("Continue")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to rooms" }));
+    expect(await screen.findByText("Continue")).toBeInTheDocument();
+  });
+});

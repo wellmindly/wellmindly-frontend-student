@@ -58,3 +58,6 @@ export { SocialLinks } from "./SocialLinks";
 export type { SocialLinksProps, SocialPlatform } from "./SocialLinks";
 
 export { PresenceSwap } from "./PresenceSwap";
+
+export { HelpPill } from "./HelpPill";
+export type { HelpPillProps } from "./HelpPill";

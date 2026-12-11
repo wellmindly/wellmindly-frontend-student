@@ -74,7 +74,7 @@ describe("Talk crisis response closes the sheet and skips the generic alert", ()
     post.mockRejectedValue(crisis400);
     render(<TalkMindlyTab />, { wrapper });
     fireEvent.click(await screen.findByText("Exam stress"));
-    fireEvent.click(await screen.findByText("0 replies"));
+    fireEvent.click(await screen.findByText("Reply"));
     const input = await screen.findByPlaceholderText("Add a friendly reply...");
     fireEvent.change(input, { target: { value: "I want to die" } });
     fireEvent.submit(input.closest("form")!);

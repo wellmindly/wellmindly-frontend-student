@@ -1,6 +1,5 @@
-import { Link } from "react-router-dom";
-import { ArrowLeft, LifeBuoy, MoreHorizontal } from "lucide-react";
-import { IconButton } from "../ui";
+import { ArrowLeft, MoreHorizontal } from "lucide-react";
+import { HelpPill, IconButton } from "../ui";
 
 interface ChatHeaderProps {
   /** Phones only: back to the dashboard home. Omit to hide the arrow. */
@@ -24,14 +23,7 @@ export function ChatHeader({ onBack, onMenu }: ChatHeaderProps) {
       <div className="col-start-3 flex items-center justify-end">
         {/* Phones hide the dashboard's crisis strip for this screen, so help
             stays one tap away right here (tablet/desktop keep the strip). */}
-        <Link
-          to="/crisis"
-          aria-label="Crisis helplines"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-xl px-2 text-sm font-semibold text-plum-700 transition-colors hover:bg-plum-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 md:hidden"
-        >
-          <LifeBuoy className="h-4 w-4" aria-hidden="true" />
-          Help
-        </Link>
+        <HelpPill label="Crisis helplines" className="mr-1 md:hidden" />
         {onMenu && (
           <IconButton
             label="More options"

@@ -7,7 +7,7 @@ import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
 import { ADJECTIVES } from "../talk/types";
 import { TalkOnboardingScreen } from "../talk/TalkOnboarding";
 import { TalkRoomList } from "../talk/TalkRoomList";
-import { forgetRoom, recallRoom, rememberRoom, takePendingNote } from "../talk/roomMemory";
+import { forgetRoom, leaveRoom, recallLastRoom, recallRoom, rememberRoom, takePendingNote } from "../talk/roomMemory";
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
@@ -47,6 +47,9 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [profile, setProfile] = useState<TalkProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
+  /* Read once: the last room this session, pinned as "Continue" on the list. Updated
+     when the student goes back to the list or the room turns out to be gone. */
+  const [lastRoomId, setLastRoomId] = useState<string | null>(() => recallLastRoom());
   const [activeScreen, setActiveScreen] = useState<
     "onboarding" | "room-list" | "room-detail"
   >("room-list");
@@ -176,7 +179,10 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       const pendingNote = takePendingNote();
       if (saved && pendingNote) pendingNoteRef.current = pendingNote;
       if (saved) handleSelectRoom(saved);
-      else if (savedId && !roomList.some((r) => r.id === savedId)) forgetRoom();
+      else if (savedId && !roomList.some((r) => r.id === savedId)) {
+        forgetRoom();
+        setLastRoomId(null);
+      }
     } catch (err) {
       console.error("Failed to load rooms:", err);
       setRooms([]);
@@ -643,6 +649,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         roomsError={roomsError}
         onRetryRooms={fetchRooms}
         onSelectRoom={handleSelectRoom}
+        lastRoomId={lastRoomId}
         activity={activity?.items}
         onOpenActivity={openActivityNote}
       />
@@ -664,7 +671,8 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       <TalkNoteBoard
         selectedRoom={selectedRoom}
         onBackToRooms={() => {
-          forgetRoom();
+          leaveRoom();
+          setLastRoomId(recallLastRoom());
           setSelectedRoom(null);
           setActiveScreen("room-list");
         }}

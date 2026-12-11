@@ -9,10 +9,13 @@ const ROOM_KEY = "talkmindlyRoom.v1";
 const ROOM_NAME_KEY = "talkmindlyRoomName.v1";
 /** A note to open once the remembered room has loaded (Home's "Someone replied" row). */
 const PENDING_NOTE_KEY = "talkmindlyPendingNote.v1";
+/** The last room opened this session. It outlives "back to rooms" so the list can offer "Continue". */
+const LAST_ROOM_KEY = "talkmindlyLastRoom.v1";
 
 export function rememberRoom(id: string, name?: string): void {
   try {
     sessionStorage.setItem(ROOM_KEY, id);
+    sessionStorage.setItem(LAST_ROOM_KEY, id);
     if (name) sessionStorage.setItem(ROOM_NAME_KEY, name);
     else sessionStorage.removeItem(ROOM_NAME_KEY);
   } catch {
@@ -55,11 +58,31 @@ export function recallRoom(): string | null {
   }
 }
 
-export function forgetRoom(): void {
+/** The room the student was last in this session, even after going back to the list. */
+export function recallLastRoom(): string | null {
+  try {
+    return sessionStorage.getItem(LAST_ROOM_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** "Back to rooms": the open room is closed, but the list may still offer it as "Continue". */
+export function leaveRoom(): void {
   try {
     sessionStorage.removeItem(ROOM_KEY);
     sessionStorage.removeItem(ROOM_NAME_KEY);
     sessionStorage.removeItem(PENDING_NOTE_KEY);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
+/** Sign-out, or the room no longer exists: forget everything, "Continue" included. */
+export function forgetRoom(): void {
+  leaveRoom();
+  try {
+    sessionStorage.removeItem(LAST_ROOM_KEY);
   } catch {
     // Nothing was kept.
   }

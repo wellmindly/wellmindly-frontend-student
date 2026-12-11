@@ -13,6 +13,7 @@ import type { TalkRoom, TalkNote } from "./types";
 import { getAvatarEmoji } from "./types";
 import type { TalkActivityItem } from "../../lib/talkActivity";
 import { TalkReplyActivity } from "./TalkReplyActivity";
+import { capitalize, formatFullDate, formatRelative } from "../../lib/format";
 
 interface TalkNoteBoardProps {
   selectedRoom: TalkRoom | null;
@@ -103,7 +104,7 @@ export function TalkNoteBoard({
       {/* Notes area. The tail padding clears the extended FAB, which floats over the
           page (and, on mobile, above the bottom nav) - without it the last note hides
           under the button. */}
-      <div className="py-5 pb-24 sm:py-6">
+      <div className="py-5 pb-28 sm:py-6">
         <div className="max-w-2xl mx-auto">
           {!loadingNotes && !notesError && (
             <div className="mb-4 empty:hidden">
@@ -147,11 +148,8 @@ export function TalkNoteBoard({
 
                 const isFlagged = note.status === "FLAGGED" || note.status === "REJECTED";
 
-                const d = new Date(note.createdAt);
-                const isToday = d.toDateString() === new Date().toDateString();
-                const stamp = isToday
-                  ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
-                  : d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+                // "2h ago", "Yesterday", "Dec 9": a bare "2:22 PM" next to "Dec 9" did not say which day.
+                const stamp = capitalize(formatRelative(note.createdAt));
 
                 return (
                   <motion.div
@@ -192,7 +190,7 @@ export function TalkNoteBoard({
                           <div className="text-left">
                             <div className="text-xs font-bold text-ink-900">{note.nickname}</div>
                             <div className="text-2xs text-ink-500">
-                              <time dateTime={new Date(note.createdAt).toISOString()}>{stamp}</time>
+                              <time dateTime={new Date(note.createdAt).toISOString()} title={formatFullDate(note.createdAt)}>{stamp}</time>
                             </div>
                           </div>
                         </div>
@@ -212,7 +210,8 @@ export function TalkNoteBoard({
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           )}
-                          {!isFlagged && (
+                          {/* Reporting your own note makes no sense; Delete is the action there. */}
+                          {!isFlagged && !note.isMine && (
                             <button
                               type="button"
                               aria-label="Report this note"
@@ -269,7 +268,7 @@ export function TalkNoteBoard({
                         className="mt-1 flex min-h-11 cursor-pointer items-center gap-1.5 whitespace-nowrap border-none bg-transparent text-xs font-bold text-plum-600 hover:text-plum-hover"
                       >
                         <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>{note.replies.length === 1 ? "1 reply" : `${note.replies.length} replies`}</span>
+                        <span>{note.replies.length === 0 ? "Reply" : note.replies.length === 1 ? "1 reply" : `${note.replies.length} replies`}</span>
                       </button>
                     </div>
                   </motion.div>
