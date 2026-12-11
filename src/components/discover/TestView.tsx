@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, LifeBuoy, X } from "lucide-react";
-import { Button, Card, ConfirmSheet, IconButton, PresenceSwap, ProgressBar } from "../ui";
+import { ArrowLeft, X } from "lucide-react";
+import { Button, Card, ConfirmSheet, HelpPill, IconButton, PresenceSwap, ProgressBar } from "../ui";
 import { cn } from "../../lib/cn";
 import { displayQuizTitle } from "../../lib/wellbeing";
 import type { TestDef, PictureOption } from "./types";
@@ -180,14 +179,7 @@ export function TestView({
               )}
             </div>
             {/* A visible way to helplines stays on every screen, tests included. */}
-            <Link
-              to="/crisis"
-              aria-label="Help: crisis helplines"
-              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-coral-200 bg-coral-50 px-3 text-sm font-semibold text-coral-800 transition-colors hover:bg-coral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500"
-            >
-              <LifeBuoy className="h-4 w-4" aria-hidden="true" />
-              Help
-            </Link>
+            <HelpPill />
           </div>
           <div
             role="progressbar"

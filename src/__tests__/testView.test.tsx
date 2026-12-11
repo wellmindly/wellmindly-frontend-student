@@ -44,6 +44,15 @@ function setup(qi: number, resp: (number | string)[] = []) {
 describe("TestView", () => {
   afterEach(() => vi.useRealTimers());
 
+  it("keeps Help one tap away with the same pill as the rest of the app", () => {
+    setup(0);
+    const help = screen.getByRole("link", { name: "Help: crisis helplines" });
+    expect(help).toHaveAttribute("href", "/crisis");
+    expect(help).toHaveTextContent("Help");
+    // The shared ui/HelpPill classes, not a local copy that can drift.
+    expect(help).toHaveClass("rounded-full", "border-coral-200", "bg-coral-50", "px-3.5", "min-h-11");
+  });
+
   it("records a Likert answer and moves on after a short pause", () => {
     vi.useFakeTimers();
     const p = setup(0);
