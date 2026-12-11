@@ -62,7 +62,9 @@ export function HeroSection({
     setSelectedMood(next);
 
     if (next !== null) {
-      trackEvent("hero_mood_selected", { rating: next });
+      // A bare count: the consent banner promises analytics never include
+      // moods, so the rating stays out (and the sanitiser drops it anyway).
+      trackEvent("hero_mood_selected");
     }
 
     const seq = ++tapSeq.current;

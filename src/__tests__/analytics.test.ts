@@ -174,7 +174,7 @@ describe('WellMindly Analytics & Consent System', () => {
         'production'
       );
 
-      expect(sanitized.rating).toBe(4);
+      expect(sanitized.rating).toBeUndefined();
       expect(sanitized.email).toBe('...@campus.ac.in');
       expect(sanitized.platform).toBe('student');
       expect(sanitized.environment).toBe('production');

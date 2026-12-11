@@ -71,7 +71,6 @@ export interface StandardEventParams {
   category?: string;
   outcome?: 'started' | 'completed' | 'failed' | 'cancelled' | 'abandoned';
   duration_bucket?: string;
-  rating?: number;
   is_university_student?: boolean;
   role?: string;
   /** `quiz_completed` only: a fixed quiz name (lib/analyticsParams.ts QUIZ_NAMES). */
@@ -128,7 +127,9 @@ export const ALLOWED_EVENTS = new Set([
   'admin_tab_switched',
 
   // Product usage funnel. Counts only: never content, scores, moods or names.
-  // (The consent banner promises no moods: check_in_completed has no params.)
+  // The consent banner promises no moods and no clinical assessment data:
+  // check_in_completed and hero_mood_selected carry no params, any key with
+  // "mood" or "rating" is dropped, and the PHQ-9 screener is sent as "other".
   'quiz_completed',
   'writemindly_message_sent',
   'writemindly_ai_consent_granted',
@@ -162,6 +163,9 @@ const PROHIBITED_KEYS = [
   'prompt',
   'answer',
   'score',
+  // Mood ratings never reach analytics (consent banner: "Mood ratings dropped").
+  'rating',
+  'mood',
   'diagnosis',
   'student_name',
   'first_name',
