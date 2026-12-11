@@ -58,4 +58,14 @@ export const FALLBACK_HOTLINES: CrisisHotline[] = [
     category: "Crisis & Suicide Support",
     country: "Ecuador",
   },
+  {
+    id: "fallback-ae-800hope",
+    name: "800 HOPE Mental Health Support Line",
+    description:
+      "The UAE national mental health support line, 800 HOPE (800 4673), offers free, confidential psychological support by phone.",
+    phone: "8004673",
+    website: "",
+    category: "Crisis & Suicide Support",
+    country: "United Arab Emirates",
+  },
 ];

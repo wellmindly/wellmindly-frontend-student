@@ -5,6 +5,19 @@ import { FALLBACK_HOTLINES } from "../components/crisis/fallbackHotlines";
 const AVAILABLE = ["England", "India", "United States"];
 
 describe("guessCountry", () => {
+  it("opens on the UAE for Asia/Dubai, online and offline", () => {
+    expect(guessCountry(["United Arab Emirates", "United States"], "Asia/Dubai", "en-US")).toEqual({
+      country: "United Arab Emirates",
+      listed: true,
+    });
+    const offline = [...new Set(FALLBACK_HOTLINES.map((h) => h.country))];
+    expect(guessCountry(offline, "Asia/Dubai", "ar-AE")).toEqual({ country: "United Arab Emirates", listed: true });
+    const uae = FALLBACK_HOTLINES.filter((h) => h.country === "United Arab Emirates");
+    expect(uae).toHaveLength(1);
+    expect(uae[0].name).toBe("800 HOPE Mental Health Support Line");
+    expect(uae[0].phone).toBe("8004673");
+  });
+
   it("opens on Ecuador for Ecuador's time zones, mainland and Galápagos", () => {
     const withEcuador = ["Ecuador", "United States", "India"];
     expect(guessCountry(withEcuador, "America/Guayaquil", "en-US")).toEqual({ country: "Ecuador", listed: true });
