@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { PenTool, ArrowRight, MessageSquare, Users, LifeBuoy, Sparkles, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "../../../lib/cn";
+import { skipEntranceAnimation } from "../../../lib/prerender";
 
 export interface ExploreToolsSectionProps {
   onWriteMindlyClick: () => void;
@@ -104,7 +105,7 @@ export function ExploreToolsSection({
   return (
     <section className="py-16 sm:py-20 border-t border-ink-200/60" id="explore-tools">
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={skipEntranceAnimation ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >

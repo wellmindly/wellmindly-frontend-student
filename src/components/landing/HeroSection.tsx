@@ -14,6 +14,7 @@ import api from "../../services/api";
 import { checkinBody, checkinTimezoneParams } from "../../lib/timezone";
 
 import studentPortraitClean from "../../assets/student_portrait_clean.webp";
+import { skipEntranceAnimation } from "../../lib/prerender";
 
 
 interface HeroSectionProps {
@@ -106,7 +107,7 @@ export function HeroSection({
       <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-center lg:gap-16 gap-8 sm:gap-12">
         {/* Left Column: Typography, CTAs, Live Mood Tap */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={skipEntranceAnimation ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
           className="flex flex-col items-start order-2 lg:order-1"
@@ -262,10 +263,12 @@ export function HeroSection({
           <div className="relative w-full max-w-[325px] sm:max-w-sm flex items-center justify-center">
             {/* Main image container */}
             <div className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] border border-ink-200 bg-ink-50/40 shadow-xl w-full aspect-[4/5] flex items-center justify-center">
-              <img 
-                src={studentPortraitClean} 
-                alt="University student smiling in a calm campus setting" 
+              {/* The page's Largest Contentful Paint: fetch it ahead of other images. */}
+              <img
+                src={studentPortraitClean}
+                alt="University student smiling in a calm campus setting"
                 className="w-full h-full object-cover"
+                fetchPriority="high"
               />
             </div>
 

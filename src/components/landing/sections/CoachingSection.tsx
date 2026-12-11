@@ -5,6 +5,7 @@ import type { CoachItem } from "./types";
 import { Badge, Button, Card, Avatar, EmptyState, ErrorState, SkeletonCard } from "../../ui";
 import { formatRating } from "../../../lib/format";
 import { EligibilityBanner } from "./EligibilityBanner";
+import { skipEntranceAnimation } from "../../../lib/prerender";
 
 export interface CoachingSectionProps {
   coaches: CoachItem[];
@@ -25,7 +26,7 @@ export function CoachingSection({
     <section className="py-16 sm:py-20 border-t border-ink-200/60" id="coaching-section">
       {/* Full Eligibility Notice Banner */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={skipEntranceAnimation ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         className="max-w-3xl mx-auto mb-10"
@@ -35,7 +36,7 @@ export function CoachingSection({
 
       {/* Header */}
       <motion.div
-        initial={{ opacity: 0, y: 8 }}
+        initial={skipEntranceAnimation ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, delay: 0.1 }}
         className="text-center max-w-2xl mx-auto mb-10"
