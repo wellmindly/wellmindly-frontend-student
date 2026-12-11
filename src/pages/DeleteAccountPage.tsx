@@ -348,7 +348,7 @@ export function DeleteAccountPage() {
                   <strong>Email Verification Requests:</strong> Manually verified and completed within <em>30 calendar days</em>.
                 </li>
                 <li>
-                  <strong>Database Backups:</strong> Residual system snapshots expire and overwrite automatically within 30 days.
+                  <strong>Database Backups:</strong> Residual system snapshots expire and overwrite automatically within 7 days.
                 </li>
               </ul>
             </div>

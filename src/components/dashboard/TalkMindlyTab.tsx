@@ -707,7 +707,10 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
             show: true,
             type: "confirm-delete",
             targetId: noteId,
-            message: "Are you sure you want to permanently delete this note?",
+            // Not "permanently": a note flagged for safety is kept for the team for up
+            // to 90 days (backend #65), and the student may not know it was flagged.
+            message:
+              "Delete this note? It will be removed from TalkMindly. If it was flagged for safety, our safety team can still see it for up to 90 days, then it is removed.",
           })
         }
       />
