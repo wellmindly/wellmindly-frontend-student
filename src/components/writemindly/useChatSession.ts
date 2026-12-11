@@ -61,6 +61,7 @@ export function useChatSession() {
   const consentRef = useRef(aiConsent);
   consentRef.current = aiConsent;
   const loadingRef = useRef(false);
+  const [restore, setRestore] = useState<{ text: string; id: number } | null>(null);
   const idCounter = useRef(0);
   const nextId = () => `m${++idCounter.current}`;
 
@@ -138,6 +139,11 @@ export function useChatSession() {
           console.error("WriteMindly chat request failed:", err);
           if (sid !== sessionIdRef.current) return;
           const error = failureReason(err);
+          // The session ended (401): this send does not sign out (lib/sessionExpiry.ts),
+          // so put the text back in the field as well, where it outlives the sign-out.
+          if ((err as { response?: { status?: number } })?.response?.status === 401) {
+            setRestore((prev) => ({ text: body, id: (prev?.id ?? 0) + 1 }));
+          }
           const left = (err as { response?: { data?: { remainingPercent?: unknown } } })?.response?.data?.remainingPercent;
           if (typeof left === "number") setRemainingPercent(left);
           setMessages((prev) =>
@@ -218,6 +224,7 @@ export function useChatSession() {
     returning,
     send,
     retry,
+    restore,
     allowAi,
     declineAi,
     startNewChat,

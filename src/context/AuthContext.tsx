@@ -15,6 +15,7 @@ import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
 import { setMemoryToken } from '../lib/sessionToken';
 import { clearSessionEndedNotice, onSessionEnded } from '../lib/sessionExpiry';
+import { forgetDrafts } from '../lib/drafts';
 import { safeLocal } from '../lib/safeStorage';
 
 
@@ -134,6 +135,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const loginSuccess = useCallback((newToken: string, newUser: User) => {
     prefetchDashboard();
     clearSessionEndedNotice();
+    // Unsent text survives a forced sign-out for the same student only.
+    forgetDrafts(newToken);
     clearChat();
     safeLocal.set(TOKEN_KEY, newToken);
     safeLocal.set(USER_KEY, JSON.stringify(newUser));
@@ -145,7 +148,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(newUser);
   }, []);
 
-  const logout = useCallback(() => {
+  /** Sign out. `keepDrafts` when the server ended the session, not the student. */
+  const endLocalSession = useCallback((keepDrafts: boolean) => {
+    if (!keepDrafts) forgetDrafts();
     setMemoryToken(null);
     safeLocal.remove(TOKEN_KEY);
     safeLocal.remove(USER_KEY);
@@ -156,9 +161,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(null);
   }, []);
 
-  // The server ended the session (a 401 seen by services/api.ts): sign out the
-  // same way as the button. ProtectedRoute then sends the student to /login.
-  useEffect(() => onSessionEnded(logout), [logout]);
+  const logout = useCallback(() => endLocalSession(false), [endLocalSession]);
+
+  // The server ended the session (a 401 seen by services/api.ts): sign out like
+  // the button, but keep unsent drafts for when the same student signs back in.
+  // ProtectedRoute then sends the student to /login.
+  useEffect(() => onSessionEnded(() => endLocalSession(true)), [endLocalSession]);
 
   const value: AuthContextValue = {
     user,
