@@ -12,6 +12,7 @@
 
 import { config as appConfig } from "../config";
 import { isNativeApp, getNativePlatform } from "./native";
+import { toQuizName, type QuizName } from "./analyticsParams";
 
 /* ----------------------------------------------------------------------------
    Type Definitions
@@ -73,6 +74,8 @@ export interface StandardEventParams {
   rating?: number;
   is_university_student?: boolean;
   role?: string;
+  /** `quiz_completed` only: a fixed quiz name (lib/analyticsParams.ts QUIZ_NAMES). */
+  quiz_name?: QuizName;
   [key: string]: string | number | boolean | undefined | null;
 }
 
@@ -125,6 +128,7 @@ export const ALLOWED_EVENTS = new Set([
   'admin_tab_switched',
 
   // Product usage funnel. Counts only: never content, scores, moods or names.
+  // (The consent banner promises no moods: check_in_completed has no params.)
   'quiz_completed',
   'writemindly_message_sent',
   'writemindly_ai_consent_granted',
@@ -136,6 +140,8 @@ export const ALLOWED_EVENTS = new Set([
   'session_booked_successfully',
   'session_booking_failed',
   'booking_intercepted_non_uni',
+  'check_in_completed',
+  'breathing_completed',
 ]);
 
 const PROHIBITED_KEYS = [
@@ -496,6 +502,12 @@ export function sanitizeEventParams(
 
     const isProhibited = PROHIBITED_KEYS.some((prohibited) => lowerKey.includes(prohibited));
     if (isProhibited) continue;
+
+    // Fixed-value param: anything outside the set is sent as "other".
+    if (lowerKey === 'quiz_name') {
+      clean[key] = toQuizName(val);
+      continue;
+    }
 
     if (lowerKey === 'email' && typeof val === 'string') {
       const parts = val.split('@');

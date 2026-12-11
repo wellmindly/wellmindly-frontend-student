@@ -40,6 +40,7 @@ export function EligibilityModal({ open, onClose, onNavigateTab }: EligibilityMo
         formToken,
       });
       trackEvent("newsletter_signup_submitted", { source: "eligibility_modal" });
+      trackEvent("waitlist_joined", { source: "eligibility_modal" });
       setStatus("success");
       setSuccessMessage(
         res.data?.message ||

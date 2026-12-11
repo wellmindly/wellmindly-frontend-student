@@ -4,12 +4,15 @@ import { Check, Copy, Printer, RotateCcw } from "lucide-react";
 import { Button } from "../../components/ui";
 import { cn } from "../../lib/cn";
 import { isNativeApp } from "../../lib/native";
+import { trackEvent } from "../../lib/analytics";
 import { ANGLES, GROUNDING, MYTHS, PLAN_STEPS, QUESTS } from "./content";
 
 /* ============================================================================
    Self-help tools on the public Resources page.
    Nothing typed or ticked here is stored, sent to the API or sent to
    analytics: state lives in React only and is gone when the page closes.
+   The one exception is BoxBreathing's `breathing_completed`, a bare count
+   (no params) sent once per run after one full box, and only with consent.
    ========================================================================= */
 
 const PHASES = ["Breathe in", "Hold", "Breathe out", "Hold"] as const;
@@ -22,7 +25,14 @@ export function BoxBreathing() {
 
   useEffect(() => {
     if (!running) return;
-    const t = window.setInterval(() => setPhase((p) => (p + 1) % PHASES.length), PHASE_MS);
+    // Counted here, not inside the setPhase updater: React may run an updater
+    // twice, and the event must go out once per run.
+    let steps = 0;
+    const t = window.setInterval(() => {
+      steps += 1;
+      if (steps === PHASES.length) trackEvent("breathing_completed");
+      setPhase((p) => (p + 1) % PHASES.length);
+    }, PHASE_MS);
     return () => window.clearInterval(t);
   }, [running]);
 

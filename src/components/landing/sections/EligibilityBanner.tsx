@@ -42,6 +42,7 @@ export function EligibilityBanner({ className }: EligibilityBannerProps) {
         formToken,
       });
       trackEvent("newsletter_signup_submitted", { source: "eligibility_banner" });
+      trackEvent("waitlist_joined", { source: "eligibility_banner" });
       setStatus("success");
       setSuccessMessage(
         res.data?.message ||

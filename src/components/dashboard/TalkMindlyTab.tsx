@@ -337,6 +337,9 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
 
       const saved: TalkProfile | null = response.data?.profile ?? response.data ?? null;
       if (saved) {
+        // Onboarding is done once the server has the acceptance. The screen
+        // leaves straight after, so this fires once per completion.
+        trackEvent("onboarding_completed", { feature_id: "talkmindly" });
         setProfile(saved);
         setActiveScreen("room-list");
         fetchRooms();

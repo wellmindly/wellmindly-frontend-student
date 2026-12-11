@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Mail, Check, NotebookPen } from "lucide-react";
 import api, { apiErrorMessage } from "../../services/api";
 import { Sheet, Input, Button } from "../ui";
+import { trackEvent } from "../../lib/analytics";
 
 interface ComingSoonModalProps {
   show: boolean;
@@ -39,6 +40,7 @@ export function ComingSoonModal({ show, onClose, feature }: ComingSoonModalProps
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     if (!email.trim() || !email.includes("@")) {
       setError("Please enter a valid email address.");
       return;
@@ -50,6 +52,7 @@ export function ComingSoonModal({ show, onClose, feature }: ComingSoonModalProps
         email: email.trim(),
         feature: feature || "unknown"
       });
+      trackEvent("waitlist_joined", { source: "coming_soon", feature_id: feature || "unknown" });
       setSuccess(true);
       setEmail("");
     } catch (err: any) {
