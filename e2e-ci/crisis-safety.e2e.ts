@@ -53,6 +53,39 @@ test.describe("/crisis works without the API", () => {
   });
 });
 
+test.describe("blocked storage (Safari private mode, blocked site data)", () => {
+  // Reading window.localStorage / sessionStorage throws, as it does when storage is blocked.
+  test.beforeEach(async ({ context }) => {
+    await context.addInitScript(() => {
+      for (const name of ["localStorage", "sessionStorage"]) {
+        Object.defineProperty(window, name, {
+          configurable: true,
+          get() {
+            throw new DOMException("The operation is insecure.", "SecurityError");
+          },
+        });
+      }
+    });
+  });
+
+  test("/crisis still renders callable helplines", async ({ page, api, pageErrors }) => {
+    api.down("GET", "/students/hotlines");
+    await page.goto("/crisis");
+    await expect(page.getByRole("heading", { level: 1, name: "Get help now" })).toBeVisible();
+    await expect(page.locator('a[href="tel:988"]').first()).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+
+  for (const path of ["/", "/login", "/dashboard"]) {
+    test(`${path} renders signed out, with the way to helplines`, async ({ page, pageErrors }) => {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+      await expect(page.locator('a[href="/crisis"]:visible, button:has-text("View helplines"):visible').first()).toBeVisible();
+      expect(pageErrors).toEqual([]);
+    });
+  }
+});
+
 test.describe("crisis strip and Help link are always reachable", () => {
   for (const vp of VIEWPORTS) {
     test.describe(`at ${vp.name}`, () => {

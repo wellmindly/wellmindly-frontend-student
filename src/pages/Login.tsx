@@ -12,6 +12,7 @@ import { config } from '../config';
 import { trackEvent } from "../lib/analytics";
 import { safeRedirectPath } from "../lib/safeRedirect";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { safeSession } from '../lib/safeStorage';
 
 /** Resolve the ?redirect= param to a safe in-app path, appending showResult if present. */
 function resolveRedirect(params: URLSearchParams, testIdParam: string | null): string {
@@ -111,9 +112,9 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
     if (params.has("redirect") || testIdParam) {
       navigate(resolveRedirect(params, testIdParam));
     } else {
-      const pendingTest = sessionStorage.getItem("last_test_started");
+      const pendingTest = safeSession.get("last_test_started");
       if (pendingTest === "checkin") {
-        sessionStorage.removeItem("last_test_started");
+        safeSession.remove("last_test_started");
         navigate("/dashboard?tab=checkin&showResult=checkin");
       } else {
         navigate('/dashboard');
