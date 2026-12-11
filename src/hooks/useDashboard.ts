@@ -18,6 +18,7 @@ import {
 import { scoreValues } from "../components/discover/rank";
 import type { PictureOption, TestDef, SavedResult } from "../components/discover/types";
 import { trackEvent } from "../lib/analytics";
+import { quizNameFor } from "../lib/analyticsParams";
 import { classifySyncError, isSyncDue, requeueGuestResult, type SyncOutcome } from "../lib/guestSync";
 import type { LoadStatus } from "../lib/loadStatus";
 import { checkinBody, checkinTimezoneParams } from "../lib/timezone";
@@ -289,6 +290,7 @@ export function useDashboard() {
   };
 
   const submitDiscoverToBackend = async (
+    quizId: string,
     title: string,
     category: string,
     overallScore: number,
@@ -309,7 +311,7 @@ export function useDashboard() {
     try {
       const response = await api.post("/quizzes/submit", body);
       failedSubmitRef.current = null;
-      trackEvent("quiz_completed", { quiz_category: category });
+      trackEvent("quiz_completed", { quiz_category: category, quiz_name: quizNameFor(quizId) });
       fetchResults();
       return {
         saved: true,
@@ -598,7 +600,10 @@ export function useDashboard() {
               }
             : prev,
         );
-        trackEvent("quiz_completed", { quiz_category: String(payload.quizCategory ?? "") });
+        trackEvent("quiz_completed", {
+          quiz_category: String(payload.quizCategory ?? ""),
+          quiz_name: quizNameFor(quizId),
+        });
         fetchResults();
         done = true;
         toast("Saved to your account.", { tone: "success" });
@@ -632,7 +637,7 @@ export function useDashboard() {
       const top = order.slice(0, 2);
       const summary = top.join(" + ");
 
-      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, 100, 100, summary, { top, summary, responses, scores, levels });
+      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(id, test.title, category, 100, 100, summary, { top, summary, responses, scores, levels });
 
       keepLocallyIfUnsaved(saved, id, { t: Date.now(), summary, top, scores, levels, aiFeedback });
       setDiscoverResultData({ resultId, kind: "values", top, scores, levels, aiFeedback });
@@ -647,7 +652,7 @@ export function useDashboard() {
       const top = ranked.slice(0, test.topN).map((x) => x[0]);
       const summary = top.join(", ");
 
-      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, 100, 100, summary, { scores, top, summary, responses });
+      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(id, test.title, category, 100, 100, summary, { scores, top, summary, responses });
 
       keepLocallyIfUnsaved(saved, id, { t: Date.now(), summary, scores, top, aiFeedback });
       setDiscoverResultData({ resultId, kind: "strengths", scores, top, aiFeedback });
@@ -658,7 +663,7 @@ export function useDashboard() {
     if (test.kind === "type") {
       const top = ranked[0][0];
 
-      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, 100, 100, top, { scores, top: [top], summary: top, responses });
+      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(id, test.title, category, 100, 100, top, { scores, top: [top], summary: top, responses });
 
       keepLocallyIfUnsaved(saved, id, { t: Date.now(), summary: top, scores, top: [top], aiFeedback });
       setDiscoverResultData({ resultId, kind: "type", scores, top: [top], aiFeedback });
@@ -671,7 +676,7 @@ export function useDashboard() {
     if (test.archetype) {
       const arch = pickArchetype(scores);
 
-      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, 100, 100, arch.name, { scores, archetype: arch, responses });
+      const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(id, test.title, category, 100, 100, arch.name, { scores, archetype: arch, responses });
 
       keepLocallyIfUnsaved(saved, id, { t: Date.now(), summary, scores, aiFeedback });
       setDiscoverResultData({ resultId, kind: "bigfive", scores, archetype: arch, aiFeedback });
@@ -698,6 +703,7 @@ export function useDashboard() {
       }
 
       const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(
+        id,
         test.title,
         category,
         sum,
@@ -744,7 +750,7 @@ export function useDashboard() {
     const test = TESTS[curDiscoverId];
     const category = test.tag?.split(" · ")[0] || "General";
 
-    const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(test.title, category, opt.tone, 100, opt.label);
+    const { saved, resultId, aiFeedback } = await submitDiscoverToBackend(curDiscoverId, test.title, category, opt.tone, 100, opt.label);
 
     keepLocallyIfUnsaved(saved, curDiscoverId, { t: Date.now(), summary: opt.label, tone: opt.tone, label: opt.label, aiFeedback });
     setDiscoverResultData({ resultId, kind: "picture", pictureOption: opt, aiFeedback });
@@ -759,6 +765,9 @@ export function useDashboard() {
     try {
       setDailyMood(rating);
       await api.post("/students/me/daily-checkin", checkinBody(rating));
+      // After the save only, and a bare count: the consent banner promises
+      // analytics never include moods, so no rating or bucket goes with it.
+      trackEvent("check_in_completed");
       fetchCheckins();
 
       // Feedback happens in place: the face moves into the Today card, the
