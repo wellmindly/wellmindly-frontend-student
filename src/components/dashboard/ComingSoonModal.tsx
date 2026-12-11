@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Mail, Check, NotebookPen } from "lucide-react";
 import api, { apiErrorMessage } from "../../services/api";
 import { Sheet, Input, Button } from "../ui";
@@ -28,6 +28,9 @@ const FEATURE_DETAILS = {
 export function ComingSoonModal({ show, onClose, feature }: ComingSoonModalProps) {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // A ref, not the state above: two submits in the same tick both see the old
+  // state, so only a ref stops the second request (and a second event).
+  const inFlightRef = useRef(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
@@ -40,11 +43,12 @@ export function ComingSoonModal({ show, onClose, feature }: ComingSoonModalProps
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (inFlightRef.current) return;
     if (!email.trim() || !email.includes("@")) {
       setError("Please enter a valid email address.");
       return;
     }
+    inFlightRef.current = true;
     setError("");
     setSubmitting(true);
     try {
@@ -59,6 +63,7 @@ export function ComingSoonModal({ show, onClose, feature }: ComingSoonModalProps
       console.error(err);
       setError(apiErrorMessage(err, "Failed to join waitlist. Please try again."));
     } finally {
+      inFlightRef.current = false;
       setSubmitting(false);
     }
   };

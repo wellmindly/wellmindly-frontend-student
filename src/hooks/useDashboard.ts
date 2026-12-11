@@ -18,7 +18,7 @@ import {
 import { scoreValues } from "../components/discover/rank";
 import type { PictureOption, TestDef, SavedResult } from "../components/discover/types";
 import { trackEvent } from "../lib/analytics";
-import { quizNameFor } from "../lib/analyticsParams";
+import { quizEventParams } from "../lib/analyticsParams";
 import { classifySyncError, isSyncDue, requeueGuestResult, type SyncOutcome } from "../lib/guestSync";
 import type { LoadStatus } from "../lib/loadStatus";
 import { checkinBody, checkinTimezoneParams } from "../lib/timezone";
@@ -311,7 +311,7 @@ export function useDashboard() {
     try {
       const response = await api.post("/quizzes/submit", body);
       failedSubmitRef.current = null;
-      trackEvent("quiz_completed", { quiz_category: category, quiz_name: quizNameFor(quizId) });
+      trackEvent("quiz_completed", quizEventParams(quizId, category));
       fetchResults();
       return {
         saved: true,
@@ -600,10 +600,7 @@ export function useDashboard() {
               }
             : prev,
         );
-        trackEvent("quiz_completed", {
-          quiz_category: String(payload.quizCategory ?? ""),
-          quiz_name: quizNameFor(quizId),
-        });
+        trackEvent("quiz_completed", quizEventParams(quizId, String(payload.quizCategory ?? "")));
         fetchResults();
         done = true;
         toast("Saved to your account.", { tone: "success" });

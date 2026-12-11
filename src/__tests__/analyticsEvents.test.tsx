@@ -36,7 +36,7 @@ import {
   saveConsent,
   trackEvent,
 } from "../lib/analytics";
-import { QUIZ_NAMES, quizNameFor } from "../lib/analyticsParams";
+import { QUIZ_NAMES, quizEventParams, quizNameFor } from "../lib/analyticsParams";
 import { TESTS } from "../components/discover/types";
 import { ToastProvider } from "../components/ui";
 import { useDashboard } from "../hooks/useDashboard";
@@ -45,6 +45,7 @@ import { EligibilityBanner } from "../components/landing/sections/EligibilityBan
 import { EligibilityModal } from "../components/booking/EligibilityModal";
 import { ComingSoonModal } from "../components/dashboard/ComingSoonModal";
 import { BoxBreathing } from "../pages/resources/tools";
+import { HeroSection } from "../components/landing/HeroSection";
 
 const get = api.get as unknown as ReturnType<typeof vi.fn>;
 const post = api.post as unknown as ReturnType<typeof vi.fn>;
@@ -102,12 +103,23 @@ describe("catalogue and fixed-value params", () => {
   it("quiz_name comes from a fixed set that covers every Discover quiz", () => {
     expect(Object.keys(QUIZ_NAMES).sort()).toEqual(Object.keys(TESTS).sort());
     for (const name of Object.values(QUIZ_NAMES)) expect(name).toMatch(/^[a-z_]+$/);
-    // No clinical label in GA reports.
-    expect(Object.values(QUIZ_NAMES).join(" ")).not.toMatch(/phq|depress|anxiety/i);
+    // No clinical label in GA reports, and the screener is not told apart.
+    expect(Object.values(QUIZ_NAMES).join(" ")).not.toMatch(/phq|depress|anxiety|wellbeing/i);
+    expect(QUIZ_NAMES.phq9).toBe("other");
+    expect(quizNameFor("phq9")).toBe("other");
     expect(quizNameFor("strengths")).toBe("signature_strengths");
     expect(quizNameFor("Signature strengths")).toBe("other");
     expect(quizNameFor("toString")).toBe("other");
     expect(quizNameFor(undefined)).toBe("other");
+  });
+
+  it("the PHQ-9 screener sends other for both name and category", () => {
+    expect(quizEventParams("phq9", "Self-check")).toEqual({ quiz_category: "other", quiz_name: "other" });
+    expect(quizEventParams("values", "Values")).toEqual({ quiz_category: "Values", quiz_name: "what_matters_most" });
+  });
+
+  it("the sanitiser drops any mood or rating key", () => {
+    expect(sanitizeEventParams({ rating: 4, mood: "low", mood_bucket: "low", hero_mood: 2, star_rating: 5 })).toEqual({});
   });
 
   it("the sanitiser never lets free text through quiz_name", () => {
@@ -185,6 +197,33 @@ describe("GA-03: quiz_completed carries quiz_name", () => {
     expect(calls).toHaveLength(1);
     expect(keysOf(calls[0])).toEqual([...BASE_KEYS, "quiz_category", "quiz_name"].sort());
     expect(calls[0].quiz_name).toBe("signature_strengths");
+  });
+
+  it("PHQ-9 screener: quiz_name and quiz_category are both other", async () => {
+    setupGa(true);
+    post.mockResolvedValue({ data: { id: "r1" } });
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    const test = TESTS.phq9;
+    await act(() => result.current.finishDiscoverTest("phq9", test, test.items!.map(() => 0)));
+
+    const calls = sent("quiz_completed");
+    expect(calls).toHaveLength(1);
+    expect(keysOf(calls[0])).toEqual([...BASE_KEYS, "quiz_category", "quiz_name"].sort());
+    expect(calls[0]).toMatchObject({ quiz_category: "other", quiz_name: "other" });
+    expect(JSON.stringify(gtag.mock.calls)).not.toMatch(/self-check|phq/i);
+  });
+
+  it("PHQ-9 screener: the Retry path also sends other for both", async () => {
+    setupGa(true);
+    post.mockRejectedValueOnce(new Error("Network Error")).mockResolvedValue({ data: { id: "r1" } });
+    const { result } = renderHook(() => useDashboard(), { wrapper });
+    const test = TESTS.phq9;
+    await act(() => result.current.finishDiscoverTest("phq9", test, test.items!.map(() => 0)));
+    expect(sent("quiz_completed")).toHaveLength(0);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(sent("quiz_completed")).toHaveLength(1));
+    expect(sent("quiz_completed")[0]).toMatchObject({ quiz_category: "other", quiz_name: "other" });
   });
 
   it("does not fire when the save fails", async () => {
@@ -313,6 +352,42 @@ describe("GA-01: waitlist_joined", () => {
     expect(calls).toHaveLength(1);
     expect(keysOf(calls[0])).toEqual([...BASE_KEYS, "feature_id", "source"].sort());
     expect(calls[0]).toMatchObject({ source: "coming_soon", feature_id: "writemindly" });
+  });
+});
+
+describe("GA-06: hero_mood_selected sends no rating", () => {
+  it("fires once per pick with no params", () => {
+    setupGa(true);
+    render(<HeroSection />, { wrapper });
+    fireEvent.click(screen.getByRole("button", { name: "Awful" }));
+
+    const calls = sent("hero_mood_selected");
+    expect(calls).toHaveLength(1);
+    expect(keysOf(calls[0])).toEqual(BASE_KEYS);
+  });
+
+  it("does not fire without consent", () => {
+    setupGa(false);
+    render(<HeroSection />, { wrapper });
+    fireEvent.click(screen.getByRole("button", { name: "Great" }));
+    expect(sent("hero_mood_selected")).toHaveLength(0);
+  });
+});
+
+describe("WriteMindly coming-soon sheet: double submit", () => {
+  it("two submits in the same tick send one request and one event", async () => {
+    setupGa(true);
+    post.mockResolvedValue({ data: {} });
+    render(<ComingSoonModal show onClose={() => {}} feature="writemindly" />);
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "s@uni.edu" } });
+    const form = screen.getByRole("button", { name: /notify me/i }).closest("form")!;
+    act(() => {
+      fireEvent.submit(form);
+      fireEvent.submit(form);
+    });
+    await screen.findByText(/you're on the list/i);
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(sent("waitlist_joined")).toHaveLength(1);
   });
 });
 
