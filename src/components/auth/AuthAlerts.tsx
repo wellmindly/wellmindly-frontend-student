@@ -1,17 +1,19 @@
 import { useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertCircle, CheckCircle2, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { IconButton } from "../ui";
 import { scrollToElement } from "../../lib/a11y";
 
 export interface AuthAlertsProps {
   error: string | null;
   success: string | null;
+  /** A neutral note, such as why the student is back on sign-in. */
+  notice?: string | null;
   onClearError?: () => void;
   onClearSuccess?: () => void;
 }
 
-export function AuthAlerts({ error, success, onClearError, onClearSuccess }: AuthAlertsProps) {
+export function AuthAlerts({ error, success, notice, onClearError, onClearSuccess }: AuthAlertsProps) {
   const regionRef = useRef<HTMLDivElement>(null);
 
   // The alerts sit at the top of the card, but on a phone the submit button is
@@ -55,6 +57,17 @@ export function AuthAlerts({ error, success, onClearError, onClearSuccess }: Aut
 
       <div aria-live="polite" aria-atomic="true">
         <AnimatePresence>
+          {notice && !error && !success && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              className="absolute -top-4 left-0 right-0 lg:static lg:mb-6 flex items-start gap-3 rounded-2xl border border-info/20 bg-info-soft p-4 text-sm font-medium text-ink-800 shadow-md z-20"
+            >
+              <Info className="h-5 w-5 shrink-0 text-teal-700 mt-0.5" aria-hidden="true" />
+              <span className="flex-1">{notice}</span>
+            </motion.div>
+          )}
           {success && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}

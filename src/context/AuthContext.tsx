@@ -14,6 +14,7 @@ import { forgetAllSeen } from "../lib/talkActivity";
 import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
 import { setMemoryToken } from '../lib/sessionToken';
+import { clearSessionEndedNotice, onSessionEnded } from '../lib/sessionExpiry';
 import { safeLocal } from '../lib/safeStorage';
 
 
@@ -132,6 +133,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const loginSuccess = useCallback((newToken: string, newUser: User) => {
     prefetchDashboard();
+    clearSessionEndedNotice();
     clearChat();
     safeLocal.set(TOKEN_KEY, newToken);
     safeLocal.set(USER_KEY, JSON.stringify(newUser));
@@ -153,6 +155,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setToken(null);
     setUser(null);
   }, []);
+
+  // The server ended the session (a 401 seen by services/api.ts): sign out the
+  // same way as the button. ProtectedRoute then sends the student to /login.
+  useEffect(() => onSessionEnded(logout), [logout]);
 
   const value: AuthContextValue = {
     user,

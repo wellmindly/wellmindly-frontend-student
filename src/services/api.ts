@@ -2,6 +2,7 @@ import axios from 'axios';
 import { Capacitor } from '@capacitor/core';
 import { REQUEST_TIMEOUT_MS, TIMEOUT_MESSAGE, isTimeoutError } from './requestTimeouts';
 import { currentToken } from '../lib/sessionToken';
+import { endSession, shouldEndSession } from '../lib/sessionExpiry';
 
 let baseURL = import.meta.env.VITE_API_URL || 'https://api.wellmindly.com/api';
 
@@ -54,6 +55,17 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// A 401 for the session this tab holds means the server ended it: sign out once
+// and let ProtectedRoute show /login (lib/sessionExpiry.ts). The error is still
+// passed on, so callers keep their own handling; a 403 is untouched.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (shouldEndSession(error)) endSession();
     return Promise.reject(error);
   }
 );
