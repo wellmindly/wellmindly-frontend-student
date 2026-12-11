@@ -12,7 +12,7 @@
 
 import { config as appConfig } from "../config";
 import { isNativeApp, getNativePlatform } from "./native";
-import { toQuizName, type QuizName } from "./analyticsParams";
+import { QUIZ_NAMES, toQuizName, type QuizName } from "./analyticsParams";
 
 /* ----------------------------------------------------------------------------
    Type Definitions
@@ -537,21 +537,83 @@ export function sanitizeEventParams(
   return clean;
 }
 
-export function sanitizePagePath(fullPath: string): string {
-  try {
-    const [pathname, search] = fullPath.split('?');
-    if (!search) return pathname.startsWith('/') ? pathname : `/${pathname}`;
+/**
+ * Query params that say which quiz or result a page is about. A page view must
+ * not tell GA that someone opened a result, least of all the PHQ-9 screener's
+ * (the consent banner promises "Zero clinical assessment data collected").
+ */
+const RESULT_QUERY_PARAMS = ['showresult', 'testid', 'start'];
+const STRIPPED_QUERY_PARAMS = new Set([...SENSITIVE_QUERY_PARAMS, ...RESULT_QUERY_PARAMS]);
+const QUIZ_IDS = new Set(Object.keys(QUIZ_NAMES).map((id) => id.toLowerCase()));
 
-    const params = new URLSearchParams(search);
-    for (const key of SENSITIVE_QUERY_PARAMS) {
-      params.delete(key);
+/** Path segments whose NEXT segment names a quiz or a result. */
+const TEST_PARENT_SEGMENTS = new Set(['discover', 'test', 'tests', 'quiz', 'quizzes']);
+const RESULT_PARENT_SEGMENTS = new Set(['result', 'results', 'report', 'reports']);
+
+function looksLikeId(segment: string): boolean {
+  return (
+    segment.includes('@') ||
+    /^\d+$/.test(segment) ||
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(segment) ||
+    /^[0-9a-f]{16,}$/.test(segment) ||
+    /^[a-z0-9_-]{20,}$/.test(segment)
+  );
+}
+
+/**
+ * Generalise path segments that identify a quiz, a result or a record:
+ * `/discover/phq9` -> `/discover/:test`, `/results/abc123` -> `/results/:id`,
+ * a bare quiz id anywhere -> `:test`, and ids (numbers, UUIDs, long tokens,
+ * anything with an @) -> `:id`. Every other segment is kept as it was.
+ */
+function sanitizePathname(pathname: string): string {
+  const segments = pathname.split('/');
+  return segments
+    .map((segment, i) => {
+      if (!segment) return segment;
+      let lower: string;
+      try {
+        lower = decodeURIComponent(segment).toLowerCase();
+      } catch {
+        lower = segment.toLowerCase();
+      }
+      const parent = (segments[i - 1] ?? '').toLowerCase();
+      if (TEST_PARENT_SEGMENTS.has(parent) || QUIZ_IDS.has(lower)) return ':test';
+      if (RESULT_PARENT_SEGMENTS.has(parent) || looksLikeId(lower)) return ':id';
+      return segment;
+    })
+    .join('/');
+}
+
+export function sanitizePagePath(fullPath: string, depth = 0): string {
+  try {
+    const [beforeHash] = fullPath.split('#');
+    const [rawPathname, search] = beforeHash.split('?');
+    const pathname = sanitizePathname(rawPathname.startsWith('/') ? rawPathname : `/${rawPathname}`);
+    if (!search) return pathname;
+
+    // Rebuilt entry by entry, so the order of what is kept does not change.
+    const params = new URLSearchParams();
+    for (const [key, value] of new URLSearchParams(search)) {
+      const lowerKey = key.toLowerCase();
+      if (STRIPPED_QUERY_PARAMS.has(lowerKey)) continue;
+      if (lowerKey === 'tab') {
+        // `?tab=phq9` (and any other quiz id) opens that quiz on the Discover
+        // tab, so it is reported as the Discover tab.
+        params.append(key, QUIZ_IDS.has(value.toLowerCase()) ? 'discover' : value);
+      } else if (lowerKey === 'redirect') {
+        // `/login?redirect=/dashboard?tab=phq9&showResult=phq9`: clean the
+        // nested path the same way, and drop anything that is not a path.
+        if (value.startsWith('/') && depth < 3) params.append(key, sanitizePagePath(value, depth + 1));
+      } else {
+        params.append(key, value);
+      }
     }
 
     const cleanSearch = params.toString();
-    const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-    return cleanSearch ? `${cleanPath}?${cleanSearch}` : cleanPath;
+    return cleanSearch ? `${pathname}?${cleanSearch}` : pathname;
   } catch {
-    return fullPath.startsWith('/') ? fullPath : `/${fullPath}`;
+    return '/';
   }
 }
 
@@ -883,7 +945,8 @@ export function trackPageView(path: string, title?: string): void {
   if (!hasAnalyticsConsent()) return;
 
   sendGa4PageView(cleanPath, pageTitle, activeConfig.platform, activeConfig.environment || 'development');
-  setClarityPage(cleanPath, activeConfig.platform);
+  // Same cleaning as GA (Clarity is off by default, but must not get more).
+  setClarityPage(sanitizePagePath(cleanPath), activeConfig.platform);
 }
 
 export function trackEvent(
