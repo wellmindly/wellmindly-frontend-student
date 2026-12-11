@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { initNativeShell } from './lib/native'
 import { initAnalytics } from './lib/analytics';
+import { whenHomeReady } from './lib/homeBoot';
 
 // Initialize analytics (GA4 & Microsoft Clarity) if configured
 initAnalytics();
@@ -13,8 +14,13 @@ initAnalytics();
 initNativeShell();
 
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+// On the prerendered home page (home.html) createRoot replaces markup that is
+// already on screen; whenHomeReady holds it until the hero has painted. Every
+// other page, and the native apps, start at once.
+whenHomeReady(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 )

@@ -1,47 +1,117 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import source from '../../public/home-boot.js?raw';
 import { PRERENDER_ATTR, SESSION_ATTR } from '../lib/homeHtml';
+import { HOME_READY_EVENT, HOME_READY_MAX_WAIT_MS, whenHomeReady } from '../lib/homeBoot';
+
+type BootWindow = Window & { __wmHomeBoot?: boolean; __wmHomeReady?: boolean };
+const w = window as BootWindow;
+
+const page = ({ prerendered = true, hero = true } = {}) => {
+  document.documentElement.removeAttribute(SESSION_ATTR);
+  document.body.innerHTML = prerendered
+    ? `<div id="root"><div ${PRERENDER_ATTR}="home">${hero ? '<img src="/assets/hero.webp" fetchpriority="high">' : ''}</div></div>`
+    : '<div id="root"></div>';
+};
+const runBootScript = () => new Function(source)();
+
+beforeEach(() => {
+  localStorage.clear();
+  delete w.__wmHomeBoot;
+  delete w.__wmHomeReady;
+});
+afterEach(() => {
+  localStorage.clear();
+  document.documentElement.removeAttribute(SESSION_ATTR);
+  delete w.__wmHomeBoot;
+  delete w.__wmHomeReady;
+  vi.useRealTimers();
+});
 
 describe('public/home-boot.js', () => {
-  const page = (withHero = true) => {
-    document.documentElement.removeAttribute(SESSION_ATTR);
-    document.head.innerHTML =
-      '<link rel="modulepreload" crossorigin fetchpriority="low" href="/assets/index-AbC123.js" data-entry>';
-    document.body.innerHTML = `<div id="root"><div ${PRERENDER_ATTR}="home">${
-      withHero ? '<img src="/assets/hero.webp" fetchpriority="high">' : ''
-    }</div></div>`;
-  };
-  const run = () => new Function(source)();
-  const entryScripts = () => document.querySelectorAll('script[type="module"]');
-
-  beforeEach(() => localStorage.clear());
-  afterEach(() => {
-    localStorage.clear();
-    document.documentElement.removeAttribute(SESSION_ATTR);
-  });
-
-  it('marks a stored session and starts the app at once', () => {
+  it('marks a stored session and signals ready at once', () => {
     localStorage.setItem('token', 't');
     localStorage.setItem('user', '{}');
     page();
-    run();
+    const heard = vi.fn();
+    window.addEventListener(HOME_READY_EVENT, heard, { once: true });
+    runBootScript();
     expect(document.documentElement.hasAttribute(SESSION_ATTR)).toBe(true);
-    expect(entryScripts()).toHaveLength(1);
-    expect((entryScripts()[0] as HTMLScriptElement).src).toMatch(/\/assets\/index-AbC123\.js$/);
+    expect(w.__wmHomeBoot).toBe(true);
+    expect(w.__wmHomeReady).toBe(true);
+    expect(heard).toHaveBeenCalledOnce();
   });
 
-  it('leaves a signed-out visitor unmarked and still starts the app', async () => {
+  it('treats blocked storage as signed out', () => {
+    const spy = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
     page();
-    run();
+    expect(runBootScript).not.toThrow();
     expect(document.documentElement.hasAttribute(SESSION_ATTR)).toBe(false);
-    // Without paint timing it waits for the image decode (or the 1 s cap).
-    await new Promise((r) => setTimeout(r, 1100));
-    expect(entryScripts()).toHaveLength(1);
+    spy.mockRestore();
   });
 
-  it('starts at once when there is no hero to wait for', () => {
-    page(false);
-    run();
-    expect(entryScripts()).toHaveLength(1);
+  it('signals a signed-out visitor once the hero is ready, within 1 s', async () => {
+    page();
+    runBootScript();
+    expect(document.documentElement.hasAttribute(SESSION_ATTR)).toBe(false);
+    await new Promise((r) => setTimeout(r, 1100));
+    expect(w.__wmHomeReady).toBe(true);
+  });
+
+  it('signals at once when there is no hero to wait for', () => {
+    page({ hero: false });
+    runBootScript();
+    expect(w.__wmHomeReady).toBe(true);
+  });
+});
+
+describe('whenHomeReady (main.tsx)', () => {
+  it('starts at once on index.html (no prerendered markup)', () => {
+    page({ prerendered: false });
+    w.__wmHomeBoot = true;
+    const start = vi.fn();
+    whenHomeReady(start);
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('starts at once if home-boot.js never ran (failed to load)', () => {
+    page();
+    const start = vi.fn();
+    whenHomeReady(start);
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('waits for the ready signal, and starts only once', () => {
+    vi.useFakeTimers();
+    page();
+    w.__wmHomeBoot = true;
+    const start = vi.fn();
+    whenHomeReady(start);
+    expect(start).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event(HOME_READY_EVENT));
+    vi.advanceTimersByTime(HOME_READY_MAX_WAIT_MS);
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('starts anyway after the maximum wait', () => {
+    vi.useFakeTimers();
+    page();
+    w.__wmHomeBoot = true;
+    const start = vi.fn();
+    whenHomeReady(start);
+    vi.advanceTimersByTime(HOME_READY_MAX_WAIT_MS - 1);
+    expect(start).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(start).toHaveBeenCalledOnce();
+  });
+
+  it('starts at once if the signal already fired', () => {
+    page();
+    w.__wmHomeBoot = true;
+    w.__wmHomeReady = true;
+    const start = vi.fn();
+    whenHomeReady(start);
+    expect(start).toHaveBeenCalledOnce();
   });
 });

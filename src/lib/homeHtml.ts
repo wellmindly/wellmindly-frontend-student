@@ -34,9 +34,11 @@ const STYLESHEET = /[ \t]*<link rel="stylesheet" crossorigin href="[^"]+">\n?/;
  * Turn the built index.html into home.html:
  *   1. the landing markup goes into #root, inside a display:contents wrapper
  *      (no layout box of its own);
- *   2. the entry module script becomes a low-priority modulepreload, so on a
- *      slow link the CSS and hero image are served before the large script,
- *      and public/home-boot.js starts it once the hero has been painted;
+ *   2. the entry module script moves to the end of <body> with
+ *      fetchpriority="low", so on a slow link the CSS and hero image are
+ *      served before the large script. It is a module script, so it still runs
+ *      after parsing; main.tsx then waits (2 s at most) for public/home-boot.js
+ *      to see the hero painted before replacing the markup;
  *   3. a signed-in visitor (who is sent to the dashboard) does not see a flash
  *      of the marketing page: home-boot.js marks <html>, and the prerendered
  *      markup stays hidden until the app replaces it, as blank as the SPA shell.
@@ -54,11 +56,14 @@ export function buildHomeHtml(shell: string, markup: string): string {
   const head =
     `${indent}<script src="${HOME_BOOT_SRC}"></script>\n` +
     `${indent}<style>html[${SESSION_ATTR}] [${PRERENDER_ATTR}]{visibility:hidden}</style>\n` +
-    stylesheet[0].replace(/\n?$/, "\n") +
-    `${indent}<link rel="modulepreload" crossorigin fetchpriority="low" href="${script[1]}" data-entry>\n`;
+    stylesheet[0].replace(/\n?$/, "\n");
 
   return shell
     .replace(script[0], "")
     .replace(stylesheet[0], head)
-    .replace(ROOT_EMPTY, `<div id="root"><div ${PRERENDER_ATTR}="home" style="display:contents">${markup}</div></div>`);
+    .replace(
+      ROOT_EMPTY,
+      `<div id="root"><div ${PRERENDER_ATTR}="home" style="display:contents">${markup}</div></div>\n` +
+        `${indent}<script type="module" crossorigin fetchpriority="low" src="${script[1]}"></script>`,
+    );
 }

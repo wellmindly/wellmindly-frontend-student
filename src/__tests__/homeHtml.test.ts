@@ -30,11 +30,12 @@ describe('buildHomeHtml', () => {
     );
   });
 
-  it('turns the entry script into a low-priority modulepreload that home-boot.js starts', () => {
-    expect(html).not.toContain('<script type="module"');
-    expect(html).toContain(
-      '<link rel="modulepreload" crossorigin fetchpriority="low" href="/assets/index-AbC123.js" data-entry>',
+  it('moves the entry script after #root with low priority', () => {
+    expect(html.match(/<script type="module"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /<\/div><\/div>\n\s*<script type="module" crossorigin fetchpriority="low" src="\/assets\/index-AbC123\.js"><\/script>\n\s*<\/body>/,
     );
+    expect(html.indexOf('<script type="module"')).toBeGreaterThan(html.indexOf('<div id="root">'));
   });
 
   it('loads home-boot.js before the stylesheet and hides the markup for a stored session', () => {
@@ -61,6 +62,13 @@ describe('buildHomeHtml', () => {
 
 describe('renderHomeMarkup (the landing page as a signed-out visitor first sees it)', () => {
   const markup = renderHomeMarkup();
+
+  it('never ships hidden content: no entrance animation starts at opacity 0', () => {
+    // framer-motion writes its initial state as style="opacity:0;transform:...".
+    // (The newsletter honeypot input is hidden on purpose and is not content.)
+    expect(markup).not.toMatch(/style="opacity:0;transform/);
+    expect(markup).toContain('In crisis right now?');
+  });
 
   it('has the hero, with the portrait as the high-priority image', () => {
     expect(markup).toContain('Clearer minds.');
