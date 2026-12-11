@@ -68,7 +68,9 @@ export function NextSteps({
       <button
         type="button"
         onClick={() => {
-          trackEvent("result_next_step", { service: id, position: 1 });
+          // No params: which step is shown depends on the result (a counselor
+          // for the lowest bands), so naming it would signal a low result in GA.
+          trackEvent("result_next_step");
           onOpen(id);
         }}
         className={`group flex w-full items-center gap-3 rounded-2xl border border-ink-200 bg-card p-3.5 text-left shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 ${s.ring}`}

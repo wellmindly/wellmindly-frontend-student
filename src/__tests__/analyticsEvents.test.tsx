@@ -46,6 +46,7 @@ import { EligibilityModal } from "../components/booking/EligibilityModal";
 import { ComingSoonModal } from "../components/dashboard/ComingSoonModal";
 import { BoxBreathing } from "../pages/resources/tools";
 import { HeroSection } from "../components/landing/HeroSection";
+import { NextSteps } from "../components/discover/NextSteps";
 
 const get = api.get as unknown as ReturnType<typeof vi.fn>;
 const post = api.post as unknown as ReturnType<typeof vi.fn>;
@@ -371,6 +372,32 @@ describe("GA-06: hero_mood_selected sends no rating", () => {
     render(<HeroSection />, { wrapper });
     fireEvent.click(screen.getByRole("button", { name: "Great" }));
     expect(sent("hero_mood_selected")).toHaveLength(0);
+  });
+});
+
+describe("result_next_step does not depend on the result", () => {
+  function clickNextStep(supportFirst: boolean) {
+    const { unmount } = render(<NextSteps supportFirst={supportFirst} onOpen={() => {}} />, { wrapper });
+    fireEvent.click(screen.getByRole("button"));
+    unmount();
+  }
+
+  it("sends identical params for a support-first result and a normal one", () => {
+    setupGa(true);
+    clickNextStep(true);
+    clickNextStep(false);
+
+    const calls = sent("result_next_step");
+    expect(calls).toHaveLength(2);
+    expect(calls[0]).toEqual(calls[1]);
+    expect(keysOf(calls[0])).toEqual(BASE_KEYS);
+    expect(JSON.stringify(calls)).not.toMatch(/sessionbooking|writemindly|counselor/i);
+  });
+
+  it("does not fire without consent", () => {
+    setupGa(false);
+    clickNextStep(true);
+    expect(sent("result_next_step")).toHaveLength(0);
   });
 });
 
