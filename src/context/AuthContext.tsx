@@ -13,6 +13,7 @@ import { forgetRoom } from "../components/talk/roomMemory";
 import { forgetAllSeen } from "../lib/talkActivity";
 import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
+import { safeLocal } from '../lib/safeStorage';
 
 
 // ------- Types -------
@@ -43,6 +44,16 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 const TOKEN_KEY = 'token';
 const USER_KEY = 'user';
 
+/** A corrupt stored user is treated as no session, not as a crash. */
+function parseUser(raw: string): User | null {
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as User) : null;
+  } catch {
+    return null;
+  }
+}
+
 function isTokenExpired(token: string): boolean {
   try {
     const { exp } = jwtDecode<JwtPayload>(token);
@@ -63,13 +74,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // On mount, rehydrate auth state from localStorage
+  // On mount, rehydrate auth state from localStorage (blocked storage = signed out)
   useEffect(() => {
-    const storedToken = localStorage.getItem(TOKEN_KEY);
-    const storedUser = localStorage.getItem(USER_KEY);
+    const storedToken = safeLocal.get(TOKEN_KEY);
+    const storedUser = safeLocal.get(USER_KEY);
 
-    if (storedToken && storedUser && !isTokenExpired(storedToken)) {
-      const parsedUser = JSON.parse(storedUser) as User;
+    const parsedUser = storedToken && storedUser && !isTokenExpired(storedToken) ? parseUser(storedUser) : null;
+    if (storedToken && parsedUser) {
       const handle = setTimeout(() => {
         setToken(storedToken);
         setUser(parsedUser);
@@ -81,7 +92,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         .then((res) => {
           if (res.data?.user) {
             setUser(res.data.user);
-            localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
+            safeLocal.set(USER_KEY, JSON.stringify(res.data.user));
           }
         })
         .catch((err) => {
@@ -91,8 +102,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // Any other failure (offline, 5xx) keeps the stored session.
           const status = err?.response?.status;
           if (status === 401 || status === 403) {
-            localStorage.removeItem(TOKEN_KEY);
-            localStorage.removeItem(USER_KEY);
+            safeLocal.remove(TOKEN_KEY);
+            safeLocal.remove(USER_KEY);
             clearChat();
             forgetRoom();
             forgetAllSeen();
@@ -105,8 +116,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     } else {
 
       // Clear stale / expired data
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
+      safeLocal.remove(TOKEN_KEY);
+      safeLocal.remove(USER_KEY);
       clearChat();
       forgetRoom();
       forgetAllSeen();
@@ -120,15 +131,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const loginSuccess = useCallback((newToken: string, newUser: User) => {
     prefetchDashboard();
     clearChat();
-    localStorage.setItem(TOKEN_KEY, newToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(newUser));
+    safeLocal.set(TOKEN_KEY, newToken);
+    safeLocal.set(USER_KEY, JSON.stringify(newUser));
     setToken(newToken);
     setUser(newUser);
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    safeLocal.remove(TOKEN_KEY);
+    safeLocal.remove(USER_KEY);
     forgetRoom();
     forgetAllSeen();
     clearChat();
