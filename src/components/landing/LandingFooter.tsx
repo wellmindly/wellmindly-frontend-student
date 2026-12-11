@@ -6,7 +6,9 @@ import { openConsentPreferences } from "../../lib/analytics";
 import { isNativeApp } from "../../lib/native";
 
 interface LandingFooterProps {
-  onCrisisClick: () => void;
+  onCrisisClick?: () => void;
+  /** The crisis strip as a plain link instead (works before the app starts, see CrisisBanner). */
+  crisisHref?: string;
 }
 
 const SOCIAL_LINKS: SocialLinksProps["links"] = [
@@ -24,7 +26,7 @@ const COMPANY_LINKS = [
   { label: "Crisis support", path: "/crisis" },
 ];
 
-export function LandingFooter({ onCrisisClick }: LandingFooterProps) {
+export function LandingFooter({ onCrisisClick, crisisHref }: LandingFooterProps) {
   return (
     <footer className="border-t border-ink-200 bg-ink-50/40 pt-12 mt-16 pb-safe text-ink-600">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -107,7 +109,7 @@ export function LandingFooter({ onCrisisClick }: LandingFooterProps) {
       </div>
 
       {/* Global Crisis Banner */}
-      <CrisisBanner onAction={onCrisisClick} className="border-t border-b-0 mt-12" />
+      <CrisisBanner onAction={onCrisisClick} href={crisisHref} className="border-t border-b-0 mt-12" />
     </footer>
   );
 }

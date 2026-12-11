@@ -81,7 +81,7 @@ jobs:
         run: |
           for file in dist/*.html; do
             page="$(basename "$file" .html)"
-            case "$page" in index|404) continue ;; esac
+            case "$page" in index|404|home) continue ;; esac
             aws s3 cp "$file" "s3://wellmindly-student-ui-prod-483591406664-us-east-1-an/$page" \
               --content-type "text/html; charset=utf-8" --cache-control "no-cache"
           done

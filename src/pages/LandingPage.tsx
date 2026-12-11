@@ -79,11 +79,6 @@ export function LandingPage() {
     if (coachesNear) fetchCoaches();
   }, [coachesNear]);
  
-  const handleCrisisClick = () => {
-    // Sensitive crisis interactions must never be transmitted to third-party analytics
-    navigate("/crisis");
-  };
-
   const handleCheckInClick = () => {
     // Non-sensitive generic hero engagement; check-in mood/answers are never sent
     trackEvent("primary_cta_clicked", { cta_id: "landing_hero_cta" });
@@ -160,7 +155,8 @@ export function LandingPage() {
     <div className="min-h-screen bg-paper text-ink font-sans selection:bg-rose/20 selection:text-ink relative overflow-x-hidden pb-12 flex flex-col justify-between">
       <div>
         {/* Header Layout */}
-        <LandingHeader onCrisisClick={handleCrisisClick} />
+        {/* A link, not a handler: on home.html the strip is visible before the app starts. */}
+        <LandingHeader crisisHref="/crisis" />
 
         {/* Main Content Layout */}
         <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 sm:px-6 relative z-10">
@@ -206,7 +202,7 @@ export function LandingPage() {
       </div>
 
       {/* Footer Layout */}
-      <LandingFooter onCrisisClick={handleCrisisClick} />
+      <LandingFooter crisisHref="/crisis" />
 
       {/* Coach Booking Modal */}
       <MountOnFirstUse when={selectedCoach !== null}>

@@ -7,7 +7,9 @@ import { cn } from "../../lib/cn";
 import { CrisisBanner, Logo, SkipLink, buttonClasses } from "../ui";
 
 interface LandingHeaderProps {
-  onCrisisClick: () => void;
+  onCrisisClick?: () => void;
+  /** The crisis strip as a plain link instead (works before the app starts, see CrisisBanner). */
+  crisisHref?: string;
 }
 
 const navLinks = [
@@ -17,7 +19,7 @@ const navLinks = [
   { label: "Contact", path: "/contact" },
 ];
 
-export function LandingHeader({ onCrisisClick }: LandingHeaderProps) {
+export function LandingHeader({ onCrisisClick, crisisHref }: LandingHeaderProps) {
   const { user } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -51,7 +53,7 @@ export function LandingHeader({ onCrisisClick }: LandingHeaderProps) {
           sits at the true viewport top, scrolled or not. */}
       <div data-landing-sticky className="sticky top-0 z-[var(--z-nav)] w-full">
         {/* Crisis banner owns the status-bar clearance (raw inset, no extra gap). */}
-        <CrisisBanner onAction={onCrisisClick} className="pt-[var(--safe-area-top)]" />
+        <CrisisBanner onAction={onCrisisClick} href={crisisHref} className="pt-[var(--safe-area-top)]" />
 
         {/* Header Navigation */}
         <header className="w-full border-b border-ink-200/60 bg-paper/85 backdrop-blur-md">

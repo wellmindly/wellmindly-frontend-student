@@ -61,8 +61,14 @@ test.describe("crisis strip and Help link are always reachable", () => {
       test("landing page /", async ({ page }) => {
         await page.goto("/");
         await expect(page.getByText("Need help right now?").first()).toBeVisible();
-        await expect(page.getByRole("button", { name: /View helplines/ }).first()).toBeVisible();
+        // A link here, not a button: home.html shows the strip before the app starts.
+        const strip = page.getByRole("link", { name: /View helplines/ }).first();
+        await expect(strip).toBeVisible();
+        await expect(strip).toHaveAttribute("href", "/crisis");
         await expect(page.locator('a[href="/crisis"]:visible').first()).toBeVisible();
+        await strip.click();
+        await expect(page).toHaveURL(/\/crisis$/);
+        await expect(page.getByRole("heading", { level: 1, name: "Get help now" })).toBeVisible();
       });
 
       test("dashboard /dashboard", async ({ page, signIn, pageErrors }) => {
