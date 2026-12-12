@@ -27,6 +27,7 @@ import {
   SESSION_ENDED_MESSAGE,
   clearSessionEndedNotice,
   holdSessionEnd,
+  isSessionHeld,
   onSessionEnded,
   sessionEndedNotice,
   shouldEndSession,
@@ -106,6 +107,15 @@ function renderApp(page = <Screen />) {
   );
 }
 
+/**
+ * A crisis surface takes its hold in a passive effect, which can run just after
+ * its text is on screen. Wait for the hold itself, so the 401 below cannot land
+ * in that gap (it used to, now and then, and the test signed out early).
+ */
+async function heldOpen() {
+  await waitFor(() => expect(isSessionHeld()).toBe(true));
+}
+
 async function fail401() {
   statuses['GET /students/me/results'] = 401;
   fireEvent.click(screen.getByRole('button', { name: 'load' }));
@@ -117,6 +127,7 @@ describe('crisis surfaces hold the session open', () => {
     signIn();
     renderApp();
     await screen.findByText('Dashboard', undefined, { timeout: 5000 });
+    await heldOpen();
     await fail401();
 
     expect(screen.getByRole('region', { name: 'Helpline support' })).toBeInTheDocument();
@@ -133,8 +144,11 @@ describe('crisis surfaces hold the session open', () => {
     renderApp();
     await screen.findByText('Dashboard', undefined, { timeout: 5000 });
     fireEvent.click(screen.getByRole('button', { name: 'hide card' }));
+    // Only the sheet may hold the session in this test: wait for the card's release.
+    await waitFor(() => expect(isSessionHeld()).toBe(false));
     fireEvent.click(screen.getByRole('button', { name: 'open sheet' }));
     expect(await screen.findByText('Before you go back', undefined, { timeout: 5000 })).toBeInTheDocument();
+    await heldOpen();
 
     await fail401();
     expect(screen.getByText('Before you go back')).toBeInTheDocument();
