@@ -105,9 +105,13 @@ describe('Native app analytics opt-in', () => {
     window.gtag = gtag;
     sendGa4PageView('/x', 'X', 'student', 'production');
     sendGa4Event('app_open', {}, 'student', 'production');
-    for (const call of gtag.mock.calls) {
+    // The page view first sets the cleaned page context, then sends the two events.
+    const events = gtag.mock.calls.filter((call) => call[0] === 'event');
+    for (const call of events) {
       expect(call[2].platform).toBe(p);
+      expect(call[2].page_location).toMatch(/^https:\/\/www\.wellmindly\.com\//);
     }
-    expect(gtag).toHaveBeenCalledTimes(2);
+    expect(events).toHaveLength(2);
+    expect(gtag.mock.calls.filter((call) => call[0] === 'set')).toHaveLength(1);
   });
 });

@@ -12,7 +12,7 @@
 
 import { config as appConfig } from "../config";
 import { isNativeApp, getNativePlatform } from "./native";
-import { toQuizName, type QuizName } from "./analyticsParams";
+import { QUIZ_NAMES, QUIZ_TITLES, toQuizName, type QuizName } from "./analyticsParams";
 
 /* ----------------------------------------------------------------------------
    Type Definitions
@@ -537,22 +537,135 @@ export function sanitizeEventParams(
   return clean;
 }
 
-export function sanitizePagePath(fullPath: string): string {
-  try {
-    const [pathname, search] = fullPath.split('?');
-    if (!search) return pathname.startsWith('/') ? pathname : `/${pathname}`;
+/**
+ * Query params that say which quiz or result a page is about. A page view must
+ * not tell GA that someone opened a result, least of all the PHQ-9 screener's
+ * (the consent banner promises "Zero clinical assessment data collected").
+ */
+const RESULT_QUERY_PARAMS = ['showresult', 'testid', 'start'];
+const STRIPPED_QUERY_PARAMS = new Set([...SENSITIVE_QUERY_PARAMS, ...RESULT_QUERY_PARAMS]);
+const QUIZ_IDS = new Set(Object.keys(QUIZ_NAMES).map((id) => id.toLowerCase()));
 
-    const params = new URLSearchParams(search);
-    for (const key of SENSITIVE_QUERY_PARAMS) {
-      params.delete(key);
+/** Path segments whose NEXT segment names a quiz or a result. */
+const TEST_PARENT_SEGMENTS = new Set(['discover', 'test', 'tests', 'quiz', 'quizzes']);
+const RESULT_PARENT_SEGMENTS = new Set(['result', 'results', 'report', 'reports']);
+
+function looksLikeId(segment: string): boolean {
+  return (
+    segment.includes('@') ||
+    /^\d+$/.test(segment) ||
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(segment) ||
+    /^[0-9a-f]{16,}$/.test(segment) ||
+    /^[a-z0-9_-]{20,}$/.test(segment)
+  );
+}
+
+/**
+ * Generalise path segments that identify a quiz, a result or a record:
+ * `/discover/phq9` -> `/discover/:test`, `/results/abc123` -> `/results/:id`,
+ * a bare quiz id anywhere -> `:test`, and ids (numbers, UUIDs, long tokens,
+ * anything with an @) -> `:id`. Every other segment is kept as it was.
+ */
+function sanitizePathname(pathname: string): string {
+  const segments = pathname.split('/');
+  return segments
+    .map((segment, i) => {
+      if (!segment) return segment;
+      let lower: string;
+      try {
+        lower = decodeURIComponent(segment).toLowerCase();
+      } catch {
+        lower = segment.toLowerCase();
+      }
+      const parent = (segments[i - 1] ?? '').toLowerCase();
+      if (TEST_PARENT_SEGMENTS.has(parent) || QUIZ_IDS.has(lower)) return ':test';
+      if (RESULT_PARENT_SEGMENTS.has(parent) || looksLikeId(lower)) return ':id';
+      return segment;
+    })
+    .join('/');
+}
+
+export function sanitizePagePath(fullPath: string, depth = 0): string {
+  try {
+    const [beforeHash] = fullPath.split('#');
+    const [rawPathname, search] = beforeHash.split('?');
+    const pathname = sanitizePathname(rawPathname.startsWith('/') ? rawPathname : `/${rawPathname}`);
+    if (!search) return pathname;
+
+    // Rebuilt entry by entry, so the order of what is kept does not change.
+    const params = new URLSearchParams();
+    for (const [key, value] of new URLSearchParams(search)) {
+      const lowerKey = key.toLowerCase();
+      if (STRIPPED_QUERY_PARAMS.has(lowerKey)) continue;
+      if (lowerKey === 'tab') {
+        // `?tab=phq9` (and any other quiz id) opens that quiz on the Discover
+        // tab, so it is reported as the Discover tab.
+        params.append(key, QUIZ_IDS.has(value.toLowerCase()) ? 'discover' : value);
+      } else if (lowerKey === 'redirect') {
+        // `/login?redirect=/dashboard?tab=phq9&showResult=phq9`: clean the
+        // nested path the same way, and drop anything that is not a path.
+        if (value.startsWith('/') && depth < 3) params.append(key, sanitizePagePath(value, depth + 1));
+      } else {
+        params.append(key, value);
+      }
     }
 
     const cleanSearch = params.toString();
-    const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
-    return cleanSearch ? `${cleanPath}?${cleanSearch}` : cleanPath;
+    return cleanSearch ? `${pathname}?${cleanSearch}` : pathname;
   } catch {
-    return fullPath.startsWith('/') ? fullPath : `/${fullPath}`;
+    return '/';
   }
+}
+
+/* ----------------------------------------------------------------------------
+   Page context sent with every GA hit
+   gtag.js otherwise reads document.location, document.referrer and
+   document.title itself, so any hit without these would carry the raw URL
+   (for example /dashboard?tab=phq9&showResult=phq9). They are set in the
+   config, re-set on every route change and added to every event.
+----------------------------------------------------------------------------- */
+const NATIVE_PAGE_ORIGIN = 'https://www.wellmindly.com';
+const QUIZ_TITLE_PATTERNS = [...QUIZ_TITLES.map((t) => t.toLowerCase()), 'phq'];
+
+/** The title as sent: cut to 100 characters, and generic if it names a quiz. */
+export function cleanPageTitle(title: string): string {
+  const lower = title.toLowerCase();
+  if (QUIZ_TITLE_PATTERNS.some((t) => lower.includes(t))) return 'WellMindly';
+  return title.slice(0, 100);
+}
+
+/**
+ * The referrer as sent: '' for none or a same-origin page (the app's own
+ * route is already in page_location), and origin + path, without query or
+ * fragment, for an external page.
+ */
+export function cleanReferrer(referrer: string, ownOrigin: string): string {
+  if (!referrer) return '';
+  try {
+    const url = new URL(referrer);
+    if (url.origin === ownOrigin || url.origin === 'null') return '';
+    return `${url.origin}${sanitizePagePath(url.pathname)}`;
+  } catch {
+    return '';
+  }
+}
+
+export interface GaPageContext {
+  page_location: string;
+  page_referrer: string;
+  page_title: string;
+}
+
+/** page_location / page_referrer / page_title for the current page, cleaned. */
+export function currentPageContext(path?: string, title?: string): GaPageContext {
+  const loc = window.location;
+  const cleanPath = sanitizePagePath(path ?? `${loc.pathname}${loc.search}`);
+  const origin = isNativeApp() ? NATIVE_PAGE_ORIGIN : loc.origin;
+  return {
+    page_location: `${origin}${cleanPath}`,
+    page_referrer: cleanReferrer(typeof document !== 'undefined' ? document.referrer : '', loc.origin),
+    page_title: cleanPageTitle(title ?? (typeof document !== 'undefined' ? document.title : '')),
+  };
 }
 
 export function extractUtmParams(): UtmParams {
@@ -631,6 +744,8 @@ export function loadGa4(measurementId: string, debug = false): void {
     cookie_domain: isNative ? 'none' : 'auto',
     cookie_flags: isNative ? 'SameSite=None;Secure' : 'SameSite=Lax;Secure',
     debug_mode: debug,
+    // Never let gtag.js fall back to the raw document URL, referrer or title.
+    ...currentPageContext(),
   });
 
   if (!gaScriptAppended) {
@@ -673,15 +788,14 @@ export function sendGa4PageView(
   if (typeof window === 'undefined' || !window.gtag || !gaLoaded) return;
 
   const cleanPath = sanitizePagePath(path);
-  const cleanTitle = title.slice(0, 100);
+  const context = currentPageContext(path, title);
   const isNative = isNativeApp();
 
+  // Set first, so every later hit on this route carries the clean values too.
+  window.gtag('set', context);
   window.gtag('event', 'page_view', {
     page_path: cleanPath,
-    page_title: cleanTitle,
-    page_location: isNative
-      ? `https://www.wellmindly.com${cleanPath}`
-      : `${window.location.origin}${cleanPath}`,
+    ...context,
     platform: isNative ? nativePlatformTag() : platform,
     environment,
   });
@@ -701,7 +815,9 @@ export function sendGa4Event(
     isNative ? nativePlatformTag() : platform,
     environment
   );
-  window.gtag('event', eventName, cleanParams);
+  // The current page, cleaned, on every event (gtag.js would otherwise attach
+  // the raw browser URL). Added after the sanitiser, so callers cannot override it.
+  window.gtag('event', eventName, { ...cleanParams, ...currentPageContext() });
 }
 
 /* ----------------------------------------------------------------------------
@@ -725,6 +841,8 @@ export function loadClarity(projectId: string): void {
   // Microsoft Clarity Eligibility Check: Microsoft Terms of Use prohibit deployment on sites/apps
   // targeting users under 18. Because WellMindly's student audience may include minors and no age-verification
   // gate exists, Clarity remains strictly disabled until formal legal eligibility is confirmed.
+  // Also: once loaded, Clarity's recorder reads the raw page URL itself, which
+  // setClarityPage cannot clean. Enabling it needs its own URL masking first.
   if (!activeConfig.enableClarity) {
     if (activeConfig.debug) {
       console.info(
@@ -883,7 +1001,8 @@ export function trackPageView(path: string, title?: string): void {
   if (!hasAnalyticsConsent()) return;
 
   sendGa4PageView(cleanPath, pageTitle, activeConfig.platform, activeConfig.environment || 'development');
-  setClarityPage(cleanPath, activeConfig.platform);
+  // Same cleaning as GA (Clarity is off by default, but must not get more).
+  setClarityPage(sanitizePagePath(cleanPath), activeConfig.platform);
 }
 
 export function trackEvent(

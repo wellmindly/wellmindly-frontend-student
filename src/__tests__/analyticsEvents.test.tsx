@@ -36,7 +36,7 @@ import {
   saveConsent,
   trackEvent,
 } from "../lib/analytics";
-import { QUIZ_NAMES, quizEventParams, quizNameFor } from "../lib/analyticsParams";
+import { QUIZ_NAMES, QUIZ_TITLES, quizEventParams, quizNameFor } from "../lib/analyticsParams";
 import { TESTS } from "../components/discover/types";
 import { ToastProvider } from "../components/ui";
 import { useDashboard } from "../hooks/useDashboard";
@@ -65,8 +65,11 @@ function setupGa(consent: boolean) {
 const sent = (name: string) =>
   gtag.mock.calls.filter((c) => c[0] === "event" && c[1] === name).map((c) => c[2] as Record<string, unknown>);
 
-/** platform and environment are added to every event by the sanitiser. */
-const BASE_KEYS = ["environment", "platform"];
+/**
+ * Added to every event: platform and environment by the sanitiser, and the
+ * cleaned page context (page_location, page_referrer, page_title).
+ */
+const BASE_KEYS = ["environment", "page_location", "page_referrer", "page_title", "platform"];
 const keysOf = (p: Record<string, unknown>) => Object.keys(p).sort();
 
 const wrapper = ({ children }: { children: ReactNode }) => (
@@ -112,6 +115,10 @@ describe("catalogue and fixed-value params", () => {
     expect(quizNameFor("Signature strengths")).toBe("other");
     expect(quizNameFor("toString")).toBe("other");
     expect(quizNameFor(undefined)).toBe("other");
+  });
+
+  it("QUIZ_TITLES matches the Discover quiz titles", () => {
+    expect([...QUIZ_TITLES].sort()).toEqual(Object.values(TESTS).map((t) => t.title).sort());
   });
 
   it("the PHQ-9 screener sends other for both name and category", () => {
