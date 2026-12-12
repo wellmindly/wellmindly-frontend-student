@@ -171,8 +171,9 @@ describe('a 401 while signed in', () => {
     expect(currentToken()).toBeNull();
     // Three 401s, one sign-out.
     expect(removeItem.mock.calls.filter(([k]) => k === 'token')).toHaveLength(1);
-    // The login page consumed the notice, so it does not come back on its own.
-    expect(sessionEndedNotice()).toBe(false);
+    // The login page consumed the notice (in an effect after its first paint),
+    // so it does not come back on its own.
+    await waitFor(() => expect(sessionEndedNotice()).toBe(false));
   });
 
   it('works the same when storage is blocked and the token lives in memory', async () => {

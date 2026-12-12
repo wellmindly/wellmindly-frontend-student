@@ -4,6 +4,15 @@ import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 
+// Profile now loads notification settings: never let a test reach a real API.
+vi.mock("../services/api", () => ({
+  default: {
+    get: vi.fn(() => Promise.resolve({ data: { preferences: null } })),
+    patch: vi.fn(),
+  },
+  apiErrorMessage: (_e: unknown, fallback: string) => fallback,
+}));
+
 import { ToastProvider } from "../components/ui";
 import { ProfileTab } from "../components/dashboard/ProfileTab";
 import { DashboardAccountContext } from "../components/dashboard/AccountContext";
