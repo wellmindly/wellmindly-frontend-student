@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import api from "../../services/api";
 import { useToast } from "../ui";
 import { cn } from "../../lib/cn";
-import { getLocalTimeZone } from "../../lib/timezone";
+import { getLocalTimeZone, storedTimeZone } from "../../lib/timezone";
+import { safeLocal } from "../../lib/safeStorage";
 import {
   SWITCHES,
   quietHoursError,
@@ -76,17 +77,17 @@ export function NotificationSettings() {
     fetchPrefs();
   }, [fetchPrefs]);
 
-  // Shown when the server has none; only sent with a change the student makes.
   const deviceZone = getLocalTimeZone();
-  // The zone the server uses for quiet hours: its own, else (until the next
-  // save sends it) this device's.
-  const zoneLabel = prefs?.timezone
-    ? prefs.timezone
-    : deviceZone
-      ? `${deviceZone} (from this device)`
-      : null;
-  // After travel: offer to switch the saved zone to this device's.
-  const offerDeviceZone = Boolean(prefs?.timezone && deviceZone && deviceZone !== prefs.timezone);
+  // The zone the server uses for quiet hours: the saved one, else the account's
+  // (when the signed-in user carries one). Neither: this device's, which the
+  // next save sends.
+  const accountZone = accountTimeZone();
+  const effectiveZone = prefs?.timezone ?? accountZone ?? null;
+  const zoneLabel = effectiveZone ?? (deviceZone ? `${deviceZone} (from this device)` : null);
+  // After travel: offer to switch to this device's zone.
+  const offerDeviceZone = Boolean(effectiveZone && deviceZone && deviceZone !== effectiveZone);
+  // Sent with a change while the server has no saved zone, so the shown zone stays true.
+  const rideAlongZone = accountZone ?? deviceZone;
 
   /**
    * Save one field. `optimistic` is applied at once; on failure the field goes
@@ -99,7 +100,7 @@ export function NotificationSettings() {
     setPrefs((p) => (p ? { ...p, [key]: value } : p));
 
     const body: Partial<NotificationPreferences> = { [key]: value };
-    if (key !== "timezone" && prefs.timezone == null && deviceZone) body.timezone = deviceZone;
+    if (key !== "timezone" && prefs.timezone == null && rideAlongZone) body.timezone = rideAlongZone;
 
     try {
       const res = await api.patch("/notifications/preferences", body);
@@ -343,4 +344,14 @@ function QuietHours({
       )}
     </fieldset>
   );
+}
+
+/** The time zone on the stored signed-in user, when it is a real choice. */
+function accountTimeZone(): string | undefined {
+  try {
+    const raw = safeLocal.get("user");
+    return raw ? storedTimeZone(JSON.parse(raw) as { timezone?: unknown }) : undefined;
+  } catch {
+    return undefined;
+  }
 }

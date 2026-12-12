@@ -54,8 +54,16 @@ async function renderLoaded(prefs = SERVER) {
 beforeEach(() => {
   vi.clearAllMocks();
   zone.value = "Asia/Kolkata";
+  localStorage.removeItem("user");
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.removeItem("user");
+});
+
+function signInWithZone(timezone: unknown) {
+  localStorage.setItem("user", JSON.stringify({ id: "u1", role: "STUDENT", timezone }));
+}
 
 describe("quietHoursError", () => {
   it("accepts a different start and end, overnight included", () => {
@@ -219,6 +227,62 @@ describe("Notification settings", () => {
     expect(await screen.findByText(/Couldn't save that/)).toBeInTheDocument();
     expect(screen.getByText(/Time zone: Europe\/London\./)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
+  });
+
+  it("time zone: with no saved zone, shows the account zone and sends it with a change", async () => {
+    signInWithZone("Asia/Kolkata");
+    patch.mockResolvedValue({ data: { preferences: { ...SERVER, talkReplies: false, timezone: "Asia/Kolkata" } } });
+    const sw = await renderLoaded();
+    expect(screen.getByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument();
+    expect(screen.queryByText(/from this device/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument(); // device agrees
+    fireEvent.click(screen.getByRole("switch", { name: "TalkMindly replies" }));
+    await waitFor(() => expect(patch).toHaveBeenCalledWith("/notifications/preferences", { talkReplies: false, timezone: "Asia/Kolkata" }));
+    expect(sw).toBeInTheDocument();
+  });
+
+  it("time zone: the Use <device zone> offer compares against the account zone", async () => {
+    signInWithZone("Europe/London");
+    patch.mockResolvedValue({ data: { preferences: { ...SERVER, timezone: "Asia/Kolkata" } } });
+    await renderLoaded();
+    expect(screen.getByText(/Time zone: Europe\/London\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Use Asia/Kolkata" }));
+    await waitFor(() => expect(patch).toHaveBeenCalledWith("/notifications/preferences", { timezone: "Asia/Kolkata" }));
+    expect(await screen.findByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+  });
+
+  it("time zone: a failed Use <device zone> goes back to the account zone", async () => {
+    signInWithZone("Europe/London");
+    patch.mockRejectedValue(new Error("offline"));
+    await renderLoaded();
+    fireEvent.click(screen.getByRole("button", { name: "Use Asia/Kolkata" }));
+    expect(await screen.findByText("Couldn't save that. Check your connection and try again.")).toBeInTheDocument();
+    expect(screen.getByText(/Time zone: Europe\/London\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
+  });
+
+  it("time zone: a saved zone wins over the account zone", async () => {
+    signInWithZone("Europe/London");
+    await renderLoaded({ ...SERVER, timezone: "Asia/Kolkata" });
+    expect(screen.getByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+  });
+
+  it.each([["UTC"], ["Not/AZone"], [42], [undefined]])(
+    "time zone: account zone %s is not a real choice, so the device zone is shown as such",
+    async (tz) => {
+      signInWithZone(tz);
+      await renderLoaded();
+      expect(screen.getByText(/Time zone: Asia\/Kolkata \(from this device\)\./)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+    },
+  );
+
+  it("time zone: a malformed stored user falls back to the device zone", async () => {
+    localStorage.setItem("user", "{not json");
+    await renderLoaded();
+    expect(screen.getByText(/Time zone: Asia\/Kolkata \(from this device\)\./)).toBeInTheDocument();
   });
 
   it("copy keeps to the brand voice", async () => {
