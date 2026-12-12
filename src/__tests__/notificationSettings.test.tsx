@@ -100,9 +100,9 @@ describe("Notification settings", () => {
     expect(screen.queryByText(/daily/i)).not.toBeInTheDocument();
   });
 
-  it("check-in reminder: shown off by default with honest copy", async () => {
+  it("Wellbeing check-in reminder: shown off by default with honest copy", async () => {
     await renderLoaded();
-    const sw = screen.getByRole("switch", { name: "Check-in reminder" });
+    const sw = screen.getByRole("switch", { name: "Wellbeing check-in reminder" });
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(
       screen.getByText("A reminder two weeks after your Wellbeing check-in, so you can see how things compare."),
@@ -111,9 +111,9 @@ describe("Notification settings", () => {
     expect(document.body.textContent).not.toMatch(/every (result|check-in)|always/i);
   });
 
-  it("check-in reminder: turning it on saves at once and sends only quizNudges", async () => {
+  it("Wellbeing check-in reminder: turning it on saves at once and sends only quizNudges", async () => {
     await renderLoaded();
-    const sw = screen.getByRole("switch", { name: "Check-in reminder" });
+    const sw = screen.getByRole("switch", { name: "Wellbeing check-in reminder" });
     const req = deferred<unknown>();
     patch.mockReturnValue(req.promise);
     fireEvent.click(sw);
@@ -124,9 +124,9 @@ describe("Notification settings", () => {
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
   });
 
-  it("check-in reminder: a failed save turns it back off and says so", async () => {
+  it("Wellbeing check-in reminder: a failed save turns it back off and says so", async () => {
     await renderLoaded();
-    const sw = screen.getByRole("switch", { name: "Check-in reminder" });
+    const sw = screen.getByRole("switch", { name: "Wellbeing check-in reminder" });
     patch.mockRejectedValue(Object.assign(new Error("500"), { response: { status: 500 } }));
     fireEvent.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "true");

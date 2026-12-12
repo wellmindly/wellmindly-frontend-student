@@ -108,7 +108,7 @@ for (const vp of VIEWPORTS) {
       expect(pageErrors).toEqual([]);
     });
 
-    test("check-in reminder: off by default, 44 px, and turning it on sends { quizNudges: true }", async ({ api, page, pageErrors }) => {
+    test("Wellbeing check-in reminder: off by default, 44 px, and turning it on sends { quizNudges: true }", async ({ api, page, pageErrors }) => {
       api.on("PATCH", "/notifications/preferences", async (route) => {
         const body = route.request().postDataJSON();
         patches.push(body);
@@ -119,7 +119,7 @@ for (const vp of VIEWPORTS) {
         });
       });
       await page.goto("/dashboard?tab=profile");
-      const nudge = page.getByRole("switch", { name: "Check-in reminder" });
+      const nudge = page.getByRole("switch", { name: "Wellbeing check-in reminder" });
       await expect(nudge).toHaveAttribute("aria-checked", "false");
       const box = await nudge.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(MIN_TARGET);

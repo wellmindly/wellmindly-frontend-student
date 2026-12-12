@@ -28,7 +28,7 @@ export const SWITCHES: { key: SwitchKey; label: string; hint: string }[] = [
   },
   {
     key: "quizNudges",
-    label: "Check-in reminder",
+    label: "Wellbeing check-in reminder",
     hint: "A reminder two weeks after your Wellbeing check-in, so you can see how things compare.",
   },
 ];
