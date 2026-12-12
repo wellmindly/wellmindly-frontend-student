@@ -77,21 +77,18 @@ export function NotificationSettings() {
     fetchPrefs();
   }, [fetchPrefs]);
 
-  const deviceZone = getLocalTimeZone();
   // The zone the server uses for quiet hours: the saved one, else the account's
-  // (when the signed-in user carries one). Neither: this device's, which the
-  // next save sends.
-  const accountZone = accountTimeZone();
-  const effectiveZone = prefs?.timezone ?? accountZone ?? null;
-  const zoneLabel = effectiveZone ?? (deviceZone ? `${deviceZone} (from this device)` : null);
-  // After travel: offer to switch to this device's zone.
-  const offerDeviceZone = Boolean(effectiveZone && deviceZone && deviceZone !== effectiveZone);
-  // Sent with a change while the server has no saved zone, so the shown zone stays true.
-  const rideAlongZone = accountZone ?? deviceZone;
+  // (when the signed-in user carries a real one), else the server default, UTC.
+  const zoneInUse = prefs?.timezone ?? accountTimeZone() ?? "UTC";
+  // This device's zone, unless it is UTC itself.
+  const deviceZone = storedTimeZone({ timezone: getLocalTimeZone() });
+  // Offer to switch when the device differs (after travel, or nothing saved yet).
+  // The zone is sent only from that button, so the hint always shows what is in use.
+  const offerDeviceZone = Boolean(deviceZone && deviceZone !== zoneInUse);
 
   /**
    * Save one field. `optimistic` is applied at once; on failure the field goes
-   * back to `previous`. The time zone rides along only when the server has none.
+   * back to `previous`.
    */
   const save = async <K extends SavableKey>(key: K, value: NotificationPreferences[K], previous: NotificationPreferences[K]) => {
     if (!prefs || inFlight.current.has(key)) return;
@@ -100,8 +97,6 @@ export function NotificationSettings() {
     setPrefs((p) => (p ? { ...p, [key]: value } : p));
 
     const body: Partial<NotificationPreferences> = { [key]: value };
-    if (key !== "timezone" && prefs.timezone == null && rideAlongZone) body.timezone = rideAlongZone;
-
     try {
       const res = await api.patch("/notifications/preferences", body);
       const p = res?.data?.preferences as NotificationPreferences | undefined;
@@ -191,7 +186,7 @@ export function NotificationSettings() {
           <QuietHours
             start={draft.quietHoursStart}
             end={draft.quietHoursEnd}
-            zoneLabel={zoneLabel}
+            zoneLabel={zoneInUse}
             deviceZone={offerDeviceZone ? deviceZone! : null}
             zoneBusy={Boolean(saving.timezone)}
             onUseDeviceZone={() => {
@@ -282,8 +277,9 @@ function QuietHours({
 }: {
   start: string;
   end: string;
-  zoneLabel: string | null;
-  /** Set when this device's zone differs from the saved one. */
+  /** The zone quiet hours run in. */
+  zoneLabel: string;
+  /** Set when this device's zone differs from the one in use. */
   deviceZone: string | null;
   zoneBusy: boolean;
   onUseDeviceZone: () => void;
@@ -321,7 +317,7 @@ function QuietHours({
       </span>
       <span id={`${id}-hint`} className="block text-xs text-ink-500">
         No non-urgent notifications between these times. Session bookings, changes and reminders still come through.
-        {zoneLabel ? ` Time zone: ${zoneLabel}.` : ""}
+        {` Time zone: ${zoneLabel}.`}
       </span>
       {deviceZone && (
         <button

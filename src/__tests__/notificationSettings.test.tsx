@@ -88,9 +88,11 @@ describe("Notification settings", () => {
     expect(
       screen.getByText("Phone notifications are coming in a later app update. Your choices are saved now."),
     ).toBeInTheDocument();
-    // Loading never writes: the device time zone is only shown.
-    expect(screen.getByText(/Time zone: Asia\/Kolkata \(from this device\)\./)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+    // Nothing saved and no account zone: the server runs quiet hours in UTC, and
+    // loading never writes, so the device zone is only offered.
+    expect(screen.getByText(/Time zone: UTC\./)).toBeInTheDocument();
+    expect(screen.queryByText(/from this device/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
     // Wave 1: no daily reminder or quiz nudge switch.
     expect(screen.getAllByRole("switch")).toHaveLength(SWITCHES.length);
@@ -104,38 +106,53 @@ describe("Notification settings", () => {
     expect(await screen.findByRole("switch", { name: "Session reminders" })).toBeInTheDocument();
   });
 
-  it("toggle: flips at once, sends only that field plus the device zone, and confirms", async () => {
+  it("toggle: flips at once, sends only that field, and confirms", async () => {
     const sw = await renderLoaded();
     const req = deferred<unknown>();
     patch.mockReturnValue(req.promise);
 
     fireEvent.click(sw);
     expect(sw).toHaveAttribute("aria-checked", "false"); // optimistic
-    expect(patch).toHaveBeenCalledWith("/notifications/preferences", {
-      sessionReminders: false,
-      timezone: "Asia/Kolkata",
-    });
+    // No time zone rides along: it is only saved from the Use button.
+    expect(patch).toHaveBeenCalledWith("/notifications/preferences", { sessionReminders: false });
 
     // A second click while saving does not send a second request.
     fireEvent.click(sw);
     expect(patch).toHaveBeenCalledTimes(1);
 
-    await act(async () => req.resolve({ data: { preferences: { ...SERVER, sessionReminders: false, timezone: "Asia/Kolkata" } } }));
+    await act(async () => req.resolve({ data: { preferences: { ...SERVER, sessionReminders: false } } }));
     expect(sw).toHaveAttribute("aria-checked", "false");
     expect(await screen.findByText("Saved.")).toBeInTheDocument();
-
-    // The server now has a zone, so the next change does not resend it.
-    fireEvent.click(screen.getByRole("switch", { name: "TalkMindly replies" }));
-    expect(patch).toHaveBeenLastCalledWith("/notifications/preferences", { talkReplies: false });
+    expect(screen.getByText(/Time zone: UTC\./)).toBeInTheDocument();
   });
 
-  it("does not send a zone when the server already has one, or the device has none", async () => {
-    zone.value = undefined;
-    const sw = await renderLoaded();
-    patch.mockResolvedValue({ data: { preferences: { ...SERVER, sessionReminders: false } } });
-    fireEvent.click(sw);
-    expect(patch).toHaveBeenCalledWith("/notifications/preferences", { sessionReminders: false });
+  it("time zone: with nothing saved, Use <device zone> saves it and the hint follows", async () => {
+    await renderLoaded();
+    patch.mockResolvedValue({ data: { preferences: { ...SERVER, timezone: "Asia/Kolkata" } } });
+    fireEvent.click(screen.getByRole("button", { name: "Use Asia/Kolkata" }));
+    expect(patch).toHaveBeenCalledWith("/notifications/preferences", { timezone: "Asia/Kolkata" });
+    expect(await screen.findByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
   });
+
+  it("time zone: a failed Use <device zone> goes back to UTC", async () => {
+    await renderLoaded();
+    patch.mockRejectedValue(new Error("offline"));
+    fireEvent.click(screen.getByRole("button", { name: "Use Asia/Kolkata" }));
+    expect(await screen.findByText("Couldn't save that. Check your connection and try again.")).toBeInTheDocument();
+    expect(screen.getByText(/Time zone: UTC\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
+  });
+
+  it.each([["UTC"], ["Etc/UTC"], [undefined]])(
+    "time zone: no button when the device zone is %s",
+    async (tz) => {
+      zone.value = tz;
+      await renderLoaded();
+      expect(screen.getByText(/Time zone: UTC\./)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+    },
+  );
 
   it("rollback: a failed save puts the switch back and says so", async () => {
     const sw = await renderLoaded();
@@ -229,16 +246,14 @@ describe("Notification settings", () => {
     expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
   });
 
-  it("time zone: with no saved zone, shows the account zone and sends it with a change", async () => {
+  it("time zone: with no saved zone, shows the account zone, and a change sends no zone", async () => {
     signInWithZone("Asia/Kolkata");
-    patch.mockResolvedValue({ data: { preferences: { ...SERVER, talkReplies: false, timezone: "Asia/Kolkata" } } });
-    const sw = await renderLoaded();
+    patch.mockResolvedValue({ data: { preferences: { ...SERVER, talkReplies: false } } });
+    await renderLoaded();
     expect(screen.getByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument();
-    expect(screen.queryByText(/from this device/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument(); // device agrees
     fireEvent.click(screen.getByRole("switch", { name: "TalkMindly replies" }));
-    await waitFor(() => expect(patch).toHaveBeenCalledWith("/notifications/preferences", { talkReplies: false, timezone: "Asia/Kolkata" }));
-    expect(sw).toBeInTheDocument();
+    await waitFor(() => expect(patch).toHaveBeenCalledWith("/notifications/preferences", { talkReplies: false }));
   });
 
   it("time zone: the Use <device zone> offer compares against the account zone", async () => {
@@ -270,19 +285,19 @@ describe("Notification settings", () => {
   });
 
   it.each([["UTC"], ["Not/AZone"], [42], [undefined]])(
-    "time zone: account zone %s is not a real choice, so the device zone is shown as such",
+    "time zone: account zone %s is not a real choice, so the hint says UTC",
     async (tz) => {
       signInWithZone(tz);
       await renderLoaded();
-      expect(screen.getByText(/Time zone: Asia\/Kolkata \(from this device\)\./)).toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+      expect(screen.getByText(/Time zone: UTC\./)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
     },
   );
 
-  it("time zone: a malformed stored user falls back to the device zone", async () => {
+  it("time zone: a malformed stored user means UTC", async () => {
     localStorage.setItem("user", "{not json");
     await renderLoaded();
-    expect(screen.getByText(/Time zone: Asia\/Kolkata \(from this device\)\./)).toBeInTheDocument();
+    expect(screen.getByText(/Time zone: UTC\./)).toBeInTheDocument();
   });
 
   it("copy keeps to the brand voice", async () => {

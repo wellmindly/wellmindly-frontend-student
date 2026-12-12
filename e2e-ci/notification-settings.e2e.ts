@@ -80,7 +80,17 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByText("Saved.")).toBeVisible();
       expect(patches).toHaveLength(1);
       expect(patches[0]).toMatchObject({ sessionReminders: false });
-      expect(Object.keys(patches[0] as object).sort()).toEqual(["sessionReminders", "timezone"]);
+      // Only the changed field: the time zone is saved from its own button.
+      expect(Object.keys(patches[0] as object)).toEqual(["sessionReminders"]);
+
+      // Nothing saved: quiet hours run in UTC on the server, and this device's zone is offered.
+      await expect(page.getByText(/Time zone: UTC\./)).toBeVisible();
+      const useZone = page.getByRole("button", { name: "Use America/New_York" });
+      expect((await useZone.boundingBox())!.height).toBeGreaterThanOrEqual(MIN_TARGET);
+      await useZone.click();
+      await expect(page.getByText(/Time zone: America\/New_York\./)).toBeVisible();
+      await expect(useZone).toHaveCount(0);
+      expect(patches[1]).toEqual({ timezone: "America/New_York" });
 
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(overflow).toBeLessThanOrEqual(0);
