@@ -21,6 +21,7 @@ import { dayKey } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import api, { apiErrorMessage } from "../../services/api";
 import { trackEvent } from "../../lib/analytics";
+import { noteServerTime, serverNow } from "../../lib/serverClock";
 
 /* ============================================================================
    CounselorBookingView
@@ -185,6 +186,7 @@ export function CounselorBookingView() {
     return api
       .get("/v1/students/sessions/me")
       .then((res) => {
+        noteServerTime(res.data?.meta);
         if (res.data.success) {
           setMySessions(res.data.data);
           return res.data.data as BookedSession[];
@@ -207,7 +209,7 @@ export function CounselorBookingView() {
     let cancelled = false;
     fetchMySessions().then((list) => {
       if (cancelled) return;
-      const now = Date.now();
+      const now = serverNow();
       if (!chose.current && !requestedCounselorId && list?.some((s) => isUpcomingSession(s, now))) {
         setActiveTabState("my-sessions");
       }

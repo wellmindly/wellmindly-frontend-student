@@ -1,6 +1,6 @@
 import { Calendar as CalendarIcon, CalendarPlus, Check, Star, Video } from "lucide-react";
 import { Avatar, Badge, Button, ErrorState, Skeleton, buttonClasses } from "../ui";
-import { useNow } from "../../hooks/useNow";
+import { useServerNow } from "../../hooks/useServerNow";
 import { formatClock, formatWhen, zoneLabel } from "./time";
 import { saveSessionToCalendar } from "./calendar";
 import { JOIN_OPENS_MINUTES, canJoinSession, inJoinWindow, safeMeetingUrl } from "./upcoming";
@@ -39,8 +39,9 @@ export function MySessionsList({
   cancelStatusMessage,
   onBook,
 }: MySessionsListProps) {
-  // Join/cancel/feedback windows depend on the clock, so tick it.
-  const now = useNow(30_000);
+  // Join/cancel/feedback windows depend on the clock, so tick it. The server's
+  // clock, so a phone that is minutes off still opens Join on time.
+  const now = useServerNow(30_000);
 
   const rows = mySessions.map((session) => {
     const start = new Date(session.startTime).getTime();

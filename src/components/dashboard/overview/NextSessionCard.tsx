@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { CalendarCheck, ChevronRight, Video } from "lucide-react";
 import { Card, buttonClasses } from "../../ui";
-import { useNow } from "../../../hooks/useNow";
+import { useServerNow } from "../../../hooks/useServerNow";
+import { noteServerTime } from "../../../lib/serverClock";
 import api from "../../../services/api";
 import { formatWhen } from "../../booking/time";
 import { canJoinSession, pickNextSession, safeMeetingUrl } from "../../booking/upcoming";
@@ -21,14 +22,16 @@ export interface NextSessionCardProps {
  */
 export function NextSessionCard({ onOpenSessions }: NextSessionCardProps) {
   const [sessions, setSessions] = useState<BookedSession[] | null>(null);
-  const now = useNow(30_000);
+  const now = useServerNow(30_000);
 
   useEffect(() => {
     let cancelled = false;
     api
       .get("/v1/students/sessions/me")
       .then((res) => {
-        if (!cancelled && res.data?.success && Array.isArray(res.data.data)) setSessions(res.data.data);
+        if (cancelled) return;
+        noteServerTime(res.data?.meta);
+        if (res.data?.success && Array.isArray(res.data.data)) setSessions(res.data.data);
       })
       .catch(() => {
         // Not worth an error on Home: My sessions has its own retry.
