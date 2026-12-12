@@ -22,10 +22,10 @@ import {
    (backend src/routes/notifications.ts). Each change is saved on its own,
    shown at once, and rolled back if the save fails.
 
-   Shown here: the two groups the server sends today or is about to
-   (sessionReminders, talkReplies) and quiet hours. The daily check-in
-   reminder (dailyCheckIn, dailyReminderTime) is wave 2, and quizNudges has
-   no sender yet, so neither is offered. Nothing here asks the phone for
+   Shown here: the groups the server sends (sessionReminders, talkReplies,
+   quizNudges: the opt-in reminder two weeks after a Wellbeing check-in) and
+   quiet hours. The daily check-in reminder (dailyCheckIn, dailyReminderTime)
+   has no sender yet, so it is not offered. Nothing here asks the phone for
    permission to notify; that is N-05.
 
    A 401 is handled by the api interceptor (session expiry flow), so no toast.

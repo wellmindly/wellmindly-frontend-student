@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 
 /* ============================================================================
-   Profile > Notifications (N-06 wave 1), against the mocked API.
+   Profile > Notifications (N-06), against the mocked API.
    GET/PATCH /notifications/preferences are answered here; nothing reaches a
    real backend (see fixtures.ts). A CI build without VITE_API_URL targets
    api.wellmindly.com, so those requests are made but fulfilled by the mock;
@@ -105,6 +105,29 @@ for (const vp of VIEWPORTS) {
       await replies.click();
       await expect(page.getByText(/Couldn't save that/)).toBeVisible();
       await expect(replies).toHaveAttribute("aria-checked", "true");
+      expect(pageErrors).toEqual([]);
+    });
+
+    test("check-in reminder: off by default, 44 px, and turning it on sends { quizNudges: true }", async ({ api, page, pageErrors }) => {
+      api.on("PATCH", "/notifications/preferences", async (route) => {
+        const body = route.request().postDataJSON();
+        patches.push(body);
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ preferences: { ...PREFS, ...body } }),
+        });
+      });
+      await page.goto("/dashboard?tab=profile");
+      const nudge = page.getByRole("switch", { name: "Check-in reminder" });
+      await expect(nudge).toHaveAttribute("aria-checked", "false");
+      const box = await nudge.boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(MIN_TARGET);
+      expect(box!.height).toBeGreaterThanOrEqual(MIN_TARGET);
+      await nudge.click();
+      await expect(nudge).toHaveAttribute("aria-checked", "true");
+      await expect(page.getByText("Saved.")).toBeVisible();
+      expect(patches).toEqual([{ quizNudges: true }]);
       expect(pageErrors).toEqual([]);
     });
 

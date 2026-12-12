@@ -11,7 +11,7 @@ export interface NotificationPreferences {
   quietHoursEnd: string;
 }
 
-export type SwitchKey = "sessionReminders" | "talkReplies";
+export type SwitchKey = "sessionReminders" | "talkReplies" | "quizNudges";
 export type QuietKey = "quietHoursStart" | "quietHoursEnd";
 export type SavableKey = SwitchKey | QuietKey | "timezone";
 
@@ -25,6 +25,11 @@ export const SWITCHES: { key: SwitchKey; label: string; hint: string }[] = [
     key: "talkReplies",
     label: "TalkMindly replies",
     hint: "When someone replies to your post.",
+  },
+  {
+    key: "quizNudges",
+    label: "Check-in reminder",
+    hint: "A reminder two weeks after your Wellbeing check-in, so you can see how things compare.",
   },
 ];
 
