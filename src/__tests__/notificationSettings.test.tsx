@@ -81,7 +81,8 @@ describe("Notification settings", () => {
       screen.getByText("Phone notifications are coming in a later app update. Your choices are saved now."),
     ).toBeInTheDocument();
     // Loading never writes: the device time zone is only shown.
-    expect(screen.getByText(/Asia\/Kolkata/)).toBeInTheDocument();
+    expect(screen.getByText(/Time zone: Asia\/Kolkata \(from this device\)\./)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
     // Wave 1: no daily reminder or quiz nudge switch.
     expect(screen.getAllByRole("switch")).toHaveLength(SWITCHES.length);
@@ -181,6 +182,43 @@ describe("Notification settings", () => {
     await renderLoaded();
     fireEvent.blur(screen.getByLabelText("From"));
     expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("quiet hours copy says session pushes still come through", async () => {
+    await renderLoaded();
+    expect(
+      screen.getByText(
+        /^No non-urgent notifications between these times\. Session bookings, changes and reminders still come through\./,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("time zone: shows the saved zone, and no button when the device agrees", async () => {
+    await renderLoaded({ ...SERVER, timezone: "Asia/Kolkata" });
+    expect(screen.getByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument();
+    expect(screen.queryByText(/from this device/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+  });
+
+  it("time zone: after travel, Use <device zone> saves it optimistically", async () => {
+    await renderLoaded({ ...SERVER, timezone: "Europe/London" });
+    const req = deferred<unknown>();
+    patch.mockReturnValue(req.promise);
+    fireEvent.click(screen.getByRole("button", { name: "Use Asia/Kolkata" }));
+    expect(patch).toHaveBeenCalledWith("/notifications/preferences", { timezone: "Asia/Kolkata" });
+    expect(screen.getByText(/Time zone: Asia\/Kolkata\./)).toBeInTheDocument(); // optimistic
+    await act(async () => req.resolve({ data: { preferences: { ...SERVER, timezone: "Asia/Kolkata" } } }));
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Use / })).not.toBeInTheDocument();
+  });
+
+  it("time zone: a failed Use <device zone> puts the saved zone back", async () => {
+    await renderLoaded({ ...SERVER, timezone: "Europe/London" });
+    patch.mockRejectedValue(new Error("Network Error"));
+    fireEvent.click(screen.getByRole("button", { name: "Use Asia/Kolkata" }));
+    expect(await screen.findByText(/Couldn't save that/)).toBeInTheDocument();
+    expect(screen.getByText(/Time zone: Europe\/London\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
   });
 
   it("copy keeps to the brand voice", async () => {

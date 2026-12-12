@@ -78,7 +78,15 @@ export function NotificationSettings() {
 
   // Shown when the server has none; only sent with a change the student makes.
   const deviceZone = getLocalTimeZone();
-  const zone = prefs?.timezone ?? deviceZone ?? null;
+  // The zone the server uses for quiet hours: its own, else (until the next
+  // save sends it) this device's.
+  const zoneLabel = prefs?.timezone
+    ? prefs.timezone
+    : deviceZone
+      ? `${deviceZone} (from this device)`
+      : null;
+  // After travel: offer to switch the saved zone to this device's.
+  const offerDeviceZone = Boolean(prefs?.timezone && deviceZone && deviceZone !== prefs.timezone);
 
   /**
    * Save one field. `optimistic` is applied at once; on failure the field goes
@@ -91,7 +99,7 @@ export function NotificationSettings() {
     setPrefs((p) => (p ? { ...p, [key]: value } : p));
 
     const body: Partial<NotificationPreferences> = { [key]: value };
-    if (prefs.timezone == null && deviceZone) body.timezone = deviceZone;
+    if (key !== "timezone" && prefs.timezone == null && deviceZone) body.timezone = deviceZone;
 
     try {
       const res = await api.patch("/notifications/preferences", body);
@@ -182,7 +190,12 @@ export function NotificationSettings() {
           <QuietHours
             start={draft.quietHoursStart}
             end={draft.quietHoursEnd}
-            zone={zone}
+            zoneLabel={zoneLabel}
+            deviceZone={offerDeviceZone ? deviceZone! : null}
+            zoneBusy={Boolean(saving.timezone)}
+            onUseDeviceZone={() => {
+              if (prefs && deviceZone) save("timezone", deviceZone, prefs.timezone);
+            }}
             error={quietError}
             busy={Boolean(saving.quietHoursStart || saving.quietHoursEnd)}
             onChange={(key, value) => {
@@ -257,7 +270,10 @@ function SwitchRow({
 function QuietHours({
   start,
   end,
-  zone,
+  zoneLabel,
+  deviceZone,
+  zoneBusy,
+  onUseDeviceZone,
   error,
   busy,
   onChange,
@@ -265,7 +281,11 @@ function QuietHours({
 }: {
   start: string;
   end: string;
-  zone: string | null;
+  zoneLabel: string | null;
+  /** Set when this device's zone differs from the saved one. */
+  deviceZone: string | null;
+  zoneBusy: boolean;
+  onUseDeviceZone: () => void;
   error: string | null;
   busy: boolean;
   onChange: (key: QuietKey, value: string) => void;
@@ -299,9 +319,19 @@ function QuietHours({
         Quiet hours
       </span>
       <span id={`${id}-hint`} className="block text-xs text-ink-500">
-        No non-urgent notifications between these times. Reminders for a session that is about to start still come
-        through.{zone ? ` Times are in your time zone (${zone}).` : ""}
+        No non-urgent notifications between these times. Session bookings, changes and reminders still come through.
+        {zoneLabel ? ` Time zone: ${zoneLabel}.` : ""}
       </span>
+      {deviceZone && (
+        <button
+          type="button"
+          onClick={onUseDeviceZone}
+          disabled={zoneBusy}
+          className="mt-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-1 text-xs font-semibold text-plum-700 underline underline-offset-2 hover:text-plum-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-70"
+        >
+          Use {deviceZone}
+        </button>
+      )}
       <div className="mt-2 flex gap-3">
         {field("quietHoursStart", "From", start)}
         {field("quietHoursEnd", "To", end)}

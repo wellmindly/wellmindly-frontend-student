@@ -13,7 +13,7 @@ export interface NotificationPreferences {
 
 export type SwitchKey = "sessionReminders" | "talkReplies";
 export type QuietKey = "quietHoursStart" | "quietHoursEnd";
-export type SavableKey = SwitchKey | QuietKey;
+export type SavableKey = SwitchKey | QuietKey | "timezone";
 
 export const SWITCHES: { key: SwitchKey; label: string; hint: string }[] = [
   {
