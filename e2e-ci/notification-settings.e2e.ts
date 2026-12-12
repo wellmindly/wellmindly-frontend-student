@@ -3,8 +3,10 @@ import { test, expect } from "./fixtures";
 /* ============================================================================
    Profile > Notifications (N-06 wave 1), against the mocked API.
    GET/PATCH /notifications/preferences are answered here; nothing reaches a
-   real backend (see fixtures.ts), and the test also fails if any request is
-   even attempted to api.wellmindly.com.
+   real backend (see fixtures.ts). A CI build without VITE_API_URL targets
+   api.wellmindly.com, so those requests are made but fulfilled by the mock;
+   the test fails if any response for a non-local host came over the network
+   (a fulfilled route has no server address).
    ========================================================================= */
 
 const PREFS = {
@@ -31,21 +33,22 @@ for (const vp of VIEWPORTS) {
   test.describe(`notification settings at ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    let prodRequests: string[];
+    let networkHits: Promise<string | null>[];
     let patches: unknown[];
 
     test.beforeEach(async ({ api, page, signIn }) => {
-      prodRequests = [];
+      networkHits = [];
       patches = [];
-      page.on("request", (r) => {
-        if (new URL(r.url()).hostname === "api.wellmindly.com") prodRequests.push(r.url());
+      page.on("response", (r) => {
+        if (new URL(r.url()).hostname === "localhost") return;
+        networkHits.push(r.serverAddr().then((addr) => (addr ? r.url() : null)));
       });
       api.json("GET", "/notifications/preferences", { preferences: PREFS });
       await signIn();
     });
 
-    test.afterEach(() => {
-      expect(prodRequests).toEqual([]);
+    test.afterEach(async () => {
+      expect((await Promise.all(networkHits)).filter(Boolean)).toEqual([]);
     });
 
     test("loads, toggles with a saved toast, and has 44 px targets", async ({ api, page, pageErrors }) => {
