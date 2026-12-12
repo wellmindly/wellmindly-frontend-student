@@ -94,9 +94,44 @@ describe("Notification settings", () => {
     expect(screen.queryByText(/from this device/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Use Asia/Kolkata" })).toBeInTheDocument();
     expect(patch).not.toHaveBeenCalled();
-    // Wave 1: no daily reminder or quiz nudge switch.
+    // No daily reminder switch yet (no sender).
+    expect(screen.getAllByRole("switch")).toHaveLength(3);
     expect(screen.getAllByRole("switch")).toHaveLength(SWITCHES.length);
     expect(screen.queryByText(/daily/i)).not.toBeInTheDocument();
+  });
+
+  it("Wellbeing check-in reminder: shown off by default with honest copy", async () => {
+    await renderLoaded();
+    const sw = screen.getByRole("switch", { name: "Wellbeing check-in reminder" });
+    expect(sw).toHaveAttribute("aria-checked", "false");
+    expect(
+      screen.getByText("A reminder two weeks after your Wellbeing check-in, so you can see how things compare."),
+    ).toBeInTheDocument();
+    // No promise that it follows every result.
+    expect(document.body.textContent).not.toMatch(/every (result|check-in)|always/i);
+  });
+
+  it("Wellbeing check-in reminder: turning it on saves at once and sends only quizNudges", async () => {
+    await renderLoaded();
+    const sw = screen.getByRole("switch", { name: "Wellbeing check-in reminder" });
+    const req = deferred<unknown>();
+    patch.mockReturnValue(req.promise);
+    fireEvent.click(sw);
+    expect(sw).toHaveAttribute("aria-checked", "true"); // optimistic
+    expect(patch).toHaveBeenCalledWith("/notifications/preferences", { quizNudges: true });
+    await act(async () => req.resolve({ data: { preferences: { ...SERVER, quizNudges: true } } }));
+    expect(sw).toHaveAttribute("aria-checked", "true");
+    expect(await screen.findByText("Saved.")).toBeInTheDocument();
+  });
+
+  it("Wellbeing check-in reminder: a failed save turns it back off and says so", async () => {
+    await renderLoaded();
+    const sw = screen.getByRole("switch", { name: "Wellbeing check-in reminder" });
+    patch.mockRejectedValue(Object.assign(new Error("500"), { response: { status: 500 } }));
+    fireEvent.click(sw);
+    expect(sw).toHaveAttribute("aria-checked", "true");
+    await waitFor(() => expect(sw).toHaveAttribute("aria-checked", "false"));
+    expect(screen.getByText("Couldn't save that. Check your connection and try again.")).toBeInTheDocument();
   });
 
   it("shows an error with Try again when loading fails, and recovers", async () => {
