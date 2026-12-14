@@ -42,3 +42,9 @@ export function rememberNextSession(hasNext: boolean): void {
   if (!id) return;
   safeLocal.set(KEY, JSON.stringify({ u: id, v: hasNext }));
 }
+
+/** Drop the hint. Called on every sign-out and session end, so a shared phone
+ *  keeps no trace that the last student had a counselor session. */
+export function forgetNextSession(): void {
+  safeLocal.remove(KEY);
+}

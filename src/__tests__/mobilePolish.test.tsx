@@ -201,7 +201,7 @@ describe('auth touch targets and placeholders', () => {
 
   it('login: short placeholders, and the text links are 44 px tall', () => {
     render(<MemoryRouter><AuthForm mode="login" {...props} /></MemoryRouter>);
-    expect(screen.getByPlaceholderText('you@university.edu')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('you@yourcollege.edu')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Password')).toBeInTheDocument();
     for (const name of [/Don't have an account\? Sign Up/, /Forgot password\?/]) {
       const b = screen.getByRole('button', { name });

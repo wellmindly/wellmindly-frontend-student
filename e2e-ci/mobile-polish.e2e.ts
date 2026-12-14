@@ -135,7 +135,7 @@ for (const vp of VIEWPORTS) {
         expect(box.height).toBeGreaterThanOrEqual(MIN_TARGET);
         expect(box.width).toBeGreaterThanOrEqual(MIN_TARGET);
       }
-      for (const field of [page.getByPlaceholder("you@university.edu"), page.getByPlaceholder("Password", { exact: true })]) {
+      for (const field of [page.getByPlaceholder("you@yourcollege.edu"), page.getByPlaceholder("Password", { exact: true })]) {
         // Placeholder text width (in the field's own font) against the room the field gives it.
         const fits = await field.evaluate((el: HTMLInputElement) => {
           const cs = getComputedStyle(el);
