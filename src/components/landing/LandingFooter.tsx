@@ -49,7 +49,7 @@ export function LandingFooter({ onCrisisClick, crisisHref }: LandingFooterProps)
                 <Link
                   key={link.path}
                   to={link.path}
-                  className="text-sm text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
+                  className="text-sm text-ink-600 hover:text-plum-600 min-h-11 min-w-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
                 >
                   {link.label}
                 </Link>

@@ -33,6 +33,32 @@ test.describe("/crisis works without the API", () => {
     });
   }
 
+  for (const vp of [{ width: 360, height: 780 }, { width: 1440, height: 900 }]) {
+    test(`/crisis: "Try the full list again" and the footer About link are 44 px targets (${vp.width})`, async ({ page, api }) => {
+      await page.setViewportSize(vp);
+      api.down("GET", "/students/hotlines");
+      await page.goto("/crisis");
+
+      // The retry stays inline in its sentence (helplines below do not move),
+      // and its touch area is 44 px tall: probe 21 px above and below centre.
+      const retry = page.getByRole("button", { name: "Try the full list again" });
+      await retry.scrollIntoViewIfNeeded();
+      const hits = await retry.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        return [y - 21, y, y + 21].map((py) => el.contains(document.elementFromPoint(x, py)));
+      });
+      expect(hits).toEqual([true, true, true]);
+      expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+      const about = page.getByRole("navigation", { name: "Footer company links" }).getByRole("link", { name: "About" });
+      const box = (await about.boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    });
+  }
+
   test("uses the live list when the API answers", async ({ page, api }) => {
     api.json("GET", "/students/hotlines", {
       hotlines: [
