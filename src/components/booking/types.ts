@@ -3,7 +3,10 @@ export interface Counselor {
   userId: string;
   name: string;
   credentials: string;
+  /** Labels of the areas below (older servers send only this). */
   specializations: string[];
+  /** C-24: areas of expertise as { key, label }. Read through lib/expertise.ts. */
+  expertise?: { key: string; label: string }[];
   bio: string;
   avatarUrl: string;
   averageRating: number | null;

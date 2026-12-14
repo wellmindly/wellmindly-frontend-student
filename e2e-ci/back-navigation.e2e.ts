@@ -195,3 +195,27 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     });
   });
 }
+
+test.describe("desktop quiz: All tests", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("All tests asks first after an answer, like the close button and back", async ({ page, signIn }) => {
+    await signIn();
+    await page.goto("/dashboard?tab=discover");
+    await page.getByRole("button", { name: /Personality profile/ }).first().click();
+    await page.locator('[aria-label^="Question 1 of"] button').first().click();
+    await expect(page.locator('[aria-label^="Question 2 of"]')).toBeVisible();
+
+    await page.getByRole("button", { name: "All tests" }).click();
+    const sheet = page.getByRole("dialog");
+    await expect(sheet).toContainText("Leave this quiz?");
+    await sheet.getByRole("button", { name: "Keep going" }).click();
+    await expect(sheet).toHaveCount(0);
+    await expect(page.locator('[aria-label^="Question 2 of"]')).toBeVisible();
+
+    await page.getByRole("button", { name: "All tests" }).click();
+    await sheet.getByRole("button", { name: "Leave" }).click();
+    await expect(page.locator('[aria-label^="Question "]')).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Personality profile/ }).first()).toBeVisible();
+  });
+});

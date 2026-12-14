@@ -246,6 +246,22 @@ describe("quiz back", () => {
     expect(await screen.findByRole("dialog")).toHaveTextContent("Leave this quiz?");
   });
 
+  it("the desktop All tests link asks first too, and leaves at once with no answers", async () => {
+    const withAnswer = quiz([1]);
+    act(() => screen.getByRole("button", { name: "All tests" }).click());
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Leave this quiz?");
+    expect(withAnswer).not.toHaveBeenCalled();
+    act(() => screen.getByRole("button", { name: "Leave" }).click());
+    expect(withAnswer).toHaveBeenCalledTimes(1);
+  });
+
+  it("the desktop All tests link with no answers goes straight to the list", () => {
+    const onBackClick = quiz([]);
+    act(() => screen.getByRole("button", { name: "All tests" }).click());
+    expect(onBackClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("the check-in with no answers lets back leave the tab (Home)", () => {
     const onBackClick = quiz([], true);
     let handled = true;

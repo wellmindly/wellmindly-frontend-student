@@ -3,6 +3,8 @@ import { Sheet, Button, Avatar } from "../ui";
 import type { Counselor } from "./types";
 import { counselorInitials } from "./names";
 import { formatRating } from "../../lib/format";
+import { expertiseLabels } from "../../lib/expertise";
+import { ExpertiseChips } from "./ExpertiseChips";
 
 /* ============================================================================
    CounselorBioModal
@@ -88,21 +90,12 @@ export function CounselorBioModal({
             </section>
           )}
 
-          {counselor.specializations.length > 0 && (
+          {expertiseLabels(counselor).length > 0 && (
             <section className="space-y-2">
               <h3 className="text-2xs font-bold uppercase tracking-wide text-ink-500">
                 Areas of expertise
               </h3>
-              <ul className="flex flex-wrap gap-1.5">
-                {counselor.specializations.map((spec) => (
-                  <li
-                    key={spec}
-                    className="rounded-lg border border-plum-100 bg-plum-50 px-3 py-1 text-xs font-semibold text-plum-700"
-                  >
-                    {spec}
-                  </li>
-                ))}
-              </ul>
+              <ExpertiseChips labels={expertiseLabels(counselor)} />
             </section>
           )}
         </div>

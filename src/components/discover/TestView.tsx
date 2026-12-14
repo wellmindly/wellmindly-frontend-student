@@ -226,7 +226,8 @@ export function TestView({
       <Button
         variant="ghost"
         size="sm"
-        onClick={onBackClick}
+        // Same as the close button and back: asks first once there is an answer.
+        onClick={requestClose}
         leadingIcon={<ArrowLeft />}
         className={cn("mb-5", focusChrome && "max-md:hidden")}
       >

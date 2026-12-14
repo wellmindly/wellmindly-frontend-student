@@ -2,6 +2,8 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { Users, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import type { CoachItem } from "./types";
+import { ExpertiseChips } from "../../booking/ExpertiseChips";
+import { expertiseLabels } from "../../../lib/expertise";
 import { Badge, Button, Card, Avatar, EmptyState, ErrorState, SkeletonCard } from "../../ui";
 import { formatRating } from "../../../lib/format";
 import { EligibilityBanner } from "./EligibilityBanner";
@@ -215,18 +217,7 @@ function CoachCard({
           </div>
         )}
 
-        {coach.specs && coach.specs.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mb-6">
-            {coach.specs.slice(0, 3).map((s) => (
-              <span
-                key={s}
-                className="bg-ink-100 text-ink-700 text-2xs font-semibold px-2.5 py-1 rounded-full"
-              >
-                {s}
-              </span>
-            ))}
-          </div>
-        )}
+        <ExpertiseChips labels={expertiseLabels(coach)} max={3} className="mb-6" />
       </div>
 
       <div className="pt-4 border-t border-ink-100 mt-auto">
