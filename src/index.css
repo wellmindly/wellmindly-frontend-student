@@ -603,12 +603,17 @@ html.native.keyboard-open nav[aria-label="Primary"] {
   }
 }
 
-/* Press feedback: 80–150ms, scale only, never shifts layout bounds. */
-.active-press {
-  transition: transform var(--duration-instant) var(--ease-out-soft);
-}
-.active-press:active {
-  transform: scale(0.97);
+/* Press feedback for custom tappables (touch has no hover, and the tap
+   highlight is off): 80–150ms, scale only, never shifts layout bounds. In the
+   components layer so an element's own transition utilities (transition-colors)
+   still apply; with reduced motion it dims instead of scaling (below). */
+@layer components {
+  .active-press {
+    transition: transform var(--duration-instant) var(--ease-out-soft);
+  }
+  .active-press:not(:disabled):active {
+    transform: scale(0.97);
+  }
 }
 
 /* Soft radial wash used behind hero and pillar sections. */
@@ -716,6 +721,10 @@ html.native.keyboard-open nav[aria-label="Primary"] {
   .bento-card:hover,
   .active-press:active {
     transform: none;
+  }
+  /* Still say "pressed", without movement. */
+  .active-press:not(:disabled):active {
+    opacity: 0.8;
   }
 }
 

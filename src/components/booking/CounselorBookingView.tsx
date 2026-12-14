@@ -15,13 +15,14 @@ import { SessionFeedbackModal } from "./SessionFeedbackModal";
 import { EligibilityModal } from "./EligibilityModal";
 import { localDayKey, utcDatesForLocalDay, zoneLabel } from "./time";
 import { ConfirmSheet, SegmentedControl, Skeleton } from "../ui";
-import { isUpcomingSession } from "./upcoming";
+import { isUpcomingSession, pickNextSession } from "./upcoming";
 import { useScrollTopOnChange } from "../../lib/a11y";
 import { dayKey } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
 import api, { apiErrorMessage } from "../../services/api";
 import { trackEvent } from "../../lib/analytics";
 import { noteServerTime, serverNow } from "../../lib/serverClock";
+import { rememberNextSession } from "../../lib/nextSessionHint";
 
 /* ============================================================================
    CounselorBookingView
@@ -189,6 +190,10 @@ export function CounselorBookingView() {
         noteServerTime(res.data?.meta);
         if (res.data.success) {
           setMySessions(res.data.data);
+          // So Home holds the right space for its Next session card next time.
+          if (Array.isArray(res.data.data)) {
+            rememberNextSession(pickNextSession(res.data.data, serverNow()) !== null);
+          }
           return res.data.data as BookedSession[];
         }
         setMySessionsError(true);

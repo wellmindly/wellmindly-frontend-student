@@ -94,11 +94,11 @@ export function MoodMosaic({
                   ariaLabel = `${formatFullDate(d)}: ${mood.label}, ${mood.summary.toLowerCase()}`;
                   style = { backgroundColor: mood.color };
                   className += isSelected
-                    ? "cursor-pointer ring-2 ring-plum ring-offset-2"
-                    : "cursor-pointer";
+                    ? "active-press cursor-pointer ring-2 ring-plum ring-offset-2"
+                    : "active-press cursor-pointer";
                 } else if (isToday) {
                   ariaLabel = `Today, ${formatFullDate(d)}: no check-in yet. Add one.`;
-                  className += "cursor-pointer border-2 border-dashed border-plum-400 bg-card";
+                  className += "active-press cursor-pointer border-2 border-dashed border-plum-400 bg-card";
                 } else {
                   ariaLabel = `${formatFullDate(d)}: no check-in`;
                   className += "cursor-default bg-ink-100";

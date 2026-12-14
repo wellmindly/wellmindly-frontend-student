@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { Loader2 } from "lucide-react";
+import { TalkTabSkeleton } from "../talk/TalkSkeletons";
 import { ErrorState } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
 import { SLOW_REQUEST_TIMEOUT_MS } from "../../services/requestTimeouts";
@@ -620,9 +620,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
 
   if (loadingProfile) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <Loader2 className="w-8 h-8 text-plum-600 animate-spin" />
-      </div>
+      <TalkTabSkeleton />
     );
   }
 

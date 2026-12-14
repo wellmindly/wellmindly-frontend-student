@@ -97,7 +97,7 @@ export function WeekStrip({
         aria-expanded={open}
         aria-controls={controlsId}
         className={cn(
-          "block w-full cursor-pointer rounded-2xl border border-ink-200/70 bg-card p-4 text-left shadow-xs sm:p-5",
+          "active-press block w-full cursor-pointer rounded-2xl border border-ink-200/70 bg-card p-4 text-left shadow-xs sm:p-5",
           "transition-colors hover:bg-ink-50/60",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
         )}

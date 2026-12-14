@@ -43,6 +43,13 @@ describe('Native app analytics opt-in', () => {
     initAnalytics({ platform: 'student', gaMeasurementId: 'G-TEST123' });
   });
 
+  it('sits above the corrected bottom inset off the dashboard (Android WebViews can misreport env())', () => {
+    mount('/login');
+    const region = screen.getByRole('region', { name: 'Usage analytics choice' });
+    expect(region.className).toContain('var(--safe-area-bottom)');
+    expect(region.className).not.toContain('env(safe-area-inset-bottom)');
+  });
+
   it('loads nothing on first launch and shows the prompt', () => {
     mount();
     expect(hasAnalyticsConsent()).toBe(false);

@@ -28,7 +28,7 @@ export function DateStrip({ days, selectedDate, onSelectDate }: DateStripProps) 
             aria-pressed={isSelected}
             aria-label={day.fullLabel || `${day.dayName} ${day.dayNum}`}
             className={cn(
-              "flex min-h-[3.25rem] w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border",
+              "active-press flex min-h-[3.25rem] w-14 shrink-0 cursor-pointer flex-col items-center justify-center rounded-2xl border",
               "text-center transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
               isSelected
