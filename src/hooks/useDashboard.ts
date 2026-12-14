@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, useNavigationType } from "react-router-dom";
 import api from "../services/api";
 import { bandForAnswers } from "../lib/wellbeing";
 import { emotionalLabelFor } from "../lib/checkinCopy";
@@ -22,6 +22,9 @@ import { quizEventParams } from "../lib/analyticsParams";
 import { classifySyncError, isSyncDue, requeueGuestResult, type SyncOutcome } from "../lib/guestSync";
 import type { LoadStatus } from "../lib/loadStatus";
 import { checkinBody, checkinTimezoneParams } from "../lib/timezone";
+import { isSessionHeld } from "../lib/sessionExpiry";
+import { runInnerBack } from "../lib/innerBack";
+import { closeTopOverlay, exitApp, registerBackHandler } from "../lib/native";
 
 export interface DiscoverResultData {
   resultId?: string | null;
@@ -64,6 +67,18 @@ export function normalizeTab(tab: string | null | undefined): string {
   if (!tab) return "overview";
   if (tab === "phq9") return "discover";
   return TABS.has(tab) ? tab : "overview";
+}
+
+/**
+ * History state on the one dashboard entry that is not Home. The dashboard
+ * keeps the history as [Home][tab]: opening a tab from Home pushes, switching
+ * between tabs replaces, and back from any tab lands on Home. The marker is how
+ * an entry we created is told apart from a deep link or a plain <Link>.
+ */
+export const TAB_ENTRY_STATE = { wmTab: true } as const;
+
+export function isTabEntry(state: unknown): boolean {
+  return !!state && typeof state === "object" && (state as { wmTab?: unknown }).wmTab === true;
 }
 
 export function useDashboard() {
@@ -115,26 +130,108 @@ export function useDashboard() {
     }
   }, []);
 
+  const navigationType = useNavigationType();
+  // Read inside callbacks so setActiveTab keeps a stable identity.
+  const locationRef = useRef(location);
+  useLayoutEffect(() => {
+    locationRef.current = location;
+  });
+  // Set just before navigate(-1) for an in-app "go Home", so the pop that
+  // follows is not taken for the student pressing back.
+  const expectedPopRef = useRef(false);
+  // A <Link> into a tab while another tab was open: step back over the old
+  // tab entry first, then replace it with this URL. See the effect below.
+  const pendingReplaceRef = useRef<string | null>(null);
+
   const setActiveTab = useCallback(
     (tab: string) => {
+      const target = normalizeTab(tab);
+      const loc = locationRef.current;
+      const onTabEntry =
+        isTabEntry(loc.state) && normalizeTab(new URLSearchParams(loc.search).get("tab")) !== "overview";
+      if (target === "overview") {
+        // Home sits right under the tab entry, so going Home is going back:
+        // the next back press then leaves the dashboard instead of revisiting tabs.
+        if (onTabEntry) {
+          expectedPopRef.current = true;
+          navigate(-1);
+        } else {
+          applyTab("overview");
+        }
+        return;
+      }
       applyTab(tab);
-      // Push rather than replace. Moving between dashboard sections is real
-      // navigation: browser back and the Android hardware back button should
-      // step through it instead of jumping straight out of the dashboard.
-      navigate(`/dashboard?tab=${normalizeTab(tab)}`);
+      navigate(`/dashboard?tab=${target}`, { replace: onTabEntry, state: TAB_ENTRY_STATE });
     },
     [applyTab, navigate],
   );
 
   // Keep state in step with the URL whenever history moves under us -
-  // back/forward, or the Android back button. Pushing history without this
-  // would change the address bar while leaving the UI on the old tab.
+  // back/forward, or the Android back button - and keep the history in the
+  // [Home][tab] shape.
   const rawUrlTab = new URLSearchParams(location.search).get("tab");
   const urlTab = normalizeTab(rawUrlTab);
+  const prevLocationRef = useRef<typeof location | null>(null);
   useEffect(() => {
+    const prev = prevLocationRef.current;
+    prevLocationRef.current = location;
+    const moved = !prev || prev.key !== location.key;
+
+    if (moved) {
+      const here = location.pathname + location.search + location.hash;
+      const onTab = urlTab !== "overview";
+
+      // Second half of the <Link> case: we are back on the old tab entry.
+      if (navigationType === "POP" && pendingReplaceRef.current) {
+        const url = pendingReplaceRef.current;
+        pendingReplaceRef.current = null;
+        navigate(url, { replace: true, state: TAB_ENTRY_STATE });
+        return;
+      }
+
+      // A tab entry the dashboard did not create: a deep link, a redirect after
+      // sign-in, or a <Link> from inside a tab. Put Home underneath it, so back
+      // still goes to Home and the URL (including ?tab= and its extras) is kept.
+      if (onTab && !isTabEntry(location.state)) {
+        if (!prev) {
+          navigate("/dashboard", { replace: true });
+          navigate(here, { state: TAB_ENTRY_STATE });
+        } else if (navigationType === "PUSH" && isTabEntry(prev.state)) {
+          pendingReplaceRef.current = here;
+          navigate(-1);
+        } else {
+          navigate(here, { replace: true, state: TAB_ENTRY_STATE });
+        }
+        return;
+      }
+
+      // Back from a tab landed on Home. A step inside the tab (an open sheet, a
+      // Talk room, a running quiz) is undone first, and the tab entry is put
+      // back. While a crisis surface holds the session, nothing is intercepted.
+      if (navigationType === "POP" && prev && isTabEntry(prev.state) && !onTab) {
+        if (expectedPopRef.current) {
+          expectedPopRef.current = false;
+        } else if (!isSessionHeld() && (closeTopOverlay() || runInnerBack())) {
+          navigate(prev.pathname + prev.search + prev.hash, { state: TAB_ENTRY_STATE });
+          return;
+        }
+      }
+    }
+
     if (urlTab !== activeTab) applyTab(rawUrlTab ?? "overview");
     else if (urlTab === "discover") pendingTestRef.current = null;
-  }, [urlTab, rawUrlTab, activeTab, applyTab]);
+  }, [location, navigationType, navigate, urlTab, rawUrlTab, activeTab, applyTab]);
+
+  // Android back on Home leaves the app rather than walking back into the
+  // pages before the dashboard (sign-in, the landing page). Overlays and the
+  // drawer are closed first by the global handler and DashboardLayout.
+  useEffect(() => {
+    if (activeTab !== "overview" || mobileMenuOpen) return;
+    return registerBackHandler(() => {
+      exitApp();
+      return true;
+    });
+  }, [activeTab, mobileMenuOpen]);
 
   /** Opens a quiz straight from another tab, e.g. Home's "Next quiz" row. */
   const openDiscoverTest = useCallback(
@@ -443,7 +540,7 @@ export function useDashboard() {
       setDiscoverView("result");
       _setActiveTab(showResult === "checkin" ? "checkin" : "discover");
 
-      navigate(showResult === "checkin" ? "/dashboard?tab=checkin" : "/dashboard?tab=discover", { replace: true });
+      navigate(showResult === "checkin" ? "/dashboard?tab=checkin" : "/dashboard?tab=discover", { replace: true, state: TAB_ENTRY_STATE });
 
       delete allDiscover[showResult];
       saveAll(allDiscover);
@@ -497,7 +594,7 @@ export function useDashboard() {
           _setActiveTab(showResult === "checkin" ? "checkin" : "discover");
 
           // Clean the query parameters
-          navigate(showResult === "checkin" ? "/dashboard?tab=checkin" : "/dashboard?tab=discover", { replace: true });
+          navigate(showResult === "checkin" ? "/dashboard?tab=checkin" : "/dashboard?tab=discover", { replace: true, state: TAB_ENTRY_STATE });
         }
       }
     }

@@ -103,6 +103,9 @@ export function closeTopOverlay(doc: Document = document): boolean {
   return false;
 }
 
+/** Leaves the app (Android back on Home). No-op on the web. */
+export const exitApp = (): void => run(() => CapApp.exitApp());
+
 export function registerBackHandler(handler: BackHandler): () => void {
   backHandlers.push(handler);
   return () => {

@@ -8,6 +8,7 @@ import type { TestDef, PictureOption } from "./types";
 import { PictureMode } from "./PictureMode";
 import { PairMode } from "./PairMode";
 import { LikertMode } from "./LikertMode";
+import { useInnerBack } from "../../lib/innerBack";
 
 /** Pause after choosing an answer, long enough to see it register. */
 export const ANSWER_ADVANCE_MS = 250;
@@ -36,6 +37,9 @@ interface TestViewProps {
    */
   focusChrome?: boolean;
   onBackClick: () => void;
+  /** Browser or Android back with no answers yet leaves the tab (the check-in)
+   *  instead of calling onBackClick. With answers it always asks first. */
+  backLeavesTab?: boolean;
   onPrevQuestion: () => void;
   onNextQuestion: () => void;
   onPickPicture: (opt: PictureOption) => void;
@@ -51,6 +55,7 @@ export function TestView({
   progress,
   focusChrome = false,
   onBackClick,
+  backLeavesTab = false,
   onPrevQuestion,
   onNextQuestion,
   onPickPicture,
@@ -149,6 +154,25 @@ export function TestView({
     if (hasAnswers) setConfirmLeave(true);
     else onBackClick();
   };
+
+  // Back (browser or Android) undoes the quiz step: with answers it asks first,
+  // and back again on that sheet means "Keep going". The sheet itself closes on
+  // Escape, which is what Android back sends to an open dialog.
+  useInnerBack(() => {
+    if (confirmLeave) {
+      setConfirmLeave(false);
+      return true;
+    }
+    if (hasAnswers) {
+      clearTimer();
+      setConfirmLeave(true);
+      return true;
+    }
+    if (backLeavesTab) return false;
+    clearTimer();
+    onBackClick();
+    return true;
+  });
 
   const doneCount = Math.min(total, qi + (answered ? 1 : 0));
   // Next only where it helps: on a question answered earlier (after Back).
@@ -322,8 +346,8 @@ export function TestView({
           setConfirmLeave(false);
           onBackClick();
         }}
-        title="Leave this test?"
-        description="Your answers so far won't be kept."
+        title="Leave this quiz?"
+        description="Your answers so far won't be saved."
         confirmLabel="Leave"
         cancelLabel="Keep going"
         destructive
