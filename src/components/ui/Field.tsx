@@ -265,7 +265,7 @@ export interface PasswordInputProps extends Omit<InputProps, "type" | "trailing"
  * (WCAG 3.3.8 Accessible Authentication).
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  function PasswordInput({ strengthHint, hint, autoComplete = "current-password", ...rest }, ref) {
+  function PasswordInput({ strengthHint, hint, autoComplete = "current-password", className, ...rest }, ref) {
     const [visible, setVisible] = useState(false);
 
     return (
@@ -274,6 +274,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         type={visible ? "text" : "password"}
         autoComplete={autoComplete}
         hint={hint ?? strengthHint}
+        // Room for the 44 px reveal button (right-2 + w-11), so text never runs under it.
+        className={cn("pr-14", className)}
         trailing={
           <button
             type="button"
@@ -281,7 +283,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
             aria-label={visible ? "Hide password" : "Show password"}
             aria-pressed={visible}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-lg text-ink-400",
+              "active-press flex h-11 w-11 items-center justify-center rounded-lg text-ink-400",
               "cursor-pointer border-none bg-transparent transition-colors",
               "hover:bg-ink-100 hover:text-ink-700",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",

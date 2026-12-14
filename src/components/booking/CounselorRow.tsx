@@ -35,7 +35,7 @@ export function CounselorRow({ counselors, selectedId, onSelect, loading = false
 
   const item = (selected: boolean) =>
     cn(
-      "flex min-h-[4.25rem] w-16 shrink-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-1 pb-1 pt-1.5",
+      "active-press flex min-h-[4.25rem] w-16 shrink-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-1 pb-1 pt-1.5",
       "transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
       selected ? "bg-plum-50" : "hover:bg-ink-100/60",
     );

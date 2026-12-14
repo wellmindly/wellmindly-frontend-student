@@ -33,7 +33,7 @@ export function CookieConsentBanner() {
   // covering it, and below it the page reserves the banner's height (--consent-h).
   const placement = onDashboard
     ? 'bottom-[calc(var(--dock-offset)+0.5rem)] lg:bottom-4'
-    : 'bottom-[calc(0.75rem+env(safe-area-inset-bottom))] max-[360px]:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] sm:bottom-4';
+    : 'bottom-[calc(0.75rem+var(--safe-area-bottom))] max-[360px]:bottom-[calc(0.5rem+var(--safe-area-bottom))] sm:bottom-4';
 
   // On the crisis page the banner must never sit on top of helplines. It stays
   // fixed to the bottom, and the page gets bottom padding equal to its height

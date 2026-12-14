@@ -164,7 +164,7 @@ export function SlotGrid({
                         : `${time}, ${closedLabel}`
                     }
                     className={cn(
-                      "flex min-h-11 items-center justify-center rounded-xl border px-2 text-sm font-semibold transition-colors",
+                      "active-press flex min-h-11 items-center justify-center rounded-xl border px-2 text-sm font-semibold transition-colors",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
                       !isOpen
                         ? "cursor-not-allowed border-ink-200 bg-ink-50 text-ink-400 line-through"

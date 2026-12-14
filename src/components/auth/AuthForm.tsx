@@ -132,7 +132,7 @@ export function AuthForm({
           type="email"
           autoComplete="email"
           required
-          placeholder="name@wellmindly.com"
+          placeholder="you@university.edu"
           icon={<Mail className="h-4.5 w-4.5" />}
           error={errors.email}
           value={email}
@@ -147,7 +147,7 @@ export function AuthForm({
             label={mode === 'forgot-password' ? "New Password" : "Password"}
             autoComplete={mode === 'login' ? "current-password" : "new-password"}
             required
-            placeholder={mode === 'forgot-password' ? "Enter new password" : "Enter your password"}
+            placeholder={mode === 'forgot-password' ? "New password" : "Password"}
             hint={mode === 'login' ? undefined : PASSWORD_RULE_HINT}
             icon={<Lock className="h-4.5 w-4.5" />}
             error={errors.password}
@@ -225,6 +225,8 @@ export function AuthForm({
             type="button"
             variant="ghost"
             size="xs"
+            // xs keeps the small link look; the box is the 44 px touch target.
+            className="h-11 min-h-11"
             onClick={() => onSwitchMode('login')}
           >
             Back to Sign In
@@ -234,6 +236,8 @@ export function AuthForm({
             type="button"
             variant="ghost"
             size="xs"
+            // xs keeps the small link look; the box is the 44 px touch target.
+            className="h-11 min-h-11"
             onClick={() => onSwitchMode(mode === 'login' ? 'register' : 'login')}
           >
             {mode === 'login' ? "Don't have an account? Sign Up" : "Already have an account? Sign In"}
@@ -245,6 +249,8 @@ export function AuthForm({
             type="button"
             variant="ghost"
             size="xs"
+            // xs keeps the small link look; the box is the 44 px touch target.
+            className="h-11 min-h-11"
             onClick={onSendOtp}
             disabled={submitting}
           >
@@ -257,6 +263,8 @@ export function AuthForm({
             type="button"
             variant="ghost"
             size="xs"
+            // xs keeps the small link look; the box is the 44 px touch target.
+            className="h-11 min-h-11"
             onClick={onSendResetOtp}
             disabled={submitting}
           >
@@ -269,6 +277,8 @@ export function AuthForm({
             type="button"
             variant="ghost"
             size="xs"
+            // xs keeps the small link look; the box is the 44 px touch target.
+            className="h-11 min-h-11"
             onClick={() => onSwitchMode('forgot-password')}
           >
             Forgot password?

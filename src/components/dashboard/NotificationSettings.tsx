@@ -163,7 +163,7 @@ export function NotificationSettings() {
               setLoad("loading");
               fetchPrefs();
             }}
-            className="min-h-11 shrink-0 cursor-pointer rounded-xl border border-ink-200 bg-card px-4 text-sm font-semibold text-ink-800 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+            className="active-press min-h-11 shrink-0 cursor-pointer rounded-xl border border-ink-200 bg-card px-4 text-sm font-semibold text-ink-800 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
           >
             Try again
           </button>
@@ -240,7 +240,7 @@ function SwitchRow({
         onClick={() => {
           if (!busy) onToggle();
         }}
-        className="group inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+        className="active-press group inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
       >
         <span
           aria-hidden="true"
@@ -324,7 +324,7 @@ function QuietHours({
           type="button"
           onClick={onUseDeviceZone}
           disabled={zoneBusy}
-          className="mt-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-1 text-xs font-semibold text-plum-700 underline underline-offset-2 hover:text-plum-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-70"
+          className="active-press mt-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-1 text-xs font-semibold text-plum-700 underline underline-offset-2 hover:text-plum-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 disabled:opacity-70"
         >
           Use {deviceZone}
         </button>

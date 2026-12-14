@@ -1,4 +1,5 @@
-import { BookOpen, ChevronRight, Home, Loader2, MessageCircle, Moon, Users } from "lucide-react";
+import { BookOpen, ChevronRight, Home, MessageCircle, Moon, Users } from "lucide-react";
+import { RoomListSkeleton } from "./TalkSkeletons";
 import type { LucideIcon } from "lucide-react";
 import type { TalkRoom, TalkProfile } from "./types";
 import { getAvatarEmoji } from "./types";
@@ -76,7 +77,7 @@ export function TalkRoomList({
               <button
                 type="button"
                 onClick={onChangeNickname}
-                className="-my-3 ml-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+                className="active-press -my-3 ml-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
               >
                 Change nickname
               </button>
@@ -88,9 +89,7 @@ export function TalkRoomList({
       <TalkReplyActivity items={activity} onOpen={onOpenActivity} />
 
       {loadingRooms ? (
-        <div className="flex justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-plum-600" aria-label="Loading rooms" />
-        </div>
+        <RoomListSkeleton />
       ) : roomsError ? (
         <ErrorState
           title="We couldn't load the rooms"
@@ -117,7 +116,7 @@ export function TalkRoomList({
                   type="button"
                   onClick={() => onSelectRoom(room)}
                   className={cn(
-                    "group flex min-h-16 w-full cursor-pointer items-center gap-3.5 rounded-2xl border bg-card px-3.5 py-3 text-left transition-colors hover:border-plum-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
+                    "active-press group flex min-h-16 w-full cursor-pointer items-center gap-3.5 rounded-2xl border bg-card px-3.5 py-3 text-left transition-colors hover:border-plum-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
                     isLast ? "border-plum-200" : "border-line",
                   )}
                 >

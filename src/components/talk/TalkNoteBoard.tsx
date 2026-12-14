@@ -13,6 +13,7 @@ import type { TalkRoom, TalkNote } from "./types";
 import { getAvatarEmoji } from "./types";
 import type { TalkActivityItem } from "../../lib/talkActivity";
 import { TalkReplyActivity } from "./TalkReplyActivity";
+import { NoteBoardSkeleton } from "./TalkSkeletons";
 import { capitalize, formatFullDate, formatRelative } from "../../lib/format";
 
 interface TalkNoteBoardProps {
@@ -112,9 +113,7 @@ export function TalkNoteBoard({
             </div>
           )}
           {loadingNotes ? (
-            <div className="flex justify-center py-20">
-              <Loader2 className="w-8 h-8 text-plum-600 animate-spin" />
-            </div>
+            <NoteBoardSkeleton />
           ) : notesError ? (
             <ErrorState
               title="We couldn't load the notes"

@@ -24,7 +24,7 @@ export function TalkReplyActivity({ items = [], onOpen }: TalkReplyActivityProps
             <button
               type="button"
               onClick={() => onOpen(item)}
-              className="group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-card px-3 py-2 text-left transition-colors hover:border-plum-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+              className="active-press group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border border-line bg-card px-3 py-2 text-left transition-colors hover:border-plum-200 hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
             >
               <span
                 aria-hidden="true"
