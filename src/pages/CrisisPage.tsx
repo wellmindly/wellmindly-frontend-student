@@ -179,10 +179,13 @@ export function CrisisPage() {
               <div className="rounded-2xl border border-ink-200/70 bg-paper-2 p-4 text-sm text-ink-700 leading-relaxed">
                 We couldn't load the full list, so this is a short one saved on your device.
                 If you are in immediate danger, call your local emergency number now.{" "}
+                {/* 44 px tall to the touch without changing the line: 10 px of
+                    padding above and below, cancelled by the same negative
+                    margin, so the line, the box and the helplines do not move. */}
                 <button
                   type="button"
                   onClick={fetchHotlines}
-                  className="font-semibold underline hover:text-ink-900"
+                  className="inline-block -my-2.5 py-2.5 font-semibold underline hover:text-ink-900"
                 >
                   Try the full list again
                 </button>
