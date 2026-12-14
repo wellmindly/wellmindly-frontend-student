@@ -34,15 +34,49 @@ test.describe("/crisis works without the API", () => {
   }
 
   for (const vp of [{ width: 360, height: 780 }, { width: 1440, height: 900 }]) {
-    test(`/crisis: "Try the full list again" and the footer About link are 44 px targets (${vp.width})`, async ({ page, api }) => {
+    test(`/crisis: "Try the full list again" and the footer About link are 44 px targets (${vp.width})`, async ({ page, context, api }) => {
+      // Consent already given (essentials only), so the cookie bar never
+      // appears and cannot sit over the point being probed.
+      await context.addInitScript((key) => {
+        const now = new Date().toISOString();
+        localStorage.setItem(key, JSON.stringify({
+          version: 1, timestamp: now, updatedAt: now, decision: "rejected_all",
+          categories: { strictly_necessary: true, analytics: false, marketing: false },
+        }));
+      }, "wellmindly_cookie_consent_v1");
       await page.setViewportSize(vp);
       api.down("GET", "/students/hotlines");
       await page.goto("/crisis");
+      await expect(page.getByRole("region", { name: "Cookie and Privacy Consent" })).toHaveCount(0);
 
       // The retry stays inline in its sentence (helplines below do not move),
       // and its touch area is 44 px tall: probe 21 px above and below centre.
+      // Probe only once it sits mid-screen and has stopped moving (fonts in,
+      // enter animations done): same box on 5 animation frames in a row.
       const retry = page.getByRole("button", { name: "Try the full list again" });
-      await retry.scrollIntoViewIfNeeded();
+      await retry.waitFor();
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      await retry.evaluate((el) => el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }));
+      await retry.evaluate(
+        (el) =>
+          new Promise<void>((resolve, reject) => {
+            const snap = () => { const r = el.getBoundingClientRect(); return `${r.x},${r.y},${r.width},${r.height}`; };
+            let last = snap();
+            let same = 0;
+            let frames = 0;
+            const tick = () => {
+              const now = snap();
+              same = now === last ? same + 1 : 0;
+              last = now;
+              if (same >= 5) return resolve();
+              if (++frames > 300) return reject(new Error("the button kept moving"));
+              requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+      );
+      const box = (await retry.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
       const hits = await retry.evaluate((el) => {
         const r = el.getBoundingClientRect();
         const x = r.left + r.width / 2;
@@ -50,12 +84,11 @@ test.describe("/crisis works without the API", () => {
         return [y - 21, y, y + 21].map((py) => el.contains(document.elementFromPoint(x, py)));
       });
       expect(hits).toEqual([true, true, true]);
-      expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 
       const about = page.getByRole("navigation", { name: "Footer company links" }).getByRole("link", { name: "About" });
-      const box = (await about.boundingBox())!;
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
+      const aboutBox = (await about.boundingBox())!;
+      expect(aboutBox.width).toBeGreaterThanOrEqual(44);
+      expect(aboutBox.height).toBeGreaterThanOrEqual(44);
     });
   }
 
