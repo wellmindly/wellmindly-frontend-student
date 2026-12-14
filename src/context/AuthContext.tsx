@@ -11,6 +11,7 @@ import { jwtDecode } from 'jwt-decode';
 import type { User } from '../types';
 import { forgetRoom } from "../components/talk/roomMemory";
 import { forgetAllSeen } from "../lib/talkActivity";
+import { forgetNextSession } from "../lib/nextSessionHint";
 import { clearChat } from "../components/writemindly/chatStore";
 import api from '../services/api';
 import { setMemoryToken } from '../lib/sessionToken';
@@ -111,6 +112,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             clearChat();
             forgetRoom();
             forgetAllSeen();
+            forgetNextSession();
             setToken(null);
             setUser(null);
           }
@@ -125,6 +127,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       clearChat();
       forgetRoom();
       forgetAllSeen();
+      forgetNextSession();
       const handle = setTimeout(() => {
         setIsLoading(false);
       }, 0);
@@ -156,6 +159,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     safeLocal.remove(USER_KEY);
     forgetRoom();
     forgetAllSeen();
+    forgetNextSession();
     clearChat();
     setToken(null);
     setUser(null);

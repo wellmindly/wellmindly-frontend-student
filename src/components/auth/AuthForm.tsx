@@ -132,7 +132,7 @@ export function AuthForm({
           type="email"
           autoComplete="email"
           required
-          placeholder="you@university.edu"
+          placeholder="you@yourcollege.edu"
           icon={<Mail className="h-4.5 w-4.5" />}
           error={errors.email}
           value={email}

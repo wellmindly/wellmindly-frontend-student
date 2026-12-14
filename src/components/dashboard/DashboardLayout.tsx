@@ -19,7 +19,7 @@ import { config } from "../../config";
 import { cn } from "../../lib/cn";
 import { spring, tween } from "../../lib/motion";
 import { useKeyboardState } from "../../hooks/useKeyboardInset";
-import { useScrollTopOnChange } from "../../lib/a11y";
+import { useTabScrollMemory } from "../../hooks/useTabScrollMemory";
 import { Avatar, CrisisBanner, HelpPill, IconButton, PresenceSwap, useToast } from "../ui";
 import { hapticTap, setStatusBarTheme, registerBackHandler } from "../../lib/native";
 import logoPng from "../../assets/logo.png";
@@ -112,9 +112,9 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     toast('Your account and data have been deleted.', { tone: 'success' });
   };
 
-  // Switching tabs is a navigation even though the URL barely changes, so it
-  // starts at the top like one.
-  useScrollTopOnChange(activeTab);
+  // A tab seen for the first time starts at the top; coming back to one puts
+  // the page where the student left it.
+  useTabScrollMemory(activeTab);
 
   // Let the cookie bar step aside (phones only) while a test is open; it comes
   // back when the student leaves, and never covers the Next / See results bar.
@@ -142,9 +142,10 @@ export function DashboardLayout(props: DashboardLayoutProps) {
     return () => setStatusBarTheme("light");
   }, []);
 
-  // Android hardware back closes the drawer first. Tab navigation already lives
-  // in the SPA history, so the global handler's history.back() covers those;
-  // here we only intercept the one thing that is pure state.
+  // Android hardware back closes the drawer first. Tab navigation lives in the
+  // SPA history (useDashboard keeps it as [Home][tab]), so the global handler's
+  // history.back() covers that; here we only intercept the one thing that is
+  // pure state.
   useEffect(() => {
     return registerBackHandler(() => {
       if (props.mobileMenuOpen) {
@@ -377,6 +378,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
             <PresenceSwap>
               <motion.div
                 key={activeTab}
+                data-tab-panel={activeTab}
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}

@@ -1,5 +1,6 @@
 import { HubView } from "../discover/HubView";
 import { TestView, isComplete } from "../discover/TestView";
+import { useInnerBack } from "../../lib/innerBack";
 import { ResultView } from "../discover/ResultView";
 import { TESTS, HUB_TAGLINE, completedTestIds } from "../discover/types";
 import type { PictureOption } from "../discover/types";
@@ -64,6 +65,13 @@ export function DiscoverTab({
       setDiscoverView(v as "hub" | "test" | "result" | "results");
     }
   };
+
+  // Back from a quiz result returns to the quiz list. The check-in's result
+  // has no list behind it, so there back goes Home like any other tab.
+  useInnerBack(() => {
+    setDiscoverView("hub");
+    return true;
+  }, discoverView === "result" && !isCheckinMode);
 
   // Completed tests come from the server's history, matched on title the same
   // way useDashboard reopens a result from it.
@@ -135,6 +143,7 @@ export function DiscoverTab({
               resp={discoverResp}
               total={total}
               progress={progress}
+              backLeavesTab={isCheckinMode}
               onBackClick={() => isCheckinMode && onBackToOverview ? onBackToOverview() : setDiscoverView("hub")}
               onPrevQuestion={() => {
                 if (discoverQi > 0) setDiscoverQi(discoverQi - 1);

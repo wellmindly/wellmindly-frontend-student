@@ -11,6 +11,7 @@ import { forgetRoom, leaveRoom, recallLastRoom, recallRoom, rememberRoom, takePe
 import { TalkNoteBoard } from "../talk/TalkNoteBoard";
 import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
+import { useInnerBack } from "../../lib/innerBack";
 import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
@@ -618,6 +619,20 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
     }
   };
 
+  const backToRooms = () => {
+    leaveRoom();
+    setLastRoomId(recallLastRoom());
+    setSelectedRoom(null);
+    setActiveScreen("room-list");
+  };
+
+  // Back (browser or Android) in an open room returns to the room list. Open
+  // sheets inside the room close first, before this is asked.
+  useInnerBack(() => {
+    backToRooms();
+    return true;
+  }, activeScreen === "room-detail");
+
   if (loadingProfile) {
     return (
       <TalkTabSkeleton />
@@ -686,12 +701,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
     <>
       <TalkNoteBoard
         selectedRoom={selectedRoom}
-        onBackToRooms={() => {
-          leaveRoom();
-          setLastRoomId(recallLastRoom());
-          setSelectedRoom(null);
-          setActiveScreen("room-list");
-        }}
+        onBackToRooms={backToRooms}
         sortOrder={sortOrder}
         setSortOrder={setSortOrder}
         loadingNotes={loadingNotes}
