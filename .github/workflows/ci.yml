@@ -89,6 +89,50 @@ jobs:
       - name: Critical e2e (crisis safety and core flows)
         run: npm run e2e:ci -- --trace off
 
+  # The iOS-relevant specs (crisis safety, back navigation, iPhone safe areas
+  # and sign-in history) in WebKit, the engine behind the iOS app's WKWebView,
+  # on a Linux runner: no macOS queue. Same mocked API and build as above.
+  e2e-webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Resolve Playwright version
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright WebKit
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-webkit-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+      - name: Install Playwright WebKit
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps webkit
+
+      - name: Install Playwright system dependencies
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps webkit
+
+      - name: Build
+        run: npx vite build
+
+      - name: iOS-relevant e2e in WebKit
+        run: npm run e2e:webkit -- --trace off
+
   # Catches Capacitor 8 / Android Gradle Plugin breakage before merge. Debug
   # build only: it needs no keystore or secrets, and never runs a release task
   # (release builds fail on purpose without android/keystore.properties, see
@@ -155,7 +199,46 @@ jobs:
   # node_modules (ios/App/CapApp-SPM/Package.swift), so npm ci comes first.
   # macos-15 rather than macos-26: the macos-26 pool was too small to pick
   # the job up at all. Capacitor 8 wants Xcode 26, which macos-15 also carries.
+  #
+  # macOS arm64 runners are scarce: a queued job that no runner picks up within
+  # about 15 minutes is cancelled by GitHub ("not acquired by Runner"), and
+  # timeout-minutes cannot extend that wait. So on pull requests the job runs
+  # only when something the Xcode build compiles or resolves changed: the iOS
+  # project, Capacitor config, the npm dependency set (plugins come from
+  # node_modules) or this workflow. Web-only changes cannot break the native
+  # build (the web bundle is copied in, not compiled). A skipped job reports as
+  # skipped, which a required check accepts. Every push to main still runs it.
+  ios-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ios: ${{ steps.diff.outputs.ios }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Did anything the iOS build uses change?
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED=$(git diff --name-only "$BASE"...$HEAD)
+          if echo "$CHANGED" | grep -qE '^(ios/|capacitor\.config\.ts$|package(-lock)?\.json$|\.github/workflows/ci\.yml$)'; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "$CHANGED" | grep -E '^(ios/|capacitor\.config\.ts$|package(-lock)?\.json$|\.github/workflows/ci\.yml$)' || echo "No iOS-relevant changes; the Simulator build is skipped."
+
   ios-simulator:
+    needs: ios-changes
+    # !cancelled(): on a push to main ios-changes is skipped and the build still
+    # runs; if the diff check itself fails, build rather than skip.
+    if: ${{ !cancelled() && (github.event_name == 'push' || needs.ios-changes.result != 'success' || needs.ios-changes.outputs.ios == 'true') }}
     runs-on: macos-15
     timeout-minutes: 30
     steps:
