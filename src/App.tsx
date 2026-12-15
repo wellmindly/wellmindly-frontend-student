@@ -12,6 +12,7 @@ import { hideSplash } from "./lib/native";
 import { safeRedirectPath } from "./lib/safeRedirect";
 import { AnalyticsTracker } from "./components/AnalyticsTracker";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
+import { OfflineNotice } from "./components/OfflineNotice";
 
 /* ----------------------------------------------------------------------------
    Route-level code splitting.
@@ -129,6 +130,7 @@ function App() {
             <BrowserRouter basename={import.meta.env.BASE_URL}>
               <ScrollToTopOnNavigate />
               <AnalyticsTracker />
+              <OfflineNotice />
               <LazyBoundary fullScreen>
 
                 <Routes>

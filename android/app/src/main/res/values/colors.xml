@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand paper, the same as backgroundColor in capacitor.config.ts and the
+         web app's body. Used behind the launch splash and the WebView. -->
+    <color name="wm_paper">#F7F9F7</color>
+</resources>

@@ -109,6 +109,9 @@ export function CookieConsentBanner() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && showModal) {
+        // Handled: the Android back button (closeTopOverlay) sends an Escape and
+        // only stops there if it was prevented; otherwise back also navigated.
+        e.preventDefault();
         setShowModal(false);
         triggerRef.current?.focus();
       }
