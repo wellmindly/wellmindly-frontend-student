@@ -173,9 +173,10 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expectHome(page);
       const max = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       test.skip(max < 200, "Home is too short to scroll at this size");
-      // Mid-page, not the very end: WebKit lays Home out a few px shorter on the
-      // way back, which would clamp a position saved at the bottom edge. Within
-      // 8 px: WebKit can record the last scroll a few px off while the tab swaps.
+      // Mid-page, not the very end, so a position saved at the bottom edge is
+      // not clamped if Home lays out slightly shorter on the way back. Exact to
+      // 1 px: a tab tap used to flick back to Home for a frame mid-scroll, and
+      // WebKit then saved Home a few px off (cumulative on every visit).
       const target = Math.min(400, max - 100);
       await page.evaluate((y) => scrollTo(0, y), target);
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(target);
@@ -187,14 +188,14 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
 
       await go(page, "Home");
       await expectHome(page);
-      await expect.poll(() => page.evaluate((t) => Math.abs(scrollY - t), target)).toBeLessThanOrEqual(8);
+      await expect.poll(() => page.evaluate((t) => Math.abs(scrollY - t), target)).toBeLessThanOrEqual(1);
 
       // The same through back.
       await go(page, "Sessions");
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
       await back(page);
       await expectHome(page);
-      await expect.poll(() => page.evaluate((t) => Math.abs(scrollY - t), target)).toBeLessThanOrEqual(8);
+      await expect.poll(() => page.evaluate((t) => Math.abs(scrollY - t), target)).toBeLessThanOrEqual(1);
     });
   });
 }

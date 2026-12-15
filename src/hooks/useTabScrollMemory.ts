@@ -45,12 +45,16 @@ export function useTabScrollMemory(activeTab: string) {
     restoring.current = true;
     let frames = 0;
     let raf = 0;
-    const stop = () => {
+    // `keep`: the restore finished, gave up, or the student took over, so this
+    // is where the tab now is. A restore cut short by another tab switch keeps
+    // the saved position instead: the window may be half-way through moving.
+    const stop = (keep = true) => {
       if (!restoring.current) return;
       restoring.current = false;
       cancelAnimationFrame(raf);
-      positions.current[activeTab] = window.scrollY;
+      if (keep) positions.current[activeTab] = window.scrollY;
     };
+    const stopOnInput = () => stop();
     const step = () => {
       const panels = document.querySelectorAll<HTMLElement>("[data-tab-panel]");
       const ready = panels.length === 1 && panels[0].dataset.tabPanel === activeTab;
@@ -62,15 +66,15 @@ export function useTabScrollMemory(activeTab: string) {
       raf = requestAnimationFrame(step);
     };
     const cancelOnInput = { passive: true } as const;
-    window.addEventListener("wheel", stop, cancelOnInput);
-    window.addEventListener("touchstart", stop, cancelOnInput);
-    window.addEventListener("keydown", stop);
+    window.addEventListener("wheel", stopOnInput, cancelOnInput);
+    window.addEventListener("touchstart", stopOnInput, cancelOnInput);
+    window.addEventListener("keydown", stopOnInput);
     raf = requestAnimationFrame(step);
     return () => {
-      stop();
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
-      window.removeEventListener("keydown", stop);
+      stop(false);
+      window.removeEventListener("wheel", stopOnInput);
+      window.removeEventListener("touchstart", stopOnInput);
+      window.removeEventListener("keydown", stopOnInput);
     };
   }, [activeTab]);
 }
