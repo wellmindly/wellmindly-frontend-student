@@ -8,7 +8,8 @@ import type { Page } from "@playwright/test";
        (textZoom). At 1.3x nothing may run off the screen, and a helpline card
        keeps its labels inside the card.
      - Touch feedback: with the tap highlight off, a tappable that has no press
-       style of its own dims while pressed; one that has its own keeps it.
+       style of its own dims while pressed (relative to its own opacity); one
+       that has its own keeps it.
      - Losing the connection says so, points to the helplines, and clears when
        the connection is back.
    ========================================================================= */
@@ -77,20 +78,45 @@ test.describe("Android phone", () => {
     });
   }
 
+  // How opaque an element looks: its own opacity times any filter: opacity().
+  const pressedAlpha = async (page: Page, el: import("@playwright/test").Locator) => {
+    await el.scrollIntoViewIfNeeded();
+    const box = (await el.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const alpha = await el.evaluate((e) => {
+      const c = getComputedStyle(e);
+      const f = /opacity\(([\d.]+)\)/.exec(c.filter);
+      return parseFloat(c.opacity) * (f ? parseFloat(f[1]) : 1);
+    });
+    await page.mouse.up();
+    return Math.round(alpha * 100) / 100;
+  };
+
   test("a tappable without its own press style dims while pressed; one with its own does not", async ({ page }) => {
     await page.goto("/crisis");
     await settle(page);
-    const plain = page.getByRole("link", { name: "Website" }).first();
-    const own = page.getByRole("link", { name: /^Call / }).first();
-    for (const [el, dims] of [[plain, true], [own, false]] as const) {
-      await el.scrollIntoViewIfNeeded();
-      const box = (await el.boundingBox())!;
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-      await page.mouse.down();
-      const opacity = await el.evaluate((e) => getComputedStyle(e).opacity);
-      await page.mouse.up();
-      expect(opacity, `${await el.textContent()}`).toBe(dims ? "0.7" : "1");
-    }
+    expect(await pressedAlpha(page, page.getByRole("link", { name: "Website" }).first())).toBe(0.7);
+    expect(await pressedAlpha(page, page.getByRole("link", { name: /^Call / }).first())).toBe(1);
+  });
+
+  test("the press dim is relative: an already faded tappable gets dimmer, never brighter", async ({ page }) => {
+    await page.goto("/crisis");
+    await settle(page);
+    // A faded link styled by a plain class, as a utility would be.
+    await page.evaluate(() => {
+      const style = document.createElement("style");
+      style.textContent = ".ci-faded { opacity: 0.5; }";
+      document.head.appendChild(style);
+      const a = document.createElement("a");
+      a.href = "#";
+      a.className = "ci-faded";
+      a.textContent = "Faded link";
+      a.style.display = "inline-block";
+      a.style.padding = "12px";
+      document.querySelector("main")!.prepend(a);
+    });
+    expect(await pressedAlpha(page, page.getByRole("link", { name: "Faded link" }))).toBe(0.35);
   });
 
   test("offline: one notice that points to the helplines, gone when the connection is back", async ({ page, signIn, context }) => {
@@ -106,7 +132,10 @@ test.describe("Android phone", () => {
 
     await context.setOffline(true);
     await expect(notice).toBeVisible();
-    await page.getByRole("button", { name: "Helplines" }).click();
+    const helplines = page.getByRole("button", { name: "Helplines" });
+    // 44 px once the toast has finished scaling in.
+    await expect.poll(async () => Math.min((await helplines.boundingBox())!.height, (await helplines.boundingBox())!.width)).toBeGreaterThanOrEqual(44);
+    await helplines.click();
     await expect(page).toHaveURL(/\/crisis$/);
     await expect(page.getByRole("link", { name: /^Call / }).first()).toBeVisible();
     await context.setOffline(false);

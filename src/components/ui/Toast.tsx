@@ -34,12 +34,14 @@ interface ToastItem {
   /** Optional single action, e.g. "Undo". */
   action?: { label: string; onClick: () => void };
   duration: number;
+  /** Never pushed out by newer toasts; leaves only when dismissed. */
+  pinned?: boolean;
 }
 
 interface ToastApi {
   toast: (
     message: string,
-    opts?: { tone?: ToastTone; duration?: number; action?: ToastItem["action"] },
+    opts?: { tone?: ToastTone; duration?: number; action?: ToastItem["action"]; pinned?: boolean },
   ) => number;
   dismiss: (id: number) => void;
 }
@@ -100,9 +102,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         action: opts?.action,
         // Errors persist until acknowledged; everything else self-dismisses.
         duration: opts?.duration ?? (tone === "error" ? 0 : 4500),
+        pinned: opts?.pinned,
       };
-      // Cap the stack so a loop can't paper over the screen.
-      return [...prev, item].slice(-3);
+      // Cap the stack so a loop can't paper over the screen: the oldest toast
+      // that is not pinned goes first, so a pinned one (the offline notice)
+      // stays whatever else arrives.
+      const next = [...prev, item];
+      while (next.length > 3) {
+        const oldest = next.findIndex((t) => !t.pinned);
+        if (oldest === -1) break;
+        next.splice(oldest, 1);
+      }
+      return next;
     });
     return id;
   }, []);
@@ -196,7 +207,8 @@ function ToastCard({
             onDismiss(item.id);
           }}
           className={cn(
-            "shrink-0 cursor-pointer rounded-lg border-none bg-transparent px-2 py-1",
+            // 44 px tap area; the negative margin keeps the toast as compact as before.
+            "-my-2.5 inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border-none bg-transparent px-2",
             "text-sm font-bold text-plum-600 transition-colors hover:bg-plum-50",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
           )}
