@@ -7,7 +7,7 @@ import manifest from '../../android/app/src/main/AndroidManifest.xml?raw';
 import styles from '../../android/app/src/main/res/values/styles.xml?raw';
 import colors from '../../android/app/src/main/res/values/colors.xml?raw';
 import capConfigSource from '../../capacitor.config.ts?raw';
-import { ToastProvider } from '../components/ui';
+import { ToastProvider, useToast } from '../components/ui';
 import { OfflineNotice } from '../components/OfflineNotice';
 import { CookieConsentBanner } from '../components/CookieConsentBanner';
 import { closeTopOverlay } from '../lib/native';
@@ -49,6 +49,27 @@ describe('offline notice', () => {
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Helplines' }));
     expect(screen.getByText('Crisis page')).toBeInTheDocument();
+  });
+});
+
+describe('the offline notice in a busy toast stack', () => {
+  it('is never pushed out by newer toasts while still offline', () => {
+    const api: { toast?: ReturnType<typeof useToast>['toast'] } = {};
+    function Grab() { api.toast = useToast().toast; return null; }
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+    render(
+      <ToastProvider>
+        <MemoryRouter><OfflineNotice /><Grab /></MemoryRouter>
+      </ToastProvider>,
+    );
+    expect(screen.getByText(/you're offline/i)).toBeInTheDocument();
+    act(() => { for (let i = 1; i <= 5; i++) api.toast!(`Saved ${i}`, { tone: 'info' }); });
+    expect(screen.getByText(/you're offline/i)).toBeInTheDocument();
+    // The cap still holds for everything else: the newest two besides the notice.
+    expect(screen.getByText('Saved 5')).toBeInTheDocument();
+    expect(screen.getByText('Saved 4')).toBeInTheDocument();
+    expect(screen.queryByText('Saved 3')).not.toBeInTheDocument();
+    Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true });
   });
 });
 

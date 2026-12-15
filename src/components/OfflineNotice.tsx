@@ -19,6 +19,8 @@ export function OfflineNotice() {
       shown.current = toast("You're offline. Some things won't load until you reconnect.", {
         tone: "warning",
         duration: 0,
+        // Not pushed out of the stack by other toasts while still offline.
+        pinned: true,
         action: { label: "Helplines", onClick: () => navigate("/crisis") },
       });
     };

@@ -478,11 +478,13 @@ button, a, [role="button"], summary {
 }
 /* With the tap highlight off, a tappable that has no press style of its own
    (an `active:` utility or .active-press) gave no feedback at all on a phone:
-   links, link cards, FAQ rows, plain buttons. Touch screens only, opacity only
-   (no layout or motion, so it is fine with reduced motion too). */
+   links, link cards, FAQ rows, plain buttons. Touch screens only, no layout or
+   motion (fine with reduced motion too). filter: opacity() multiplies with
+   the element's own opacity, so an already faded element dims further instead
+   of brightening to a fixed value. */
 @media (hover: none) {
   :is(a[href], button, [role="button"], summary):not(:disabled):not([aria-disabled="true"]):not([class*="active:"]):not(.active-press):active {
-    opacity: 0.7;
+    filter: opacity(0.7);
   }
 }
 /* Text stays selectable on the web (the previous global `user-select: none`
