@@ -40,7 +40,7 @@ interface ToastApi {
   toast: (
     message: string,
     opts?: { tone?: ToastTone; duration?: number; action?: ToastItem["action"] },
-  ) => void;
+  ) => number;
   dismiss: (id: number) => void;
 }
 
@@ -91,9 +91,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback<ToastApi["toast"]>((message, opts) => {
     const tone = opts?.tone ?? "success";
+    const id = nextId.current++;
     setItems((prev) => {
       const item: ToastItem = {
-        id: nextId.current++,
+        id,
         message,
         tone,
         action: opts?.action,
@@ -103,6 +104,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       // Cap the stack so a loop can't paper over the screen.
       return [...prev, item].slice(-3);
     });
+    return id;
   }, []);
 
   const api = useMemo<ToastApi>(() => ({ toast, dismiss }), [toast, dismiss]);

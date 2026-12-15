@@ -12,7 +12,7 @@ export function HotlineCard({ hotline }: HotlineCardProps) {
   return (
     <div className="bg-card border border-ink-200/70 rounded-[2rem] p-7 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <Badge tone={tone} size="sm">
             {hotline.category}
           </Badge>

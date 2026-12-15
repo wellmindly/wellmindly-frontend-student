@@ -55,11 +55,13 @@ const config: CapacitorConfig = {
       style: 'LIGHT',
     },
     // Resize the whole webview when the keyboard opens so inputs and the fixed
-    // bottom nav stay above it.
+    // bottom nav stay above it. iOS reads `resize`; on Android the activity's
+    // adjustResize plus SystemBars (which pads the window by the keyboard's
+    // inset) do it. `resizeOnFullScreen` is left out: with SystemBars present
+    // it does nothing, and Capacitor warns against setting it.
     Keyboard: {
       resize: 'native',
       style: 'LIGHT',
-      resizeOnFullScreen: true,
     },
   },
 };
