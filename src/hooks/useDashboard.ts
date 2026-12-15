@@ -218,6 +218,11 @@ export function useDashboard() {
       }
     }
 
+    // Only when history moved. setActiveTab updates the tab at once, but the
+    // router commits the new URL a render later (a transition); reconciling on
+    // that render would see the old URL and flick back to the previous tab for
+    // a frame, which also made the scroll memory save a half-way position.
+    if (!moved) return;
     if (urlTab !== activeTab) applyTab(rawUrlTab ?? "overview");
     else if (urlTab === "discover") pendingTestRef.current = null;
   }, [location, navigationType, navigate, urlTab, rawUrlTab, activeTab, applyTab]);

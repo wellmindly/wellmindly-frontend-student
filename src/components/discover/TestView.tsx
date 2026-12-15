@@ -245,7 +245,10 @@ export function TestView({
         <div
           className={cn(
             "flex min-h-0 flex-col",
-            focusChrome && "max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-contain max-md:px-4 max-md:pb-4 max-md:pt-5",
+            focusChrome && "max-md:flex-1 max-md:overflow-y-auto max-md:overscroll-contain max-md:px-4 max-md:pt-5",
+            // The Back / Next bar below clears the home indicator when it shows;
+            // without it (first question, picture quiz) the answers must.
+            focusChrome && (!isPicture && showBar ? "max-md:pb-4" : "max-md:pb-[calc(1rem+var(--safe-area-bottom))]"),
           )}
         >
           <div className={cn(focusChrome && "max-md:hidden")}>

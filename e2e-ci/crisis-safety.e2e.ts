@@ -313,7 +313,10 @@ test.describe("Talk (TalkMindly)", () => {
     await page.goto("/dashboard?tab=talkmindly");
     await page.getByText("General").first().click();
     await page.getByRole("button", { name: "Write the first note" }).click();
-    await page.getByRole("textbox", { name: "Your note" }).fill("I want to end it all");
+    const note = page.getByRole("textbox", { name: "Your note" });
+    await note.fill("I want to end it all");
+    // The text must be in the field, not lost to a focus move as the sheet opens.
+    await expect(note).toHaveValue("I want to end it all");
     await page.getByRole("button", { name: "Post note" }).click();
   }
 

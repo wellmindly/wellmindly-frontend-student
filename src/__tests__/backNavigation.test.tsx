@@ -27,14 +27,19 @@ import type { TestDef } from "../components/discover/types";
 type Db = ReturnType<typeof useDashboard>;
 const h: { db?: Db; navigate?: NavigateFunction; location?: Location } = {};
 
+// Every activeTab a render produced, in order (reset per test by mount).
+let renders: string[] = [];
+
 function Probe() {
   h.db = useDashboard();
+  renders.push(h.db.activeTab);
   h.navigate = useNavigate();
   h.location = useLocation();
   return null;
 }
 
 function mount(entries: string[]) {
+  renders = [];
   render(
     <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
       <ToastProvider>
@@ -66,6 +71,17 @@ describe("dashboard history: back from any tab goes Home, back from Home leaves"
 
     back();
     await waitFor(() => expect(where()).toBe("/before"));
+  });
+
+  it("a tab switch never flicks back to the previous tab while the URL catches up", async () => {
+    mount(["/before", "/dashboard"]);
+    act(() => h.db!.setActiveTab("talkmindly"));
+    await waitFor(() => expect(where()).toBe("/dashboard?tab=talkmindly"));
+    act(() => h.db!.setActiveTab("sessionbooking"));
+    await waitFor(() => expect(where()).toBe("/dashboard?tab=sessionbooking"));
+    // The router commits the URL a render after the tab state; reconciling on
+    // that render used to render the old tab again for one frame.
+    expect(renders.filter((t, i) => t !== renders[i - 1])).toEqual(["overview", "talkmindly", "sessionbooking"]);
   });
 
   it("Home from a tab steps back, so it adds no entry", async () => {

@@ -110,18 +110,21 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+  // Replace, not push: the sign-in page is not a step back from the app. Back
+  // (browser, Android, an iOS edge swipe) from the dashboard's Home would
+  // otherwise land on /login, which only bounces a signed-in student forward.
   const navigateAfterAuth = () => {
     const params = new URLSearchParams(window.location.search);
     const testIdParam = params.get("testId") || params.get("showResult");
     if (params.has("redirect") || testIdParam) {
-      navigate(resolveRedirect(params, testIdParam));
+      navigate(resolveRedirect(params, testIdParam), { replace: true });
     } else {
       const pendingTest = safeSession.get("last_test_started");
       if (pendingTest === "checkin") {
         safeSession.remove("last_test_started");
-        navigate("/dashboard?tab=checkin&showResult=checkin");
+        navigate("/dashboard?tab=checkin&showResult=checkin", { replace: true });
       } else {
-        navigate('/dashboard');
+        navigate('/dashboard', { replace: true });
       }
     }
   };

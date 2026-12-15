@@ -396,7 +396,7 @@ export function DashboardLayout(props: DashboardLayoutProps) {
       <nav
         aria-label="Primary"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-[var(--z-nav)] flex items-stretch justify-around border-t border-ink-200/70 bg-card/95 px-1 pb-[calc(0.375rem+var(--safe-area-bottom))] pt-1.5 backdrop-blur-md lg:hidden",
+          "fixed inset-x-0 bottom-0 z-[var(--z-nav)] flex items-stretch justify-around border-t border-ink-200/70 bg-card/95 pl-[calc(0.25rem+var(--safe-area-left))] pr-[calc(0.25rem+var(--safe-area-right))] pb-[calc(0.375rem+var(--safe-area-bottom))] pt-1.5 backdrop-blur-md lg:hidden",
           chatMode && (keyboard.open ? "hidden" : "max-md:hidden"),
           testMode && "max-md:hidden",
         )}

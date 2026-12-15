@@ -52,7 +52,13 @@ export function useFocusTrap<T extends HTMLElement = HTMLDivElement>(
         panel.setAttribute("tabindex", "-1");
       }
       // Defer past the mount/animation frame so the element is really visible.
-      const raf = requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      // If focus is already inside the panel by then (a tap or a screen reader
+      // got there first), leave it: moving it would send the next keystrokes
+      // to the wrong control, e.g. a note typed into a sheet's Close button.
+      const raf = requestAnimationFrame(() => {
+        if (panel.contains(document.activeElement)) return;
+        target.focus({ preventScroll: true });
+      });
       return () => cancelAnimationFrame(raf);
     }
   }, [active, autoFocus]);
