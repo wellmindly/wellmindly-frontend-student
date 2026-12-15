@@ -106,11 +106,28 @@ export const test = base.extend<Fixtures>({
 
   // Auto: choose "Essentials" whenever the cookie banner appears, so it never
   // covers the page under test. (Not an API mock; it is the real banner.)
+  //
+  // The banner can also hide itself: on a phone, a running quiz (test mode,
+  // `data-test-mode` on <html>) hides it. If that happens while the handler is
+  // clicking, the click would wait for the button to show again, which it never
+  // does, and every action and expect queued behind the handler would time out
+  // (a toHaveTitle then reports the title from before the handler ran). So the
+  // handler is done when either the click lands or the banner is gone. A click
+  // that fails while the banner is still there still fails the test.
   dismissCookieBanner: [
     async ({ page }, use) => {
       await page.addLocatorHandler(
         page.getByRole("region", { name: "Cookie and Privacy Consent" }).getByRole("button", { name: "Essentials" }),
-        (essentials) => essentials.click(),
+        async (essentials) => {
+          const click = essentials.click();
+          try {
+            await Promise.race([click, essentials.waitFor({ state: "hidden" })]);
+          } finally {
+            // Settled already if it won; if the banner hid first, the click is
+            // abandoned and its later "test ended" rejection is not a failure.
+            click.catch(() => {});
+          }
+        },
       );
       await use();
     },
