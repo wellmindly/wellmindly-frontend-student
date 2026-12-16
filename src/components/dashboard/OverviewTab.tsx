@@ -63,7 +63,8 @@ export function OverviewTab({
   const [showTrends, setShowTrends] = useState(false);
   /* Whether a session is booked, from the Next session card. Until it answers,
      the last load's hint decides, so a student with a booking never sees the
-     "Book a session" prompt flash up first. A failed load leaves the hint. */
+     "Book a session" prompt flash up first. A failed load counts as no booking,
+     so a stale hint cannot hide the booking prompt. */
   const [hasUpcomingSession, setHasUpcomingSession] = useState(
     () => Boolean(onOpenSessions) && expectNextSession(),
   );
@@ -138,6 +139,7 @@ export function OverviewTab({
             latestResult={latestCheckinResult}
             onStartScreening={onStartScreening}
             onBookSession={onBookSession}
+            onOpenSessions={onOpenSessions}
             hasUpcomingSession={hasUpcomingSession}
           />
         )}

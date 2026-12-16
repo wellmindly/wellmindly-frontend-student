@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarCheck, ChevronRight, Video } from "lucide-react";
 import { Card, Skeleton, buttonClasses } from "../../ui";
 import { useServerNow } from "../../../hooks/useServerNow";
@@ -13,7 +13,8 @@ export interface NextSessionCardProps {
   /** Opens the Sessions tab, which lands on My sessions while one is booked. */
   onOpenSessions: () => void;
   /** Told whether an upcoming session exists, once the list has loaded and
-   *  whenever that changes (a session ends). Not called if the load fails. */
+   *  whenever that changes (a session ends). A failed load reports false: with
+   *  nothing known, Home offers booking rather than trusting an old hint. */
   onUpcomingChange?: (hasUpcoming: boolean) => void;
 }
 
@@ -31,6 +32,11 @@ export function NextSessionCard({ onOpenSessions, onUpcomingChange }: NextSessio
   const [loading, setLoading] = useState(true);
   const [reserve] = useState(expectNextSession);
   const now = useServerNow(30_000);
+  // The fetch runs once; read the latest callback from a ref, not a stale closure.
+  const onUpcomingChangeRef = useRef(onUpcomingChange);
+  useEffect(() => {
+    onUpcomingChangeRef.current = onUpcomingChange;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -46,6 +52,7 @@ export function NextSessionCard({ onOpenSessions, onUpcomingChange }: NextSessio
       })
       .catch(() => {
         // Not worth an error on Home: My sessions has its own retry.
+        if (!cancelled) onUpcomingChangeRef.current?.(false);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

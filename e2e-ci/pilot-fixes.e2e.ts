@@ -59,3 +59,38 @@ for (const vp of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
     expect(pageErrors).toEqual([]);
   });
 }
+
+/* Review blocker on #120: a low day with a booked session must keep the
+   next-step card and its Crisis helplines link (desktop Home has no Help pill);
+   only the booking button changes, to one that opens My sessions. */
+for (const vp of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
+  test(`low day with a session booked: Crisis helplines stays, no booking button (${vp.width})`, async ({ page, api, signIn, pageErrors }) => {
+    await page.setViewportSize(vp);
+    const start = Date.now() + 3 * 60 * 60_000;
+    api
+      .json("GET", "/students/me/daily-checkin", { checkin: 2 })
+      .json("GET", "/v1/students/counselors", { success: true, data: [] })
+      .json("GET", "/v1/students/sessions/me", {
+        success: true,
+        data: [{
+          id: "s1",
+          status: "CONFIRMED",
+          startTime: new Date(start).toISOString(),
+          endTime: new Date(start + 60 * 60_000).toISOString(),
+          meetingLink: "https://meet.jit.si/wellmindly-ci-room",
+          counselor: { user: { firstName: "Asha", lastName: "Rao" } },
+        }],
+      });
+    await signIn();
+    await page.goto("/dashboard");
+
+    const card = page.locator("section", { has: page.getByRole("heading", { name: "Want to talk it through?" }) });
+    await expect(card.getByRole("button", { name: "See your session" })).toBeVisible();
+    await expect(card.getByRole("link", { name: "Crisis helplines" })).toHaveAttribute("href", "/crisis");
+    await expect(page.getByRole("button", { name: "Book a session" })).toHaveCount(0);
+
+    await card.getByRole("button", { name: "See your session" }).click();
+    await expect(page.getByRole("tab", { name: /my sessions/i })).toHaveAttribute("aria-selected", "true");
+    expect(pageErrors).toEqual([]);
+  });
+}
