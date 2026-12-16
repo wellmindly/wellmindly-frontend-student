@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { TalkTabSkeleton } from "../talk/TalkSkeletons";
-import { ErrorState } from "../ui";
+import { ErrorState, useOptionalToast } from "../ui";
 import api, { apiErrorMessage } from "../../services/api";
 import { SLOW_REQUEST_TIMEOUT_MS } from "../../services/requestTimeouts";
 import type { TalkRoom, TalkNote, TalkProfile } from "../talk/types";
@@ -46,7 +46,11 @@ function toggleReaction(note: TalkNote, type: string): TalkNote {
   return { ...note, reactions, meTooCount };
 }
 
+/** Shown once a report is accepted and the server has hidden the note for the reporter. */
+export const REPORTED_NOTE_HIDDEN = "Thanks. We've hidden this note for you while a moderator looks at it.";
+
 export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
+  const toaster = useOptionalToast();
   const [profile, setProfile] = useState<TalkProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [profileLoadFailed, setProfileLoadFailed] = useState(false);
@@ -573,6 +577,9 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
       // Newer servers hide a reported note from the reporter at once.
       if (res?.data?.hiddenForYou === true) {
         setNotes((prev) => prev.filter((n) => n.id !== noteId));
+        // Without a word the note just vanished and the student could not tell
+        // whether the report went through. Only said when the server hid it.
+        toaster?.toast(REPORTED_NOTE_HIDDEN, { tone: "success" });
       } else {
         setNotes((prev) =>
           prev.map((n) =>

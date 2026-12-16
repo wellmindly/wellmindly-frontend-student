@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarCheck, ChevronRight, Video } from "lucide-react";
 import { Card, Skeleton, buttonClasses } from "../../ui";
 import { useServerNow } from "../../../hooks/useServerNow";
@@ -12,6 +12,10 @@ import type { BookedSession } from "../../booking/types";
 export interface NextSessionCardProps {
   /** Opens the Sessions tab, which lands on My sessions while one is booked. */
   onOpenSessions: () => void;
+  /** Told whether an upcoming session exists, once the list has loaded and
+   *  whenever that changes (a session ends). A failed load reports false: with
+   *  nothing known, Home offers booking rather than trusting an old hint. */
+  onUpcomingChange?: (hasUpcoming: boolean) => void;
 }
 
 /**
@@ -23,11 +27,16 @@ export interface NextSessionCardProps {
  * from the backend and only shows near the start time, the same rule as My
  * sessions.
  */
-export function NextSessionCard({ onOpenSessions }: NextSessionCardProps) {
+export function NextSessionCard({ onOpenSessions, onUpcomingChange }: NextSessionCardProps) {
   const [sessions, setSessions] = useState<BookedSession[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [reserve] = useState(expectNextSession);
   const now = useServerNow(30_000);
+  // The fetch runs once; read the latest callback from a ref, not a stale closure.
+  const onUpcomingChangeRef = useRef(onUpcomingChange);
+  useEffect(() => {
+    onUpcomingChangeRef.current = onUpcomingChange;
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +52,7 @@ export function NextSessionCard({ onOpenSessions }: NextSessionCardProps) {
       })
       .catch(() => {
         // Not worth an error on Home: My sessions has its own retry.
+        if (!cancelled) onUpcomingChangeRef.current?.(false);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -53,10 +63,20 @@ export function NextSessionCard({ onOpenSessions }: NextSessionCardProps) {
   }, []);
 
   const next = sessions ? pickNextSession(sessions, now) : null;
+  const hasUpcoming = next !== null;
+  const loaded = sessions !== null;
+  useEffect(() => {
+    if (loaded) onUpcomingChange?.(hasUpcoming);
+  }, [loaded, hasUpcoming, onUpcomingChange]);
   if (!next) return loading && reserve ? <NextSessionSkeleton /> : null;
 
-  const first = next.counselor?.user?.firstName?.trim() ?? "";
-  const who = first ? `with ${first}` : "with your counselor";
+  // First and last name, the same as My sessions: a first name alone can be
+  // ambiguous (or, for a test account, read as "with QA").
+  const fullName = [next.counselor?.user?.firstName, next.counselor?.user?.lastName]
+    .map((part) => part?.trim() ?? "")
+    .filter(Boolean)
+    .join(" ");
+  const who = fullName ? `with ${fullName}` : "with your counselor";
   const when = formatWhen(next.startTime);
   const joinable = canJoinSession(next, now);
   const pending = next.status === "PENDING";

@@ -3,7 +3,7 @@ import { Avatar, Badge, Button, ErrorState, Skeleton, buttonClasses } from "../u
 import { useServerNow } from "../../hooks/useServerNow";
 import { formatClock, formatWhen, zoneLabel } from "./time";
 import { saveSessionToCalendar } from "./calendar";
-import { JOIN_OPENS_MINUTES, canJoinSession, inJoinWindow, safeMeetingUrl } from "./upcoming";
+import { JOIN_OPENS_MINUTES, canJoinSession, inJoinWindow, isCancelledSession, safeMeetingUrl } from "./upcoming";
 import type { BookedSession } from "./types";
 
 export interface MySessionsListProps {
@@ -19,6 +19,8 @@ export interface MySessionsListProps {
 }
 
 const MIN = 60 * 1000;
+/** The support inbox the Contact page and legal pages list. */
+const SUPPORT_EMAIL = "Info@wellmindly.com";
 
 /* ============================================================================
    MySessionsList
@@ -46,8 +48,7 @@ export function MySessionsList({
   const rows = mySessions.map((session) => {
     const start = new Date(session.startTime).getTime();
     const end = session.endTime ? new Date(session.endTime).getTime() : start + 60 * MIN;
-    const cancelled =
-      session.status === "CANCELLED_BY_STUDENT" || session.status === "CANCELLED_BY_COUNSELOR";
+    const cancelled = isCancelledSession(session);
     const completed = session.status === "COMPLETED";
     const confirmed = session.status === "CONFIRMED";
     const upcoming = start > now;
@@ -92,7 +93,18 @@ export function MySessionsList({
           <p className="break-words text-sm font-semibold text-ink-900">{name}</p>
           <p className="text-xs text-ink-600">{formatWhen(session.startTime)}</p>
           {r.tooCloseToCancel && !r.canJoin && (
-            <p className="text-2xs text-ink-500">Too close to cancel online</p>
+            /* The session email comes from WellMindly and carries no counselor
+               address, so support is the one real way to change it now. */
+            <p className="text-2xs text-ink-500">
+              Too close to cancel online. Contact support at{" "}
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="-my-3.5 inline-flex min-h-11 items-center font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+              >
+                {SUPPORT_EMAIL}
+              </a>
+              .
+            </p>
           )}
 
           {r.isCurrent && (
