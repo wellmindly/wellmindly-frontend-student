@@ -11,6 +11,7 @@ import { AuthBrandPanel, AuthAlerts, GoogleAuthButtons, AuthForm } from '../comp
 import { config } from '../config';
 import { trackEvent } from "../lib/analytics";
 import { safeRedirectPath } from "../lib/safeRedirect";
+import { timezoneField } from "../lib/deviceTimezone";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
 import { safeSession } from '../lib/safeStorage';
 import { SESSION_ENDED_MESSAGE, clearSessionEndedNotice, sessionEndedNotice } from '../lib/sessionExpiry';
@@ -131,7 +132,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
 
   const handleGoogleSuccess = async (response: CredentialResponse) => {
     try {
-      const res = await api.post('/auth/google/callback', { idToken: response.credential });
+      const res = await api.post('/auth/google/callback', { idToken: response.credential, ...timezoneField() });
       const { token, user } = res.data;
       loginSuccess(token, user);
       trackEvent('login_completed', { method: 'google' });
@@ -171,7 +172,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
           ? login.result.idToken
           : null;
       if (idToken) {
-        const res = await api.post('/auth/google/callback', { idToken });
+        const res = await api.post('/auth/google/callback', { idToken, ...timezoneField() });
         const { token, user } = res.data;
         loginSuccess(token, user);
         trackEvent('login_completed', { method: 'google' });
@@ -225,6 +226,7 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
         authorizationCode: result.authorizationCode ?? undefined,
         firstName: result.profile?.givenName ?? undefined,
         lastName: result.profile?.familyName ?? undefined,
+        ...timezoneField(),
       });
       const { token, user } = res.data;
       loginSuccess(token, user);
@@ -398,8 +400,8 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
     try {
       const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
       const payload = mode === 'login'
-        ? { email, password, role: 'STUDENT' }
-        : { email, password, firstName, lastName, otp };
+        ? { email, password, role: 'STUDENT', ...timezoneField() }
+        : { email, password, firstName, lastName, otp, ...timezoneField() };
         
       const response = await api.post(endpoint, payload);
       const { token, user } = response.data;

@@ -65,7 +65,8 @@ describe('MySessionsList without a meeting link', () => {
     renderList({ ...sessionAt(5), meetingLink: link as unknown as string });
     expect(screen.getByText('Link not ready yet')).toBeInTheDocument();
     expect(screen.queryByText('Join')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // No meeting link of any kind (the late-cancel support mailto is the only link).
+    expect(screen.queryAllByRole('link').filter((l) => !l.getAttribute('href')?.startsWith('mailto:'))).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /^Join at / })).not.toBeInTheDocument();
   });
 

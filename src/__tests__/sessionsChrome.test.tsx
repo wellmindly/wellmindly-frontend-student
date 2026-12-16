@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import "@testing-library/jest-dom";
-import { counselorFirstName, counselorInitials } from "../components/booking/names";
+import { counselorInitials } from "../components/booking/names";
 import { sessionIcs } from "../components/booking/calendar";
 import { availabilityByDay, nextOpenDay } from "../components/booking/rangeAvailability";
 import { SlotGrid } from "../components/booking/SlotGrid";
@@ -11,23 +11,29 @@ import type { BookedSession, Counselor } from "../components/booking/types";
 
 describe("counselor names", () => {
   it.each([
-    ["Dr. Asha Menon", "Asha", "AM"],
-    ["dr asha menon", "asha", "AM"],
-    ["Prof. Ravi K Iyer", "Ravi", "RI"],
-    ["Mx Sam Lee", "Sam", "SL"],
-    ["Asha", "Asha", "A"],
-    ["Dr.", "Dr.", "D"],
-  ])("%s -> %s, %s", (name, first, initials) => {
-    expect(counselorFirstName(name)).toBe(first);
+    ["Dr. Asha Menon", "AM"],
+    ["dr asha menon", "AM"],
+    ["Prof. Ravi K Iyer", "RI"],
+    ["Mx Sam Lee", "SL"],
+    ["Asha", "A"],
+    ["Dr.", "D"],
+  ])("%s -> %s", (name, initials) => {
     expect(counselorInitials(name)).toBe(initials);
   });
 
-  it("the counselor row shows the first name, not the title", () => {
-    const c = { id: "c1", userId: "u1", name: "Dr. Asha Menon", credentials: "", specializations: [], bio: "", avatarUrl: "", averageRating: null, totalReviews: 0 } as Counselor;
-    render(<CounselorRow counselors={[c]} selectedId={null} onSelect={() => {}} />);
-    const chip = screen.getByRole("radio", { name: "Dr. Asha Menon" });
-    expect(chip).toHaveTextContent("AMAsha");
-    expect(chip).not.toHaveTextContent("Dr.");
+  it("the counselor row shows the full display name, with initials that skip the title", () => {
+    const counselor = (id: string, name: string) =>
+      ({ id, userId: id, name, credentials: "", specializations: [], bio: "", avatarUrl: "", averageRating: null, totalReviews: 0 }) as Counselor;
+    render(
+      <CounselorRow
+        counselors={[counselor("c1", "Dr. Asha Menon"), counselor("c2", "Asha Rao")]}
+        selectedId={null}
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByRole("radio", { name: "Dr. Asha Menon" })).toHaveTextContent("AMDr. Asha Menon");
+    // Two counselors with one first name stay tell-apart-able.
+    expect(screen.getByRole("radio", { name: "Asha Rao" })).toHaveTextContent("ARAsha Rao");
   });
 });
 

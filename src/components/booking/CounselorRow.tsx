@@ -2,7 +2,7 @@ import { Users } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Avatar, Skeleton } from "../ui";
 import type { Counselor } from "./types";
-import { counselorFirstName, counselorInitials } from "./names";
+import { counselorInitials } from "./names";
 
 /* ============================================================================
    CounselorRow
@@ -27,7 +27,7 @@ export function CounselorRow({ counselors, selectedId, onSelect, loading = false
     return (
       <div className="flex gap-3" aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-[4.25rem] w-14 rounded-2xl" />
+          <Skeleton key={i} className="h-[4.25rem] w-20 rounded-2xl" />
         ))}
       </div>
     );
@@ -35,7 +35,7 @@ export function CounselorRow({ counselors, selectedId, onSelect, loading = false
 
   const item = (selected: boolean) =>
     cn(
-      "active-press flex min-h-[4.25rem] w-16 shrink-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-1 pb-1 pt-1.5",
+      "active-press flex min-h-[4.25rem] w-20 shrink-0 cursor-pointer flex-col items-center gap-1 rounded-2xl px-1 pb-1 pt-1.5",
       "transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400",
       selected ? "bg-plum-50" : "hover:bg-ink-100/60",
     );
@@ -89,13 +89,15 @@ export function CounselorRow({ counselors, selectedId, onSelect, loading = false
             <span className={cn("flex", ring(selected))}>
               <Avatar src={c.avatarUrl} name={c.name} initials={counselorInitials(c.name)} size="sm" />
             </span>
+            {/* The full display name: two counselors can share a first name,
+                and the student books a person, not a first name. */}
             <span
               className={cn(
-                "w-full truncate text-center text-xs",
+                "line-clamp-2 w-full break-words text-center text-xs leading-tight",
                 selected ? "font-bold text-ink-900" : "font-medium text-ink-600",
               )}
             >
-              {counselorFirstName(c.name)}
+              {c.name}
             </span>
           </button>
         );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { expectNextSession } from "../../lib/nextSessionHint";
 import { TodayCard, NextSessionCard, NextStep, MoodMosaic, MoodTrend, WeekStrip, MoodReflection, TodayShelf, StartHere } from "./overview";
 import type { TodayShelfProps } from "./overview";
 import { completedTestIds } from "../discover/types";
@@ -60,6 +61,12 @@ export function OverviewTab({
   shelf,
 }: OverviewTabProps) {
   const [showTrends, setShowTrends] = useState(false);
+  /* Whether a session is booked, from the Next session card. Until it answers,
+     the last load's hint decides, so a student with a booking never sees the
+     "Book a session" prompt flash up first. A failed load leaves the hint. */
+  const [hasUpcomingSession, setHasUpcomingSession] = useState(
+    () => Boolean(onOpenSessions) && expectNextSession(),
+  );
   const opened = useRef(false);
   /* A pick made from the trends grid's popup is acknowledged right there, with
      the same reflection the Today card shows, instead of only a toast. */
@@ -82,11 +89,12 @@ export function OverviewTab({
     historicalCheckins.length === 0 &&
     !(resultsData?.timeline?.length);
   const doneIds = completedTestIds(resultsData?.timeline);
-  // On a low day NextStep already leads with booking; the shelf does not repeat it.
+  // On a low day NextStep already leads with booking; the shelf does not repeat
+  // it. With a session already booked neither offers booking.
   const shelfProps = shelf && {
     ...shelf,
     doneIds,
-    onBookSession: dailyMood !== null && dailyMood <= 2 ? undefined : onBookSession,
+    onBookSession: hasUpcomingSession || (dailyMood !== null && dailyMood <= 2) ? undefined : onBookSession,
   };
   // The shelf needs to know what is already done before it suggests a quiz.
   const shelfReady = shelf && resultsStatus === "ready";
@@ -119,7 +127,9 @@ export function OverviewTab({
           onRetry={onRetry}
         />
         <StartHere show={isFirstRun} />
-        {onOpenSessions && <NextSessionCard onOpenSessions={onOpenSessions} />}
+        {onOpenSessions && (
+          <NextSessionCard onOpenSessions={onOpenSessions} onUpcomingChange={setHasUpcomingSession} />
+        )}
         {/* A suggestion needs both facts. Guessing from missing data would say
             "take your first check-in" to someone whose history simply did not load. */}
         {moodStatus === "ready" && resultsStatus === "ready" && (
@@ -128,6 +138,7 @@ export function OverviewTab({
             latestResult={latestCheckinResult}
             onStartScreening={onStartScreening}
             onBookSession={onBookSession}
+            hasUpcomingSession={hasUpcomingSession}
           />
         )}
         {/* Under the faces so the mood tap stays the hero. On large screens it

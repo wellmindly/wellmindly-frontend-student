@@ -12,6 +12,8 @@ export interface NextStepProps {
   latestResult: LatestResult | null;
   onStartScreening: () => void;
   onBookSession: () => void;
+  /** A session is already booked: the booking prompt is not offered. */
+  hasUpcomingSession?: boolean;
 }
 
 // Suggest a fresh check-in after 14 days so the trend stays current.
@@ -36,10 +38,15 @@ export function pickNextAction(
   dailyMood: number | null,
   latestResult: LatestResult | null,
   now: number,
+  hasUpcomingSession = false,
 ): NextAction | null {
   if (dailyMood === null) return null;
 
   if (dailyMood <= 2) {
+    // Already booked: asking again would read as if the booking was lost. A low
+    // day is still not the moment for a quiz, so nothing else is suggested;
+    // the Today card's "See helplines" and the crisis banner stay as they are.
+    if (hasUpcomingSession) return null;
     return {
       kind: "talk",
       title: "Want to talk it through?",
@@ -72,9 +79,10 @@ export function NextStep({
   latestResult,
   onStartScreening,
   onBookSession,
+  hasUpcomingSession = false,
 }: NextStepProps) {
   const now = useNow(5 * 60_000);
-  const action = pickNextAction(dailyMood, latestResult, now);
+  const action = pickNextAction(dailyMood, latestResult, now, hasUpcomingSession);
   if (!action) return null;
 
   const Icon = action.kind === "talk" ? CalendarCheck : ClipboardList;
