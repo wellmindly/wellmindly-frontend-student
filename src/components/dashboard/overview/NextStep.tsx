@@ -12,6 +12,10 @@ export interface NextStepProps {
   latestResult: LatestResult | null;
   onStartScreening: () => void;
   onBookSession: () => void;
+  /** Opens My sessions; the low-day card's button when a session is booked. */
+  onOpenSessions?: () => void;
+  /** A session is already booked: the card points to it instead of booking. */
+  hasUpcomingSession?: boolean;
 }
 
 // Suggest a fresh check-in after 14 days so the trend stays current.
@@ -25,6 +29,8 @@ export interface NextAction {
   support: string;
   cta: string;
   kind: "talk" | "checkin";
+  /** "talk" only: a session is already booked, so the button opens My sessions. */
+  booked?: boolean;
 }
 
 /**
@@ -36,10 +42,23 @@ export function pickNextAction(
   dailyMood: number | null,
   latestResult: LatestResult | null,
   now: number,
+  hasUpcomingSession = false,
 ): NextAction | null {
   if (dailyMood === null) return null;
 
   if (dailyMood <= 2) {
+    // Already booked: the card stays (it carries the Crisis helplines link,
+    // which desktop Home has nowhere else in the content), but it points to
+    // the session instead of asking the student to book again.
+    if (hasUpcomingSession) {
+      return {
+        kind: "talk",
+        booked: true,
+        title: "Want to talk it through?",
+        support: "You have a session booked. You'll find it in My sessions.",
+        cta: "See your session",
+      };
+    }
     return {
       kind: "talk",
       title: "Want to talk it through?",
@@ -72,9 +91,11 @@ export function NextStep({
   latestResult,
   onStartScreening,
   onBookSession,
+  onOpenSessions,
+  hasUpcomingSession = false,
 }: NextStepProps) {
   const now = useNow(5 * 60_000);
-  const action = pickNextAction(dailyMood, latestResult, now);
+  const action = pickNextAction(dailyMood, latestResult, now, hasUpcomingSession);
   if (!action) return null;
 
   const Icon = action.kind === "talk" ? CalendarCheck : ClipboardList;
@@ -102,7 +123,13 @@ export function NextStep({
             variant="primary"
             size="md"
             className="w-full sm:w-auto"
-            onClick={action.kind === "talk" ? onBookSession : onStartScreening}
+            onClick={
+              action.kind === "checkin"
+                ? onStartScreening
+                : action.booked && onOpenSessions
+                  ? onOpenSessions
+                  : onBookSession
+            }
           >
             {action.cta}
           </Button>

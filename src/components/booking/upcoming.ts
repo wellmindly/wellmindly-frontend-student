@@ -41,6 +41,11 @@ export function inJoinWindow(s: BookedSession, now: number): boolean {
   return now >= start - JOIN_OPENS_MINUTES * MIN && now <= sessionEnd(s, start) + 30 * MIN;
 }
 
+/** Cancelled by either side (CANCELLED_BY_STUDENT, CANCELLED_BY_COUNSELOR). */
+export function isCancelledSession(s: BookedSession): boolean {
+  return typeof s.status === "string" && s.status.startsWith("CANCELLED");
+}
+
 /** Booked (confirmed or awaiting confirmation) and not over yet. */
 export function isUpcomingSession(s: BookedSession, now: number): boolean {
   if (s.status !== "CONFIRMED" && s.status !== "PENDING") return false;

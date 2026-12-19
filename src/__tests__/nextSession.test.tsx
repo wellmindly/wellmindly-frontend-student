@@ -72,13 +72,12 @@ const sessionsRoute = (list: BookedSession[]) =>
   });
 
 describe('NextSessionCard', () => {
-  it('shows the counselor first name and local time, and opens Sessions', async () => {
+  it('shows the counselor full name and local time, and opens Sessions', async () => {
     sessionsRoute([session()]);
     const open = vi.fn();
     render(<NextSessionCard onOpenSessions={open} />);
     // 06:00Z is 11:30 IST.
-    const card = await screen.findByRole('button', { name: /next session.*11:30.*with Asha/i });
-    expect(card).not.toHaveTextContent('Rao');
+    const card = await screen.findByRole('button', { name: /next session.*11:30.*with Asha Rao/i });
     expect(screen.queryByRole('link', { name: /join/i })).not.toBeInTheDocument();
     fireEvent.click(card);
     expect(open).toHaveBeenCalled();

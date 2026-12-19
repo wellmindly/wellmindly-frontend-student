@@ -15,7 +15,7 @@ import { SessionFeedbackModal } from "./SessionFeedbackModal";
 import { EligibilityModal } from "./EligibilityModal";
 import { localDayKey, utcDatesForLocalDay, zoneLabel } from "./time";
 import { ConfirmSheet, SegmentedControl, Skeleton } from "../ui";
-import { isUpcomingSession, pickNextSession } from "./upcoming";
+import { isCancelledSession, isUpcomingSession, pickNextSession } from "./upcoming";
 import { useScrollTopOnChange } from "../../lib/a11y";
 import { dayKey } from "../../lib/format";
 import { useAuth } from "../../context/AuthContext";
@@ -469,6 +469,9 @@ export function CounselorBookingView() {
     }
   };
 
+  // Cancelled sessions stay in the list (as history) but are not counted.
+  const activeSessionCount = mySessions.filter((s) => !isCancelledSession(s)).length;
+
   /* --------------------------------------------------------------- render */
 
   return (
@@ -492,7 +495,7 @@ export function CounselorBookingView() {
             value: "my-sessions",
             label: "My sessions",
             icon: <Clock />,
-            count: mySessions.length > 0 ? mySessions.length : undefined,
+            count: activeSessionCount > 0 ? activeSessionCount : undefined,
           },
         ]}
       />

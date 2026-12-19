@@ -16,6 +16,13 @@ const back = (page: Page) => page.evaluate(() => history.back());
 const nav = (page: Page) => page.getByRole("navigation", { name: "Primary" });
 const go = (page: Page, label: string) => nav(page).getByRole("button", { name: label, exact: true }).or(nav(page).getByRole("link", { name: label, exact: true })).first().click();
 
+/* WebKit reports a fetch that navigation aborted (leaving a tab mid-request)
+   as "Fetch API cannot load <url> due to access control checks.". That is the
+   browser cancelling our own request, not an app error, so this spec's error
+   check skips exactly that message for the app's /api requests, and nothing else. */
+const ABORTED_API_FETCH = /^Fetch API cannot load \S+\/api\/\S* due to access control checks\.?$/;
+const realErrors = (errors: string[]) => errors.filter((e) => !ABORTED_API_FETCH.test(e));
+
 async function expectHome(page: Page) {
   await expect(page).toHaveTitle(/^Home /);
   await expect(page).toHaveURL(/\/dashboard(\?tab=overview)?$/);
@@ -59,7 +66,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       await expectHome(page);
       await back(page);
       await expect(page).toHaveURL(/\/about$/);
-      expect(pageErrors).toEqual([]);
+      expect(realErrors(pageErrors)).toEqual([]);
     });
 
     test("Home in the nav is a step back, not a new entry", async ({ page }) => {

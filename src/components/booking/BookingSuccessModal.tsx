@@ -31,7 +31,7 @@ export function BookingSuccessModal({
       open={bookingSuccess !== null}
       onClose={onClose}
       title="Session confirmed"
-      description="A confirmation email is on its way to your inbox."
+      description="Booked. You'll find it in My sessions, and we'll email the details."
       size="sm"
       footer={
         <div className="flex flex-col gap-2">

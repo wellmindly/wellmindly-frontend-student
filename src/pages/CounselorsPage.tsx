@@ -1,13 +1,14 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { LandingHeader } from "../components/landing/LandingHeader";
 import { LandingFooter } from "../components/landing/LandingFooter";
 import { useNavigate } from "react-router-dom";
 import api, { apiErrorMessage } from "../services/api";
-import { UserPlus, Award, Heart, Send, Check, AlertTriangle } from "lucide-react";
+import { CalendarClock, Heart, NotebookPen, Send, Check, AlertTriangle } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Input, Textarea } from "../components/ui/Field";
 import { usePageMeta, PAGE_META } from "../lib/pageMeta";
+import { scrollToElement } from "../lib/a11y";
 
 export function CounselorsPage() {
   usePageMeta(PAGE_META.counselors);
@@ -25,6 +26,16 @@ export function CounselorsPage() {
     message: "",
   });
   const [loading, setLoading] = useState(false);
+  // The message sits above the form, so after a submit from the bottom of the
+  // form (most of a phone screen away) it is brought into view and focused.
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (status.type !== "success") return;
+    const box = resultRef.current;
+    scrollToElement(box, { block: "center" });
+    box?.focus({ preventScroll: true });
+  }, [status]);
 
   const handleCrisisClick = () => {
     navigate("/crisis");
@@ -65,21 +76,23 @@ export function CounselorsPage() {
     }
   };
 
+  // Only what the counselor portal does today: profile and expertise areas,
+  // availability, sessions by video link, session notes.
   const columns = [
     {
-      icon: <Award className="w-8 h-8 text-teal" />,
-      title: "Earn Extra Income",
-      description: "Supplement your income with flexible hours. Set your own availability and get compensated per completed consultation or peer supervision hours.",
+      icon: <CalendarClock className="w-8 h-8 text-teal" aria-hidden="true" />,
+      title: "Set your own availability",
+      description: "Choose the hours you offer and block out the dates you're away. Students book only the times you've opened.",
     },
     {
-      icon: <Heart className="w-8 h-8 text-rose" />,
-      title: "Support Student Success",
-      description: "Help students navigate everyday academic pressure and emotional load. Provide thoughtful feedback and preventive guidance early on.",
+      icon: <Heart className="w-8 h-8 text-rose" aria-hidden="true" />,
+      title: "One-to-one sessions",
+      description: "Meet university students by video link for everyday academic pressure and emotional load. The link for each session is set up for you.",
     },
     {
-      icon: <UserPlus className="w-8 h-8 text-plum" />,
-      title: "Collaborative Community",
-      description: "Connect with our panel of wellbeing counselors. Gain access to modern training, toolkits, and case peer reviews.",
+      icon: <NotebookPen className="w-8 h-8 text-plum" aria-hidden="true" />,
+      title: "Your counselor portal",
+      description: "Keep your profile and expertise areas up to date, see your upcoming sessions, and write session notes after each one.",
     },
   ];
 
@@ -111,7 +124,7 @@ export function CounselorsPage() {
               transition={{ delay: 0.1 }}
               className="text-base text-plum-100 max-w-2xl mx-auto leading-relaxed"
             >
-              Deliver non-diagnostic support, review student assessments, and provide guidance to a growing community of university students looking for clarity.
+              Offer non-diagnostic, one-to-one sessions by video link to university students looking for clarity.
             </motion.p>
           </div>
         </section>
@@ -119,8 +132,8 @@ export function CounselorsPage() {
         {/* Rationale Grid */}
         <section className="py-16 px-6 max-w-6xl mx-auto w-full">
           <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-ink-900 font-display">Why Onboard With WellMindly?</h2>
-            <p className="text-sm text-ink-soft mt-2">Maximize your impact while maintaining control over your schedule.</p>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-ink-900 font-display">What you get</h2>
+            <p className="text-sm text-ink-soft mt-2">You stay in control of your schedule.</p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -158,20 +171,20 @@ export function CounselorsPage() {
                 <div>
                   <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
                     <span className="w-5 h-5 bg-teal/10 text-teal-700 rounded-full flex items-center justify-center text-xs">2</span>
-                    Digital Care Training
+                    Set up your profile
                   </h3>
                   <p className="text-xs text-ink-soft mt-1 leading-relaxed pl-7">
-                    Complete our 2-hour onboarding course on non-diagnostic student self-reflection tools, privacy gating protocols, and emergency escalation workflows.
+                    Once you're approved, we email you a link to set up your counselor profile: your photo, credentials, bio and expertise areas.
                   </p>
                 </div>
 
                 <div>
                   <h3 className="text-sm font-bold text-ink-900 flex items-center gap-2">
                     <span className="w-5 h-5 bg-teal/10 text-teal-700 rounded-full flex items-center justify-center text-xs">3</span>
-                    Earn and Support
+                    Open times and meet students
                   </h3>
                   <p className="text-xs text-ink-soft mt-1 leading-relaxed pl-7">
-                    Log into our counselor dashboard, claim student reflection consultation tickets, and conduct private chat reviews. Earn steady payouts processed twice a month.
+                    Set your availability in the counselor portal. Students book the times you offer, each session runs by video link, and you write your session notes in the portal afterwards.
                   </p>
                 </div>
               </div>
@@ -187,7 +200,7 @@ export function CounselorsPage() {
                 </p>
 
                 {status.type && (
-                  <div className={`p-4 rounded-xl text-xs font-semibold flex items-start gap-3 border ${
+                  <div ref={resultRef} tabIndex={-1} className={`outline-none focus-visible:ring-2 focus-visible:ring-sage-500 p-4 rounded-xl text-xs font-semibold flex items-start gap-3 border ${
                     status.type === "success" 
                       ? "bg-sage-50 text-sage-800 border-sage-200" 
                       : "bg-coral-50 text-coral-900 border-coral-200"

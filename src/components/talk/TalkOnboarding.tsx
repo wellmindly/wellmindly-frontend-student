@@ -59,7 +59,7 @@ export function TalkOnboardingScreen({
         <li className="flex gap-2.5">
           <Dot />
           <span>
-            <strong className="font-semibold text-ink-900">Keep it kind.</strong> Strong language is blocked. Reported notes come down while we look.
+            <strong className="font-semibold text-ink-900">Keep it kind.</strong> Strong language is blocked. A note you report is hidden for you while a moderator looks at it.
           </span>
         </li>
       </ul>
@@ -80,7 +80,7 @@ export function TalkOnboardingScreen({
           </div>
           <div>
             <h3 className="font-semibold text-ink-900">How we keep it kind</h3>
-            <p className="mt-0.5">Strong language is blocked before a note posts. If someone reports a note it disappears from the board straight away, while our team looks at it.</p>
+            <p className="mt-0.5">Strong language is blocked before a note posts. If you report a note, it is hidden for you straight away while a moderator looks at it.</p>
           </div>
         </div>
       </details>
