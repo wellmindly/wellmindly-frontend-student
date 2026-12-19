@@ -1,0 +1,6 @@
+<en-US>
+- Smoother navigation: the back button takes you Home from any tab, and steps back inside a quiz or a Talk room first.
+- Android: a light launch screen, the keyboard no longer covers what you type, and a notice when you go offline.
+- Counselor cards show their areas of expertise.
+- Larger tap targets on the crisis page and sign-in screens.
+</en-US>

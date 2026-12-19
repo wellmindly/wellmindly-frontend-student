@@ -1,7 +1,7 @@
 # Android release (owner's laptop)
 
 Release signing and Play uploads happen on the owner's laptop only. Nothing in this
-repo or in CI holds the keystore. Current version: versionCode 12, versionName 1.0.11,
+repo or in CI holds the keystore. Current version: versionCode 13, versionName 1.0.12,
 applicationId `com.wellmindly.app`.
 
 ## Needs
@@ -75,7 +75,7 @@ usually a missing keep rule in `android/app/proguard-rules.pro`.
 1. Bump `versionCode` (and `versionName` if the version changes) in `android/app/build.gradle`. Each upload needs a higher versionCode than any before it.
 2. Play Console > the app > Testing > Internal testing > Create new release.
 3. Upload `app-release.aab`. If asked, upload `mapping.txt` (deobfuscation file).
-4. Release notes, then Save, Review release, Start rollout to internal testing.
+4. Release notes: paste the `<en-US>` block from `docs/release-notes/<versionName>.txt` (Play "What's new", 500 characters max per language), then Save, Review release, Start rollout to internal testing.
 5. Add testers (an email list) under the Testers tab and open the opt-in link on a device.
 6. Check Pre-launch report and Android vitals before promoting to production.
 
