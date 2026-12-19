@@ -8,7 +8,17 @@ applicationId `com.wellmindly.app`.
 - Node 22, JDK 21, Android SDK (Android Studio installs both SDK and a JDK).
 - The upload keystore (`.jks`) and its passwords.
 - Build variables in a local `.env.production.local` (git-ignored, never commit):
-  `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`.
+  `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`. Two rules, enforced by the release build
+  (`android/app/release-bundle-check.gradle`; debug builds are not checked):
+  - `VITE_GOOGLE_CLIENT_ID` must be the production web client ID. If it is unset,
+    the app falls back to a bundled demo ID, and `bundleRelease` / `assembleRelease`
+    stop with "uses the demo Google client ID".
+  - `VITE_GA_MEASUREMENT_ID` must **not** be set. The Android build ships without
+    Google Analytics, as the Play Data safety form says
+    (`docs/legal/play-data-safety.md`); a release with a GA ID baked in stops with
+    "has a Google Analytics measurement ID".
+  After changing a variable, run `npm run build` and `npx cap sync android` again:
+  the check reads the web app copied into `android/app/src/main/assets/public`.
 - A device or emulator with USB debugging, and `adb` on the PATH.
 
 ## 1. Signing config (once)
