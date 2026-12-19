@@ -107,7 +107,7 @@ export function UniversityOnboardingForm() {
             required
             value={formData.email}
             onChange={handleInputChange}
-            placeholder="henderson@wellmindly.com"
+            placeholder="name@university.edu"
             className="text-base"
           />
 
