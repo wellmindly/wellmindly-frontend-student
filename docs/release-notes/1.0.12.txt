@@ -3,4 +3,5 @@
 - Android: a light launch screen, the keyboard no longer covers what you type, and a notice when you go offline.
 - Counselor cards show their areas of expertise.
 - Larger tap targets on the crisis page and sign-in screens.
+- Clearer booking and session details, with full counselor names and a support contact for late cancellations.
 </en-US>
