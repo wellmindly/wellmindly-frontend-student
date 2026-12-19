@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, expectSheetAtRest } from "./fixtures";
 
 /* ============================================================================
    Crisis safety. If any of these break, a student in distress can lose the way
@@ -338,7 +338,11 @@ test.describe("Talk (TalkMindly)", () => {
   test("a 400 with isCrisis leaves the support action clickable", async ({ page, api }) => {
     api.json("POST", "/talk/rooms/room-1/notes", { error: "x", isCrisis: true, reason: "CI crisis reason text." }, 400);
     await writeNote(page);
-    await page.getByRole("dialog", { name: "Before you go back" }).getByRole("button", { name: "See who you can talk to now" }).click({ timeout: 3000 });
+    const dialog = page.getByRole("dialog", { name: "Before you go back" });
+    // Clickable once it has finished appearing (on a loaded runner the spring
+    // can hold its first frame for seconds); the click itself still gets 3 s.
+    await expectSheetAtRest(dialog);
+    await dialog.getByRole("button", { name: "See who you can talk to now" }).click({ timeout: 3000 });
     await expect(page).toHaveURL(/\/crisis$/);
   });
 

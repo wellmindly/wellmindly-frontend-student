@@ -41,7 +41,13 @@ for (const vp of VIEWPORTS) {
       patches = [];
       page.on("response", (r) => {
         if (new URL(r.url()).hostname === "localhost") return;
-        networkHits.push(r.serverAddr().then((addr) => (addr ? r.url() : null)));
+        // A response that lands while the page closes (after afterEach has read
+        // the list) can no longer report its address; serverAddr() then rejects
+        // and, unhandled, failed the test. Every non-preview request has already
+        // gone through the fixture's route (fulfilled or aborted), so it never
+        // reached a real server; the check on the responses read in afterEach,
+        // while the page is open, is unchanged.
+        networkHits.push(r.serverAddr().then((addr) => (addr ? r.url() : null), () => null));
       });
       api.json("GET", "/notifications/preferences", { preferences: PREFS });
       await signIn();

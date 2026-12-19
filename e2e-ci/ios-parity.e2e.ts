@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, expectSheetAtRest } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 /* ============================================================================
@@ -131,6 +131,8 @@ test.describe("iPhone 15 portrait, notch and home indicator", () => {
     await expect(page.locator('[aria-label^="Question 2 of"]')).toBeVisible();
     await page.getByRole("button", { name: "Close test" }).click();
     await expect(page.getByRole("dialog")).toContainText("Leave this quiz?");
+    // Measure the sheet where it rests, not mid-slide.
+    await expectSheetAtRest(page.getByRole("dialog"));
     expect(await unsafe(page, PORTRAIT)).toEqual([]);
     await page.getByRole("button", { name: "Leave" }).click();
 
