@@ -2,9 +2,10 @@ import { clearChat } from "../writemindly/chatStore";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, ClipboardList, LogOut, Trash2 } from "lucide-react";
+import { ChevronRight, ClipboardList, LogOut, Mail, Trash2 } from "lucide-react";
 import { Avatar, useToast } from "../ui";
 import { cn } from "../../lib/cn";
+import { SUPPORT_EMAIL } from "../../lib/support";
 import { AI_CONSENT_KEY } from "../writemindly/types";
 import { getConsent, hasAnalyticsConsent, openConsentPreferences, subscribeConsent } from "../../lib/analytics";
 import { useDashboardAccount } from "./AccountContext";
@@ -130,6 +131,14 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
           <span className="flex-1 font-semibold text-ink-900">Helplines</span>
           <ChevronRight className="h-5 w-5 shrink-0 text-ink-300" aria-hidden="true" />
         </Link>
+        {/* Opens the mail app (on Android and iOS too: the WebView hands mailto: to the system). */}
+        <a href={`mailto:${SUPPORT_EMAIL}`} className={cn(rowBase, "hover:bg-paper")}>
+          <Mail className="h-5 w-5 shrink-0 text-ink-400" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-ink-900">Contact support</span>
+            <span className="block break-words text-xs text-ink-500">{SUPPORT_EMAIL}</span>
+          </span>
+        </a>
       </Group>
 
       <Group title="About">

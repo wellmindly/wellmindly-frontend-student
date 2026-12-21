@@ -5,6 +5,7 @@ import { formatClock, formatWhen, zoneLabel } from "./time";
 import { saveSessionToCalendar } from "./calendar";
 import { JOIN_OPENS_MINUTES, canJoinSession, inJoinWindow, isCancelledSession, safeMeetingUrl } from "./upcoming";
 import type { BookedSession } from "./types";
+import { SUPPORT_EMAIL } from "../../lib/support";
 
 export interface MySessionsListProps {
   loadingMySessions: boolean;
@@ -19,8 +20,6 @@ export interface MySessionsListProps {
 }
 
 const MIN = 60 * 1000;
-/** The support inbox the Contact page and legal pages list. */
-const SUPPORT_EMAIL = "Info@wellmindly.com";
 
 /* ============================================================================
    MySessionsList

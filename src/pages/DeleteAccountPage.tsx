@@ -147,7 +147,7 @@ export function DeleteAccountPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="e.g. alice@wellmindly.com"
+                      placeholder="you@yourcollege.edu"
                       className="w-full pl-10 pr-4 py-2.5 bg-paper rounded-xl border border-ink-200 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent transition-all"
                     />
                   </div>
