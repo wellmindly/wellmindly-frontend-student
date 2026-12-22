@@ -1,7 +1,11 @@
-/* Optional year of study and faculty (owner decision, 22 Dec 2026).
-   Values are the backend's (wellmindly-backend src/lib/studyDetails.ts,
-   PATCH /api/students/me/study-details). Universities only ever see totals
-   for groups of 10 or more students. */
+/* Optional year of study (owner decision, 22 Dec 2026). Values are the
+   backend's (wellmindly-backend src/lib/studyDetails.ts, PATCH
+   /api/students/me/study-details). Universities only ever see totals for
+   groups of 10 or more students.
+   Year only, no faculty: a privacy review found that comparing a year view
+   with a faculty view can single out small groups, so universities see
+   figures by year only and the app does not ask for faculty (data
+   minimisation). The backend still accepts faculty; the app never sends it. */
 import { safeLocal, safeSession } from "./safeStorage";
 
 export const YEAR_OPTIONS = [
@@ -13,31 +17,16 @@ export const YEAR_OPTIONS = [
   { value: "PREFER_NOT", label: "Prefer not to say" },
 ] as const;
 
-export const FACULTY_OPTIONS = [
-  { value: "ARTS_HUMANITIES", label: "Arts and humanities" },
-  { value: "BUSINESS", label: "Business" },
-  { value: "ENGINEERING_TECH", label: "Engineering and technology" },
-  { value: "HEALTH_MEDICINE", label: "Health and medicine" },
-  { value: "LAW", label: "Law" },
-  { value: "SCIENCES", label: "Sciences" },
-  { value: "SOCIAL_SCIENCES", label: "Social sciences" },
-  { value: "OTHER", label: "Other" },
-  { value: "PREFER_NOT", label: "Prefer not to say" },
-] as const;
-
 export type YearOfStudy = (typeof YEAR_OPTIONS)[number]["value"];
-export type Faculty = (typeof FACULTY_OPTIONS)[number]["value"];
 
 export interface StudyDetails {
   yearOfStudy: YearOfStudy | null;
-  faculty: Faculty | null;
 }
 
 export const STUDY_DETAILS_COPY = {
   title: "A bit about your studies",
   body: "Optional. Your university only ever sees totals for groups of 10 or more students, never anything about you.",
   yearLabel: "Year of study",
-  facultyLabel: "Faculty",
   save: "Save",
   skip: "Skip for now",
 } as const;
@@ -47,7 +36,6 @@ export const STUDY_DETAILS_PATH = "/students/me/study-details";
 export const STUDY_DETAILS_ROUTE = "/welcome/studies";
 
 const isYear = (v: unknown): v is YearOfStudy => YEAR_OPTIONS.some((o) => o.value === v);
-const isFaculty = (v: unknown): v is Faculty => FACULTY_OPTIONS.some((o) => o.value === v);
 
 /**
  * The study details in a `GET /auth/me` user, or null when the backend is
@@ -57,11 +45,8 @@ const isFaculty = (v: unknown): v is Faculty => FACULTY_OPTIONS.some((o) => o.va
 export function readStudyDetails(user: unknown): StudyDetails | null {
   if (!user || typeof user !== "object") return null;
   const u = user as Record<string, unknown>;
-  if (!("yearOfStudy" in u) || !("faculty" in u)) return null;
-  return {
-    yearOfStudy: isYear(u.yearOfStudy) ? u.yearOfStudy : null,
-    faculty: isFaculty(u.faculty) ? u.faculty : null,
-  };
+  if (!("yearOfStudy" in u)) return null;
+  return { yearOfStudy: isYear(u.yearOfStudy) ? u.yearOfStudy : null };
 }
 
 /* Set by an email sign-up; the dashboard, once it opens, takes it and shows the

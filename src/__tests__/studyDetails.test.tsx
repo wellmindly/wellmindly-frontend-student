@@ -12,17 +12,18 @@ import api from "../services/api";
 import { ToastProvider } from "../components/ui";
 import { StudyDetailsPage } from "../pages/StudyDetailsPage";
 import { StudyDetailsSettings, STUDY_DETAILS_SAVED } from "../components/study/StudyDetailsSettings";
-import { FACULTY_OPTIONS, YEAR_OPTIONS, readStudyDetails } from "../lib/studyDetails";
+import { YEAR_OPTIONS, readStudyDetails } from "../lib/studyDetails";
 
-/* Owner decision, 22 Dec 2026: an optional year and faculty question after
-   sign-up (once, skippable) and in Profile. Backend: PATCH
+/* Owner decision, 22 Dec 2026: an optional year-of-study question after
+   sign-up (once, skippable) and in Profile. Year only: faculty is neither
+   asked nor sent (privacy review, data minimisation). Backend: PATCH
    /api/students/me/study-details, and the values on GET /auth/me. */
 
 const get = api.get as unknown as ReturnType<typeof vi.fn>;
 const patch = api.patch as unknown as ReturnType<typeof vi.fn>;
 
 const me = (extra: Record<string, unknown>) => Promise.resolve({ data: { user: { id: "u1", role: "STUDENT", ...extra } } });
-const NEW_BACKEND = { yearOfStudy: null, faculty: null };
+const NEW_BACKEND = { yearOfStudy: null, faculty: null }; // the backend still returns faculty
 
 function Where() {
   const l = useLocation();
@@ -48,20 +49,15 @@ beforeEach(() => {
 describe("readStudyDetails", () => {
   it("is null for an older backend (no keys), and reads known values only", () => {
     expect(readStudyDetails({ id: "u1" })).toBeNull();
-    expect(readStudyDetails({ yearOfStudy: null, faculty: null })).toEqual({ yearOfStudy: null, faculty: null });
-    expect(readStudyDetails({ yearOfStudy: "THIRD", faculty: "NOPE" })).toEqual({ yearOfStudy: "THIRD", faculty: null });
+    expect(readStudyDetails({ yearOfStudy: null, faculty: null })).toEqual({ yearOfStudy: null });
+    expect(readStudyDetails({ yearOfStudy: "THIRD", faculty: "LAW" })).toEqual({ yearOfStudy: "THIRD" }); // faculty is not kept
+    expect(readStudyDetails({ yearOfStudy: "NOPE" })).toEqual({ yearOfStudy: null });
   });
 
   it("uses the backend's values and the agreed labels", () => {
     expect(YEAR_OPTIONS.map((o) => [o.value, o.label])).toEqual([
       ["FIRST", "1st year"], ["SECOND", "2nd year"], ["THIRD", "3rd year"],
       ["FOURTH_PLUS", "4th year or above"], ["POSTGRADUATE", "Postgraduate"], ["PREFER_NOT", "Prefer not to say"],
-    ]);
-    expect(FACULTY_OPTIONS.map((o) => [o.value, o.label])).toEqual([
-      ["ARTS_HUMANITIES", "Arts and humanities"], ["BUSINESS", "Business"],
-      ["ENGINEERING_TECH", "Engineering and technology"], ["HEALTH_MEDICINE", "Health and medicine"],
-      ["LAW", "Law"], ["SCIENCES", "Sciences"], ["SOCIAL_SCIENCES", "Social sciences"],
-      ["OTHER", "Other"], ["PREFER_NOT", "Prefer not to say"],
     ]);
   });
 });
@@ -73,7 +69,9 @@ describe("After sign-up: A bit about your studies", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "A bit about your studies" })).toBeInTheDocument();
     expect(screen.getByText("Optional. Your university only ever sees totals for groups of 10 or more students, never anything about you.")).toBeInTheDocument();
     expect(screen.getByLabelText("Year of study")).toBeInTheDocument();
-    expect(screen.getByLabelText("Faculty")).toBeInTheDocument();
+    // Year of study is the only question.
+    expect(screen.queryByLabelText("Faculty")).toBeNull();
+    expect(screen.getAllByRole("combobox")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled(); // nothing chosen yet
     expect(screen.getByRole("button", { name: "Skip for now" })).toBeEnabled();
   });
@@ -86,7 +84,7 @@ describe("After sign-up: A bit about your studies", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
-  it("Save sends only the answers given, then continues", async () => {
+  it("Save sends the year only (never faculty), then continues", async () => {
     get.mockReturnValue(me(NEW_BACKEND));
     patch.mockResolvedValue({ data: { yearOfStudy: "SECOND", faculty: null } });
     renderPage();
@@ -100,7 +98,7 @@ describe("After sign-up: A bit about your studies", () => {
     get.mockReturnValue(me(NEW_BACKEND));
     patch.mockRejectedValue({ response: { status: 400, data: { error: "Choose one of the listed options, or clear the answer." } } });
     renderPage();
-    fireEvent.change(await screen.findByLabelText("Faculty"), { target: { value: "LAW" } });
+    fireEvent.change(await screen.findByLabelText("Year of study"), { target: { value: "FIRST" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Choose one of the listed options, or clear the answer.");
     expect(screen.queryByTestId("where")).toBeNull();
@@ -110,14 +108,14 @@ describe("After sign-up: A bit about your studies", () => {
     get.mockReturnValue(me(NEW_BACKEND));
     patch.mockRejectedValue({ response: { status: 404, data: {} } });
     renderPage();
-    fireEvent.change(await screen.findByLabelText("Faculty"), { target: { value: "LAW" } });
+    fireEvent.change(await screen.findByLabelText("Year of study"), { target: { value: "FIRST" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByTestId("where")).toHaveTextContent("/dashboard?tab=checkin");
   });
 
   it.each([
     ["an older backend (no keys on /auth/me)", () => me({})],
-    ["a student who already answered", () => me({ yearOfStudy: "FIRST", faculty: null })],
+    ["a student who already gave a year", () => me({ yearOfStudy: "FIRST", faculty: null })],
     ["/auth/me failing", () => Promise.reject(new Error("offline"))],
   ])("is skipped for %s", async (_label, answer) => {
     get.mockImplementation(answer);
@@ -159,18 +157,18 @@ describe("Profile: Your studies", () => {
     expect(within(container).queryByText("Your studies")).toBeNull();
   });
 
-  it("shows the saved answers; changing one and Save sends both (null clears)", async () => {
+  it("shows the saved year; clearing it and Save sends null (and no faculty)", async () => {
     get.mockReturnValue(me({ yearOfStudy: "THIRD", faculty: "LAW" }));
-    patch.mockResolvedValue({ data: { yearOfStudy: "THIRD", faculty: null } });
+    patch.mockResolvedValue({ data: { yearOfStudy: null, faculty: "LAW" } });
     renderSettings();
     expect(await screen.findByText("Your studies")).toBeInTheDocument();
     expect(screen.getByLabelText("Year of study")).toHaveValue("THIRD");
-    expect(screen.getByLabelText("Faculty")).toHaveValue("LAW");
+    expect(screen.queryByLabelText("Faculty")).toBeNull();
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("Faculty"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Year of study"), { target: { value: "" } });
     fireEvent.click(save);
-    await waitFor(() => expect(patch).toHaveBeenCalledWith("/students/me/study-details", { yearOfStudy: "THIRD", faculty: null }));
+    await waitFor(() => expect(patch).toHaveBeenCalledWith("/students/me/study-details", { yearOfStudy: null }));
     expect(await screen.findByText(STUDY_DETAILS_SAVED)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
   });

@@ -8,7 +8,7 @@ import { STUDY_DETAILS_COPY as COPY, STUDY_DETAILS_PATH, readStudyDetails, type 
 export const STUDY_DETAILS_SAVED = "Saved.";
 
 /**
- * Profile > Your studies: the same two optional questions as after sign-up.
+ * Profile > Your studies: the same optional question as after sign-up.
  * Not shown at all while it can't work: the backend is older than the feature
  * (no keys on /auth/me, or a 404 from the save) or /auth/me can't be loaded.
  * Choosing "Choose…" again clears an answer.
@@ -46,7 +46,7 @@ export function StudyDetailsSettings() {
 
   if (hidden || !value || !saved) return null;
 
-  const changed = value.yearOfStudy !== saved.yearOfStudy || value.faculty !== saved.faculty;
+  const changed = value.yearOfStudy !== saved.yearOfStudy;
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -54,8 +54,8 @@ export function StudyDetailsSettings() {
     setSaving(true);
     setError(null);
     try {
-      // Both fields: null clears an answer the student took back.
-      const res = await api.patch(STUDY_DETAILS_PATH, { yearOfStudy: value.yearOfStudy, faculty: value.faculty });
+      // Year only (faculty is never sent); null clears an answer the student took back.
+      const res = await api.patch(STUDY_DETAILS_PATH, { yearOfStudy: value.yearOfStudy });
       const next = readStudyDetails(res.data) ?? value;
       setSaved(next);
       setValue(next);

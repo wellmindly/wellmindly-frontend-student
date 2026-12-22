@@ -16,7 +16,7 @@ import {
   type StudyDetails,
 } from "../lib/studyDetails";
 
-const EMPTY: StudyDetails = { yearOfStudy: null, faculty: null };
+const EMPTY: StudyDetails = { yearOfStudy: null };
 
 /**
  * The one optional screen after sign-up. Shown at most once on this device;
@@ -53,7 +53,7 @@ export function StudyDetailsPage() {
       } catch {
         // Offline or a server error: go on rather than hold the student here.
       }
-      if (!current || current.yearOfStudy || current.faculty) {
+      if (!current || current.yearOfStudy) {
         leave();
         return;
       }
@@ -62,7 +62,7 @@ export function StudyDetailsPage() {
     })();
   }, [leave]);
 
-  const chosen = Boolean(value.yearOfStudy || value.faculty);
+  const chosen = Boolean(value.yearOfStudy);
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
@@ -73,10 +73,8 @@ export function StudyDetailsPage() {
     setSaving(true);
     setError(null);
     try {
-      // Only the answers given: an unanswered question stays not given.
-      const body: Partial<StudyDetails> = {};
-      if (value.yearOfStudy) body.yearOfStudy = value.yearOfStudy;
-      if (value.faculty) body.faculty = value.faculty;
+      // Year only; faculty is never sent.
+      const body = { yearOfStudy: value.yearOfStudy };
       await api.patch(STUDY_DETAILS_PATH, body);
       leave();
     } catch (err) {

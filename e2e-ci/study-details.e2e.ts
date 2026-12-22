@@ -51,15 +51,15 @@ for (const vp of [{ width: 375, height: 812 }, { width: 1440, height: 900 }]) {
         expect(box.height).toBeGreaterThanOrEqual(44);
       }
       await page.getByLabel("Year of study").selectOption({ label: "2nd year" });
-      await page.getByLabel("Faculty").selectOption({ label: "Engineering and technology" });
+      await expect(page.getByLabel("Faculty")).toHaveCount(0); // year only
       await page.getByRole("button", { name: "Save" }).click();
       await expect(page).toHaveURL(/\/dashboard$/);
-      expect(patched).toEqual([{ yearOfStudy: "SECOND", faculty: "ENGINEERING_TECH" }]);
+      expect(patched).toEqual([{ yearOfStudy: "SECOND" }]);
 
       await page.goto("/dashboard?tab=profile");
       await expect(page.getByRole("heading", { name: "Your studies" })).toBeVisible();
       await expect(page.getByLabel("Year of study")).toHaveValue("SECOND");
-      await expect(page.getByLabel("Faculty")).toHaveValue("ENGINEERING_TECH");
+      await expect(page.getByLabel("Faculty")).toHaveCount(0);
       expect(pageErrors).toEqual([]);
     });
 
