@@ -110,6 +110,8 @@ export function TalkAlertDialog({
     const title =
       customAlert.type === "confirm-report"
         ? "Report this note?"
+        : customAlert.type === "confirm-report-reply"
+        ? "Report this reply?"
         : customAlert.type === "confirm-delete"
         ? "Delete your note?"
         : customAlert.type === "confirm-delete-reply"
@@ -117,7 +119,7 @@ export function TalkAlertDialog({
         : "Confirm action";
 
     const confirmLabel =
-      customAlert.type === "confirm-report" ? "Report it" : "Delete it";
+      customAlert.type === "confirm-report" || customAlert.type === "confirm-report-reply" ? "Report it" : "Delete it";
 
     return (
       <ConfirmSheet

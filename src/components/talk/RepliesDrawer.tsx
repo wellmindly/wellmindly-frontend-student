@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { Trash2, AlertCircle, Send } from "lucide-react";
+import { Trash2, AlertCircle, Flag, Send } from "lucide-react";
 import { IconButton, Input, Sheet } from "../ui";
 import type { TalkNote, TalkProfile } from "./types";
 import { getAvatarEmoji } from "./types";
@@ -17,6 +17,8 @@ interface RepliesDrawerProps {
   profile: TalkProfile | null;
   onPostReply: (e: React.FormEvent) => void;
   onRequestDeleteReply: (replyId: string) => void;
+  /** Report someone else's reply (confirm first, as for notes). */
+  onRequestReportReply: (replyId: string) => void;
 }
 
 export function RepliesDrawer({
@@ -29,6 +31,7 @@ export function RepliesDrawer({
   profile,
   onPostReply,
   onRequestDeleteReply,
+  onRequestReportReply,
 }: RepliesDrawerProps) {
   const formId = useId();
 
@@ -156,6 +159,18 @@ export function RepliesDrawer({
                           className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-400 hover:text-coral-600 rounded-lg hover:bg-ink-100 transition-all duration-200 border-none bg-transparent cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      {/* Every reply someone else wrote can be reported, like a note.
+                          Your own has Delete instead; a flagged one is already with the team. */}
+                      {!reply.isMine && !isReplyFlagged && (
+                        <button
+                          type="button"
+                          aria-label="Report this reply"
+                          onClick={() => onRequestReportReply(reply.id)}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-400 hover:text-gold-600 rounded-lg hover:bg-ink-100 transition-all duration-200 border-none bg-transparent cursor-pointer"
+                        >
+                          <Flag className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       )}
                     </div>

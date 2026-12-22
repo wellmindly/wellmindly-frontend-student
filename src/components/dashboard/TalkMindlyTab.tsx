@@ -48,6 +48,8 @@ function toggleReaction(note: TalkNote, type: string): TalkNote {
 
 /** Shown once a report is accepted and the server has hidden the note for the reporter. */
 export const REPORTED_NOTE_HIDDEN = "Thanks. We've hidden this note for you while a moderator looks at it.";
+/** The same, for a reply. */
+export const REPORTED_REPLY_HIDDEN = "Thanks. We've hidden this reply for you while a moderator looks at it.";
 
 export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const toaster = useOptionalToast();
@@ -119,7 +121,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [crisisAlertMessage, setCrisisAlertMessage] = useState("");
   const [customAlert, setCustomAlert] = useState<{
     show: boolean;
-    type: "confirm-delete" | "confirm-delete-reply" | "confirm-report" | "error" | "info" | "session-ended";
+    type: "confirm-delete" | "confirm-delete-reply" | "confirm-report" | "confirm-report-reply" | "error" | "info" | "session-ended";
     targetId?: string;
     message: string;
   }>({ show: false, type: "info", message: "" });
@@ -593,6 +595,23 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
     }
   };
 
+  const executeReportReply = async (replyId: string) => {
+    try {
+      const res = await api.post(`/talk/replies/${encodeURIComponent(replyId)}/report`);
+      // The server hides a reported reply (for everyone, pending review). Only
+      // then does it leave the thread and the student hear that it worked.
+      if (res?.data?.hiddenForYou === true) {
+        const drop = (n: TalkNote) => ({ ...n, replies: n.replies.filter((r) => r.id !== replyId) });
+        setSelectedNote((prev) => (prev ? drop(prev) : prev));
+        setNotes((prev) => prev.map((n) => (n.replies.some((r) => r.id === replyId) ? drop(n) : n)));
+        toaster?.toast(REPORTED_REPLY_HIDDEN, { tone: "success" });
+      }
+    } catch (err) {
+      console.error("Failed to report reply:", err);
+      showActionError(err, "We couldn't send that report. Please try again.");
+    }
+  };
+
   const executeDeleteNote = async (noteId: string) => {
     try {
       await api.delete(`/talk/notes/${noteId}`);
@@ -776,6 +795,14 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
             message: "Are you sure you want to permanently delete this reply?",
           })
         }
+        onRequestReportReply={(replyId) =>
+          setCustomAlert({
+            show: true,
+            type: "confirm-report-reply",
+            targetId: replyId,
+            message: "Report this peer reply for safety or toxicity review?",
+          })
+        }
       />
 
       <CrisisModal
@@ -796,6 +823,8 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
             executeDeleteNote(targetId);
           } else if (customAlert.type === "confirm-delete-reply") {
             executeDeleteReply(targetId);
+          } else if (customAlert.type === "confirm-report-reply") {
+            executeReportReply(targetId);
           }
         }}
       />
