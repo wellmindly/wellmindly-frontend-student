@@ -15,7 +15,6 @@ export function CookieConsentBanner() {
   const [showBanner, setShowBanner] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
-  const [marketingEnabled, setMarketingEnabled] = useState(false);
 
   const modalRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -75,7 +74,6 @@ export function CookieConsentBanner() {
     if (existing) {
       setConsent(existing);
       setAnalyticsEnabled(existing.categories.analytics);
-      setMarketingEnabled(existing.categories.marketing || false);
       setShowBanner(false);
     } else {
       setShowBanner(true);
@@ -85,10 +83,8 @@ export function CookieConsentBanner() {
       const current = getConsent();
       if (current) {
         setAnalyticsEnabled(current.categories.analytics);
-        setMarketingEnabled(current.categories.marketing || false);
       } else {
         setAnalyticsEnabled(false);
-        setMarketingEnabled(false);
       }
       setShowModal(true);
     };
@@ -135,10 +131,10 @@ export function CookieConsentBanner() {
   };
 
   const handleSavePreferences = () => {
-    const rec = saveConsent('customized', {
-      analytics: analyticsEnabled,
-      marketing: marketingEnabled,
-    });
+    // There is no marketing choice to make: WellMindly runs no ads or
+    // remarketing. The stored record keeps its `marketing` field (always false
+    // from here) so older records and readers stay valid.
+    const rec = saveConsent('customized', { analytics: analyticsEnabled, marketing: false });
     setConsent(rec);
     setShowBanner(false);
     setShowModal(false);
@@ -268,27 +264,6 @@ export function CookieConsentBanner() {
                 </div>
                 <div className="mt-2 text-2xs text-ink-500 border-t border-ink-200/60 pt-2">
                   ✓ Mood ratings dropped &bull; ✓ Zero clinical assessment data collected
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-ink-200/80 bg-ink-50/60 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="font-semibold text-ink-900">Personalization &amp; Campaign Attribution</span>
-                    <p className="mt-0.5 text-ink-600">
-                      Allows measuring acquisition campaigns and ad signals (Consent Mode v2).
-                    </p>
-                  </div>
-                  <label className="relative ml-4 inline-flex cursor-pointer items-center">
-                    <input
-                      type="checkbox"
-                      checked={marketingEnabled}
-                      onChange={(e) => setMarketingEnabled(e.target.checked)}
-                      className="sr-only peer"
-                      aria-label="Enable marketing cookies"
-                    />
-                    <div className="w-10 h-6 bg-ink-300 peer-focus:outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-plum-600 peer-focus-visible:ring-offset-2 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-card after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-ink-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-plum-600"></div>
-                  </label>
                 </div>
               </div>
             </div>
