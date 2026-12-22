@@ -1,4 +1,4 @@
-import { test as base, expect, type Page, type Route } from "@playwright/test";
+import { test as base, expect, type Locator, type Page, type Route } from "@playwright/test";
 
 /* ============================================================================
    Shared fixtures for the CI suite.
@@ -159,4 +159,26 @@ export { expect };
 export async function settle(page: Page): Promise<void> {
   await page.waitForLoadState("domcontentloaded");
   await expect(page.locator("main, [role=main]").first()).toBeVisible();
+}
+
+/**
+ * Waits until a sheet or dialog has finished its enter animation: fully opaque
+ * and at its resting place (no transform left). The sheets animate in with a
+ * JS-driven spring, so on a loaded machine (CI, WebKit) a sheet can sit at its
+ * start frame for seconds while the page is otherwise responsive. Measuring or
+ * clicking before then tests the animation, not the layout. Use it before
+ * geometry checks and before an action that has its own short timeout.
+ */
+export async function expectSheetAtRest(sheet: Locator): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        sheet.evaluate((el) => {
+          const cs = getComputedStyle(el);
+          const atRest = cs.transform === "none" || new DOMMatrixReadOnly(cs.transform).isIdentity;
+          return cs.opacity === "1" && atRest;
+        }),
+      { message: "sheet finished animating in", timeout: 15_000 },
+    )
+    .toBe(true);
 }
