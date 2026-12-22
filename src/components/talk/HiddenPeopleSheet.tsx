@@ -28,23 +28,28 @@ export function HiddenPeopleSheet({ open, onClose }: HiddenPeopleSheetProps) {
   const [actionError, setActionError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
-  const load = async () => {
+  const fetchBlocks = () =>
+    api.get("/talk/blocks").then(
+      (res) => {
+        setBlocks(Array.isArray(res.data?.blocks) ? res.data.blocks : []);
+      },
+      (err: unknown) => {
+        setLoadError(apiErrorMessage(err, "We couldn't load the people you've hidden."));
+      },
+    );
+
+  /** Retry after a failed load. */
+  const reload = () => {
     setLoadError("");
     setBlocks(null);
-    try {
-      const res = await api.get("/talk/blocks");
-      setBlocks(Array.isArray(res.data?.blocks) ? res.data.blocks : []);
-    } catch (err) {
-      setLoadError(apiErrorMessage(err, "We couldn't load the people you've hidden."));
-    }
+    void fetchBlocks();
   };
 
+  // Loaded each time the sheet opens, so a hide made in a room shows up. The
+  // parent gives each opening a new key, so the state above starts fresh and
+  // the effect only sets state once the request answers.
   useEffect(() => {
-    if (!open) return;
-    setActionError("");
-    void load();
-    // Loaded each time the sheet opens, so a hide made in a room shows up.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (open) void fetchBlocks();
   }, [open]);
 
   const unhide = async (block: TalkBlock) => {
@@ -77,7 +82,7 @@ export function HiddenPeopleSheet({ open, onClose }: HiddenPeopleSheetProps) {
         )}
 
         {loadError ? (
-          <ErrorState title="We couldn't load this list" description={loadError} onRetry={() => void load()} />
+          <ErrorState title="We couldn't load this list" description={loadError} onRetry={reload} />
         ) : blocks === null ? (
           <p role="status" className="py-6 text-center text-sm text-ink-500">
             Loading…

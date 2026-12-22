@@ -117,6 +117,17 @@ describe("Talk: hide notes from this person", () => {
     expect(await screen.findByText(HIDDEN_PERSON_TOAST)).toBeInTheDocument();
   });
 
+  it("matches on-screen posts by the clicked post's nickname, not the block's stored copy", async () => {
+    // An older block keeps the nickname from when it was made; someone else may hold it now.
+    post.mockResolvedValue({ status: 200, data: { block: block("Kind Owl") } });
+    await openRoom();
+    fireEvent.click(screen.getAllByRole("button", { name: "Hide notes from this person" })[0]); // n-fox, Calm Fox
+    await confirmHide();
+    await waitFor(() => expect(screen.queryByText("Note n-fox")).toBeNull());
+    expect(screen.queryByText("Note n-fox2")).toBeNull();
+    expect(screen.getByText("Note n-owl")).toBeInTheDocument();
+  });
+
   it("hiding the author of the open note closes the thread", async () => {
     post.mockResolvedValue({ status: 201, data: { block: block("Calm Fox") } });
     await openRoom();
@@ -162,6 +173,18 @@ describe("Talk: Hidden people", () => {
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringContaining("Calm Fox"), expect.stringContaining("Kind Owl")]);
     const unhide = within(sheet).getByRole("button", { name: "Unhide Calm Fox" });
     expect(unhide.className).toMatch(/min-h-11/);
+    expect(get).toHaveBeenCalledWith("/talk/blocks");
+  });
+
+  it("loads the list afresh each time it opens", async () => {
+    const sheet = await openList();
+    await within(sheet).findByText("Calm Fox");
+    fireEvent.click(within(sheet).getByRole("button", { name: /close/i }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Hidden people" })).toBeNull());
+    get.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Hidden people" }));
+    const again = await screen.findByRole("dialog", { name: "Hidden people" });
+    await within(again).findByText("Calm Fox");
     expect(get).toHaveBeenCalledWith("/talk/blocks");
   });
 

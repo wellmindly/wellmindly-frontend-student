@@ -13,7 +13,7 @@ import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
 import { useInnerBack } from "../../lib/innerBack";
 import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
-import { HiddenPeopleSheet, type TalkBlock } from "../talk/HiddenPeopleSheet";
+import { HiddenPeopleSheet } from "../talk/HiddenPeopleSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
 import { readDraft, writeDraft } from "../../lib/drafts";
@@ -73,6 +73,8 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [profileError, setProfileError] = useState("");
   const [nicknameSheetOpen, setNicknameSheetOpen] = useState(false);
   const [hiddenPeopleOpen, setHiddenPeopleOpen] = useState(false);
+  // A new key per opening gives the sheet fresh state (as for the nickname sheet).
+  const [hiddenPeopleKey, setHiddenPeopleKey] = useState(0);
   const [nicknameError, setNicknameError] = useState("");
   // New instance each time it opens, so the field starts from the current nickname.
   const [nicknameSheetKey, setNicknameSheetKey] = useState(0);
@@ -617,19 +619,27 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   };
 
   // Hide a person: the server resolves the post to its author (clients never
-  // get user ids) and leaves their notes and replies out of this student's feed.
-  // Nicknames are unique and kept in step on every post (backend talk.ts), so
-  // the nickname the block copied picks out all of their posts already on screen.
+  // get user ids) and leaves their notes and replies out of this student's feed
+  // from the next load. On screen, their posts are matched by the nickname the
+  // clicked post shows: nicknames are unique and kept in step on every post
+  // (backend talk.ts). Not by the block's stored nickname, which is a copy from
+  // when the block was first made and may since belong to someone else.
   const executeHideAuthor = async (target: { noteId: string } | { replyId: string }) => {
+    const hiddenNoteId = "noteId" in target ? target.noteId : null;
+    const hiddenReplyId = "replyId" in target ? target.replyId : null;
+    const pool = selectedNote ? [selectedNote, ...notes] : notes;
+    const clicked = hiddenNoteId
+      ? pool.find((n) => n.id === hiddenNoteId)
+      : pool.flatMap((n) => n.replies).find((r) => r.id === hiddenReplyId);
     try {
       const res = await api.post("/talk/blocks", target);
-      const block: TalkBlock | undefined = res?.data?.block;
-      if (!block || typeof block.nickname !== "string") return;
-      const theirs = (p: { nickname: string; isMine?: boolean }) => !p.isMine && p.nickname === block.nickname;
+      if (!res?.data?.block) return;
+      const nickname = clicked?.nickname;
+      const theirs = (p: { id: string; nickname: string; isMine?: boolean }) =>
+        p.id === hiddenNoteId || p.id === hiddenReplyId || (!!nickname && !p.isMine && p.nickname === nickname);
       const strip = (n: TalkNote) => ({ ...n, replies: n.replies.filter((r) => !theirs(r)) });
-      const hiddenNoteId = "noteId" in target ? target.noteId : null;
-      setNotes((prev) => prev.filter((n) => n.id !== hiddenNoteId && !theirs(n)).map(strip));
-      setSelectedNote((prev) => (!prev || prev.id === hiddenNoteId || theirs(prev) ? null : strip(prev)));
+      setNotes((prev) => prev.filter((n) => !theirs(n)).map(strip));
+      setSelectedNote((prev) => (!prev || theirs(prev) ? null : strip(prev)));
       toaster?.toast(HIDDEN_PERSON_TOAST, { tone: "success" });
     } catch (err) {
       console.error("Failed to hide person:", err);
@@ -726,7 +736,10 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
           setNicknameSheetKey((k) => k + 1);
           setNicknameSheetOpen(true);
         }}
-        onOpenHiddenPeople={() => setHiddenPeopleOpen(true)}
+        onOpenHiddenPeople={() => {
+          setHiddenPeopleKey((k) => k + 1);
+          setHiddenPeopleOpen(true);
+        }}
         rooms={rooms}
         loadingRooms={loadingRooms}
         roomsError={roomsError}
@@ -745,7 +758,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         error={nicknameError}
         onSave={handleChangeNickname}
       />
-      <HiddenPeopleSheet open={hiddenPeopleOpen} onClose={() => setHiddenPeopleOpen(false)} />
+      <HiddenPeopleSheet key={hiddenPeopleKey} open={hiddenPeopleOpen} onClose={() => setHiddenPeopleOpen(false)} />
       </>
     );
   }
