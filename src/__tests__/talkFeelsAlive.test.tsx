@@ -86,6 +86,7 @@ describe("note cards", () => {
         onOpenDropNote={noop}
         onRequestReportNote={noop}
         onRequestDeleteNote={noop}
+        onRequestHideAuthorOfNote={noop}
       />,
     );
 
@@ -124,6 +125,7 @@ describe("talk sheets", () => {
         onPostReply={noop}
         onRequestDeleteReply={noop}
         onRequestReportReply={noop}
+        onRequestHideAuthorOfReply={noop}
       />,
     );
     const who = screen.getByText(/Replying as/);

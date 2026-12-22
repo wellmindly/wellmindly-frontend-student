@@ -1,5 +1,5 @@
 import React, { useId } from "react";
-import { Trash2, AlertCircle, Flag, Send } from "lucide-react";
+import { Trash2, AlertCircle, Flag, Send, EyeOff } from "lucide-react";
 import { IconButton, Input, Sheet } from "../ui";
 import type { TalkNote, TalkProfile } from "./types";
 import { getAvatarEmoji } from "./types";
@@ -19,6 +19,8 @@ interface RepliesDrawerProps {
   onRequestDeleteReply: (replyId: string) => void;
   /** Report someone else's reply (confirm first, as for notes). */
   onRequestReportReply: (replyId: string) => void;
+  /** Hide everything from the author of someone else's reply (confirm first). */
+  onRequestHideAuthorOfReply: (replyId: string) => void;
 }
 
 export function RepliesDrawer({
@@ -32,6 +34,7 @@ export function RepliesDrawer({
   onPostReply,
   onRequestDeleteReply,
   onRequestReportReply,
+  onRequestHideAuthorOfReply,
 }: RepliesDrawerProps) {
   const formId = useId();
 
@@ -148,6 +151,7 @@ export function RepliesDrawer({
                           </div>
                         </div>
                       </div>
+                      <div className="flex shrink-0 gap-1">
                       {reply.isMine && (
                         <button
                           type="button"
@@ -173,6 +177,18 @@ export function RepliesDrawer({
                           <Flag className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       )}
+                      {!reply.isMine && (
+                        <button
+                          type="button"
+                          aria-label="Hide notes from this person"
+                          title="Hide notes from this person"
+                          onClick={() => onRequestHideAuthorOfReply(reply.id)}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center text-ink-400 hover:text-ink-700 rounded-lg hover:bg-ink-100 transition-all duration-200 border-none bg-transparent cursor-pointer"
+                        >
+                          <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      )}
+                      </div>
                     </div>
                     <div className="text-xs text-ink-700 leading-relaxed font-normal pl-8">
                       {reply.content}

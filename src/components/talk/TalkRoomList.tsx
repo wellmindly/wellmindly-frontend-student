@@ -40,6 +40,8 @@ interface TalkRoomListProps {
   lastRoomId?: string | null;
   /** Opens the nickname editor. Left out, the entry is not shown. */
   onChangeNickname?: () => void;
+  /** Opens the list of people this student has hidden. */
+  onOpenHiddenPeople?: () => void;
   /** Own notes with replies not opened yet. Empty or absent: the row is not drawn. */
   activity?: TalkActivityItem[];
   onOpenActivity?: (item: TalkActivityItem) => void;
@@ -54,6 +56,7 @@ export function TalkRoomList({
   onSelectRoom,
   lastRoomId = null,
   onChangeNickname,
+  onOpenHiddenPeople,
   activity = [],
   onOpenActivity,
 }: TalkRoomListProps) {
@@ -80,6 +83,15 @@ export function TalkRoomList({
                 className="active-press -my-3 ml-1 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
               >
                 Change nickname
+              </button>
+            )}
+            {onOpenHiddenPeople && (
+              <button
+                type="button"
+                onClick={onOpenHiddenPeople}
+                className="active-press -my-3 inline-flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-plum-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+              >
+                Hidden people
               </button>
             )}
           </p>

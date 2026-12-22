@@ -168,7 +168,7 @@ describe("TalkMindly lists", () => {
   const board = {
     selectedRoom: room, onBackToRooms: noop, sortOrder: "recent" as const, setSortOrder: noop,
     notes: [], onReact: noop, onSelectNote: noop, onOpenDropNote: noop,
-    onRequestReportNote: noop, onRequestDeleteNote: noop,
+    onRequestReportNote: noop, onRequestDeleteNote: noop, onRequestHideAuthorOfNote: noop,
   };
   it("notes loading", () => {
     render(<TalkNoteBoard {...board} loadingNotes={true} />);

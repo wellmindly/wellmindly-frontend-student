@@ -107,6 +107,7 @@ export function TalkAlertDialog({
   }
 
   if (isConfirm) {
+    const isHide = customAlert.type === "confirm-hide-note" || customAlert.type === "confirm-hide-reply";
     const title =
       customAlert.type === "confirm-report"
         ? "Report this note?"
@@ -116,10 +117,15 @@ export function TalkAlertDialog({
         ? "Delete your note?"
         : customAlert.type === "confirm-delete-reply"
         ? "Delete your reply?"
+        : isHide
+        ? "Hide notes from this person?"
         : "Confirm action";
 
-    const confirmLabel =
-      customAlert.type === "confirm-report" || customAlert.type === "confirm-report-reply" ? "Report it" : "Delete it";
+    const confirmLabel = isHide
+      ? "Hide"
+      : customAlert.type === "confirm-report" || customAlert.type === "confirm-report-reply"
+      ? "Report it"
+      : "Delete it";
 
     return (
       <ConfirmSheet
@@ -130,7 +136,8 @@ export function TalkAlertDialog({
         description={customAlert.message}
         confirmLabel={confirmLabel}
         cancelLabel="Cancel"
-        destructive={true}
+        // Hiding is undone from Hidden people, so it is not styled as destructive.
+        destructive={!isHide}
       />
     );
   }
