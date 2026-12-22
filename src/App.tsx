@@ -24,6 +24,7 @@ import { OfflineNotice } from "./components/OfflineNotice";
 -------------------------------------------------------------------------- */
 import { LandingPage } from "./pages/LandingPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { TrustRedirect } from "./pages/TrustRedirect";
 // Eager on purpose: /crisis is a safety surface and must render on a bad
 // connection, with no lazy chunk to fetch.
 import { CrisisPage } from "./pages/CrisisPage";
@@ -150,6 +151,7 @@ function App() {
                   <Route path="/counselors" element={<CounselorsPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/terms" element={<TermsPage />} />
+                  <Route path="/trust" element={<TrustRedirect />} />
                   <Route path="/delete-account" element={<DeleteAccountPage />} />
                   <Route path="/verify-subscription" element={<VerifySubscriptionPage />} />
                   <Route
