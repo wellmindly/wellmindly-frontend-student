@@ -58,7 +58,10 @@ describe('Sign in with Apple (iOS)', () => {
       firstName: 'Asha',
       lastName: 'Rao',
     });
-    expect(typeof body.nonce).toBe('string');
+    // Apple receives the hash of the raw nonce the backend receives.
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.nonce));
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    expect(login.mock.calls[0][0].options.nonce).toBe(hex);
     expect(loginSuccess).toHaveBeenCalled();
   });
 
