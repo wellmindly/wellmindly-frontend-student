@@ -58,12 +58,17 @@ workflows:
       - name: Apply signing
         script: xcode-project use-profiles --project "$XCODE_PROJECT"
       - name: Set build number
-        # Codemagic's per-workflow counter (monotonic, so every upload is accepted).
+        # The Android versionCode (android/app/build.gradle), so a release has the
+        # same number on both stores. The script fails if versionName and every
+        # MARKETING_VERSION in the pbxproj are not the same version. App Store
+        # Connect refuses a build number it has seen for that version, so each
+        # upload needs a new versionCode, as on Play.
         # VERSIONING_SYSTEM=apple-generic is set in the pbxproj so agvtool works.
-        # The marketing version (1.0.12) comes from MARKETING_VERSION in the pbxproj.
         script: |
+          IOS_BUILD_NUMBER="$(node scripts/ios-version.mjs)"
+          echo "Build number $IOS_BUILD_NUMBER"
           cd ios/App
-          agvtool new-version -all "$BUILD_NUMBER"
+          agvtool new-version -all "$IOS_BUILD_NUMBER"
       - name: Build ipa
         script: |
           xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
