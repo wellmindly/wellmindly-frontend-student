@@ -764,14 +764,20 @@ function nativePlatformTag(): PlatformId {
   return getNativePlatform() === 'ios' ? 'ios' : 'android';
 }
 
-export function updateGa4Consent(analyticsGranted: boolean, adsGranted: boolean = false): void {
+/**
+ * Only analytics_storage follows the student's choice. The ad signals stay
+ * denied whatever was accepted: WellMindly runs no ads or remarketing, so the
+ * "marketing" category (granted by "Accept all") has nothing to switch on, and
+ * the privacy policy says no Google advertising services are used.
+ */
+export function updateGa4Consent(analyticsGranted: boolean): void {
   if (typeof window === 'undefined' || !window.gtag) return;
 
   window.gtag('consent', 'update', {
     analytics_storage: analyticsGranted ? 'granted' : 'denied',
-    ad_storage: adsGranted ? 'granted' : 'denied',
-    ad_user_data: adsGranted ? 'granted' : 'denied',
-    ad_personalization: adsGranted ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
   });
 }
 
@@ -940,8 +946,7 @@ export function initAnalytics(overrideConfig?: Partial<AnalyticsConfig>): void {
 
   subscribeConsent((record) => {
     const isAnalytics = Boolean(record && record.categories.analytics);
-    const isMarketing = Boolean(record && record.categories.marketing);
-    updateGa4Consent(isAnalytics, isMarketing);
+    updateGa4Consent(isAnalytics);
     updateClarityConsent(isAnalytics);
 
     if (isAnalytics) {
@@ -956,9 +961,7 @@ export function initAnalytics(overrideConfig?: Partial<AnalyticsConfig>): void {
   });
 
   if (hasAnalyticsConsent()) {
-    const record = getConsent();
-    const isMarketing = Boolean(record && record.categories.marketing);
-    updateGa4Consent(true, isMarketing);
+    updateGa4Consent(true);
     if (activeConfig.gaMeasurementId) {
       loadGa4(activeConfig.gaMeasurementId, activeConfig.debug);
     }
