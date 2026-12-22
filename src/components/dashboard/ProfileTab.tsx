@@ -11,6 +11,7 @@ import { AI_CONSENT_KEY } from "../writemindly/types";
 import { getConsent, hasAnalyticsConsent, openConsentPreferences, subscribeConsent } from "../../lib/analytics";
 import { useDashboardAccount } from "./AccountContext";
 import { NotificationSettings } from "./NotificationSettings";
+import { StudyDetailsSettings } from "../study/StudyDetailsSettings";
 
 interface ProfileTabProps {
   firstName: string;
@@ -78,6 +79,8 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
           <ChevronRight className="h-5 w-5 shrink-0 text-ink-300" aria-hidden="true" />
         </button>
       </Group>
+
+      <StudyDetailsSettings />
 
       <Group title="Notifications">
         <NotificationSettings />

@@ -1,4 +1,6 @@
 import { lazy, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { STUDY_DETAILS_ROUTE, takeStudyPromptPending, wasStudyPromptShown } from "../lib/studyDetails";
 import { loadTabs, prefetchTabs } from "../lib/prefetch";
 import { useDashboard } from "../hooks/useDashboard";
 import { useTalkActivity } from "../hooks/useTalkActivity";
@@ -39,6 +41,19 @@ export function Dashboard() {
   // The tab name is the page title ("Quizzes - WellMindly"), the same word the nav uses.
   usePageMeta({ title: TAB_LABELS[db.activeTab] ?? PAGE_META.dashboard.title });
   useEffect(prefetchTabs, []);
+
+  // Right after an email sign-up: the optional study-details screen, once,
+  // then back here with the same tab and query.
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    if (takeStudyPromptPending() && !wasStudyPromptShown()) {
+      const here = `${location.pathname}${location.search}`;
+      navigate(`${STUDY_DETAILS_ROUTE}?next=${encodeURIComponent(here)}`, { replace: true });
+    }
+    // Only on the first open after sign-up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const openFeature = (feature: "writemindly" | "talkmindly" | "sessionbooking") => {
     // WriteMindly is the only flagged surface; DashboardLayout:77 gates it the same way.
