@@ -58,8 +58,31 @@ describe('Sign in with Apple (iOS)', () => {
       firstName: 'Asha',
       lastName: 'Rao',
     });
-    expect(typeof body.nonce).toBe('string');
+    // Apple receives the SHA-256 (hex) of the raw nonce the backend receives, never the raw value.
+    expect(body.nonce).toMatch(/^[0-9a-f-]{36}$/);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body.nonce));
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    const sentToApple = login.mock.calls[0][0].options.nonce;
+    expect(sentToApple).toBe(hex);
+    expect(sentToApple).not.toBe(body.nonce);
     expect(loginSuccess).toHaveBeenCalled();
+  });
+
+  it("hashes the nonce exactly as the backend checks it (sha256 hex of the raw value)", async () => {
+    // Expected value from Node: createHash('sha256').update(raw).digest('hex'), as in backend appleAuth.ts.
+    const raw = '11111111-2222-4333-8444-555555555555';
+    const uuid = vi.spyOn(crypto, 'randomUUID').mockReturnValue(raw);
+    login.mockResolvedValue({ provider: 'apple', result: { idToken: 'id-jwt' } });
+    (api.post as ReturnType<typeof vi.fn>).mockResolvedValue({ data: { token: 't', user: { id: 1 } } });
+    try {
+      render(<MemoryRouter><LoginPage /></MemoryRouter>);
+      fireEvent.click(screen.getByRole('button', { name: /sign in with apple/i }));
+      await waitFor(() => expect(api.post).toHaveBeenCalled());
+      expect(login.mock.calls[0][0].options.nonce).toBe('cf4c4732fd3b8f8a55b60871950a2f22c893ea7afd75d2146826534e3f67cc49');
+      expect((api.post as ReturnType<typeof vi.fn>).mock.calls[0][1].nonce).toBe(raw);
+    } finally {
+      uuid.mockRestore();
+    }
   });
 
   it('stays silent when the user cancels', async () => {
