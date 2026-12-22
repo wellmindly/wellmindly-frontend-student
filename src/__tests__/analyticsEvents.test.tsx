@@ -144,7 +144,7 @@ describe("consent gate", () => {
     expect(gtag.mock.calls.filter((c) => c[0] === "event")).toHaveLength(0);
   });
 
-  it("sends nothing in the native app before the student says yes, and tags the platform after", () => {
+  it("sends nothing in the native app, even with an analytics yes on record (the apps ship without analytics)", () => {
     nativeState.native = true;
     setupGa(false);
     trackEvent("check_in_completed");
@@ -152,7 +152,7 @@ describe("consent gate", () => {
 
     setupGa(true);
     trackEvent("check_in_completed");
-    expect(sent("check_in_completed")).toEqual([expect.objectContaining({ platform: "android" })]);
+    expect(sent("check_in_completed")).toHaveLength(0);
   });
 });
 

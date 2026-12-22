@@ -383,6 +383,10 @@ export function getConsent(): ConsentRecord | null {
 }
 
 export function hasAnalyticsConsent(): boolean {
+  // The Android and iOS apps ship without analytics (the release build refuses
+  // a GA measurement ID; Play Data safety and the App Privacy label say none),
+  // so nothing in the native app counts as consent, not even an old record.
+  if (isNativeApp()) return false;
   const record = getConsent();
   return Boolean(record && record.categories.analytics === true);
 }
@@ -431,14 +435,6 @@ export function saveConsent(
 
 export function acceptAllConsent(): ConsentRecord {
   return saveConsent('accepted_all', { analytics: true, marketing: true });
-}
-
-/**
- * The native app asks the same question as the web, in its own wording. The
- * answer is analytics only: the app never grants marketing signals.
- */
-export function allowNativeAnalytics(): ConsentRecord {
-  return saveConsent('customized', { analytics: true, marketing: false });
 }
 
 export function rejectAllConsent(): ConsentRecord {
@@ -932,6 +928,9 @@ export function sendClarityEvent(eventName: string): void {
 ----------------------------------------------------------------------------- */
 export function initAnalytics(overrideConfig?: Partial<AnalyticsConfig>): void {
   if (typeof window === 'undefined') return;
+  // The apps ship without analytics (see hasAnalyticsConsent): no GA, no
+  // Clarity, no consent listener, whatever the build configured.
+  if (isNativeApp()) return;
 
   if (overrideConfig) {
     activeConfig = { ...activeConfig, ...overrideConfig };

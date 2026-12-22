@@ -5,7 +5,6 @@ import {
   getConsent,
   saveConsent,
   acceptAllConsent,
-  allowNativeAnalytics,
   rejectAllConsent,
   type ConsentRecord,
 } from '../lib/analytics';
@@ -70,13 +69,7 @@ export function CookieConsentBanner() {
   }, [onDashboard, bannerVisible]);
 
   useEffect(() => {
-    if (isNativeApp()) {
-      // Opt-in, same as the web: nothing is collected until the student answers.
-      setShowBanner(!getConsent());
-      const reopen = () => setShowBanner(true);
-      window.addEventListener('wellmindly_open_consent_preferences', reopen);
-      return () => window.removeEventListener('wellmindly_open_consent_preferences', reopen);
-    }
+    if (isNativeApp()) return;
 
     const existing = getConsent();
     if (existing) {
@@ -151,46 +144,9 @@ export function CookieConsentBanner() {
     setShowModal(false);
   };
 
-  if (isNativeApp()) {
-    if (!showBanner) return null;
-    const answer = (allow: boolean) => {
-      setConsent(allow ? allowNativeAnalytics() : rejectAllConsent());
-      setShowBanner(false);
-    };
-    // Fixed to the bottom and non-blocking, so /crisis stays reachable; the
-    // padding effect above keeps the last helpline clear of it.
-    return (
-      <aside
-        ref={bannerRef}
-        role="region"
-        aria-label="Usage analytics choice"
-        className={`fixed ${placement} left-3 right-3 z-50 mx-auto max-w-md [html[data-test-mode]_&]:max-md:hidden`}
-      >
-        <div className="rounded-2xl border border-ink-200/70 bg-card/95 p-4 shadow-xl backdrop-blur-md">
-          <h2 className="text-sm font-semibold text-ink-900">Help improve WellMindly?</h2>
-          <p className="mt-1 text-xs leading-relaxed text-ink-600">
-            We use anonymous usage analytics. You can change this any time in Settings.
-          </p>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => answer(false)}
-              className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-sm font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
-            >
-              No thanks
-            </button>
-            <button
-              type="button"
-              onClick={() => answer(true)}
-              className="min-h-11 rounded-xl border border-ink-300 bg-card px-3 py-2 text-sm font-semibold text-ink-800 transition hover:bg-paper-2 cursor-pointer"
-            >
-              Allow
-            </button>
-          </div>
-        </div>
-      </aside>
-    );
-  }
+  // The native app has no analytics to ask about (hasAnalyticsConsent is false
+  // there), so it shows no prompt at all.
+  if (isNativeApp()) return null;
 
   return (
     <>

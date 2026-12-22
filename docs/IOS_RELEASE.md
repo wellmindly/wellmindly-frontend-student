@@ -119,7 +119,10 @@ Answer **Data is collected**, **not used for tracking**:
 | Contact info: Name | Yes | App functionality |
 | Identifiers: User ID | Yes | App functionality |
 | User content: Other user content (check-ins, quiz answers, chat and notes) | Yes | App functionality |
-| Usage data: Product interaction | No | Analytics (only after the in-app opt-in) |
+
+The app collects no usage data for analytics: it loads neither Google Analytics
+nor Microsoft Clarity and asks no analytics question (since 1.0.12), so do not
+list "Usage data" or the Analytics purpose.
 
 Decide with care whether check-in and quiz answers are **Health & Fitness >
 Health** data; if you list them as such, add the same type to

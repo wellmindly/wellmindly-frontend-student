@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { ChevronRight, ClipboardList, LogOut, Mail, Trash2 } from "lucide-react";
 import { Avatar, useToast } from "../ui";
 import { cn } from "../../lib/cn";
+import { isNativeApp } from "../../lib/native";
 import { SUPPORT_EMAIL } from "../../lib/support";
 import { AI_CONSENT_KEY } from "../writemindly/types";
 import { getConsent, hasAnalyticsConsent, openConsentPreferences, subscribeConsent } from "../../lib/analytics";
@@ -83,6 +84,8 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
       </Group>
 
       <Group title="Privacy choices">
+        {/* The apps ship without analytics, so there is nothing to choose there. */}
+        {!isNativeApp() && (
         <div className={rowBase}>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink-900">Usage analytics</span>
@@ -98,6 +101,7 @@ export function ProfileTab({ firstName, lastName, email, initials, onOpenResults
             Change
           </button>
         </div>
+        )}
         <div className={rowBase}>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold text-ink-900">WriteMindly</span>
