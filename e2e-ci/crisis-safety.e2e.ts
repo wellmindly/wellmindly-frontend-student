@@ -340,9 +340,11 @@ test.describe("Talk (TalkMindly)", () => {
     await writeNote(page);
     const dialog = page.getByRole("dialog", { name: "Before you go back" });
     // Clickable once it has finished appearing (on a loaded runner the spring
-    // can hold its first frame for seconds); the click itself still gets 3 s.
+    // can hold its first frame for seconds). The click keeps the default
+    // timeout: WebKit's own stability check can take over 3 s under load even
+    // with the dialog at rest, and a blocked click still fails.
     await expectSheetAtRest(dialog);
-    await dialog.getByRole("button", { name: "See who you can talk to now" }).click({ timeout: 3000 });
+    await dialog.getByRole("button", { name: "See who you can talk to now" }).click();
     await expect(page).toHaveURL(/\/crisis$/);
   });
 
