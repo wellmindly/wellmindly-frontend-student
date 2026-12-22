@@ -1,3 +1,4 @@
+import { markStudyPromptPending } from "../lib/studyDetails";
 import { prefetchDashboard } from "../lib/prefetch";
 import { useState, useEffect } from "react";
 import type { CredentialResponse } from '@react-oauth/google';
@@ -405,6 +406,8 @@ export function LoginPage({ initialMode = 'login' }: { initialMode?: 'login' | '
         
       const response = await api.post(endpoint, payload);
       const { token, user } = response.data;
+      // A new account sees the one optional study-details screen first.
+      if (mode === 'register') markStudyPromptPending();
       loginSuccess(token, user);
       trackEvent(mode === 'login' ? 'login_completed' : 'registration_completed', { method: 'email' });
       navigateAfterAuth();

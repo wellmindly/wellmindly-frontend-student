@@ -35,6 +35,9 @@ const LoginPage = lazy(() =>
 );
 
 const Dashboard = lazy(() => loadDashboard().then((m) => ({ default: m.Dashboard })));
+const StudyDetailsPage = lazy(() =>
+  import("./pages/StudyDetailsPage").then((m) => ({ default: m.StudyDetailsPage })),
+);
 const ResourcesPage = lazy(() =>
   import("./pages/ResourcesPage").then((m) => ({ default: m.ResourcesPage })),
 );
@@ -154,6 +157,14 @@ function App() {
                     element={
                       <ProtectedRoute allowedRoles={["STUDENT"]}>
                         <Dashboard />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/welcome/studies"
+                    element={
+                      <ProtectedRoute allowedRoles={["STUDENT"]}>
+                        <StudyDetailsPage />
                       </ProtectedRoute>
                     }
                   />

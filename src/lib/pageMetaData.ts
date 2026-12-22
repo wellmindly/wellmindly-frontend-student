@@ -66,6 +66,9 @@ export const PAGE_META = {
   dashboard: {
     title: "Dashboard",
   },
+  studyDetails: {
+    title: "A bit about your studies",
+  },
   notFound: {
     title: "Page not found",
     description: "That page doesn't exist. Head back to WellMindly, or find helplines if you need support now.",
