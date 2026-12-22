@@ -17,7 +17,7 @@ describe("privacy policy: optional study details and campus trends", () => {
     const sharing = section("sharing");
     const individual = sharing.indexOf("We do not share your individual check-ins");
     const totals = sharing.indexOf(
-      "Your university may see campus totals and trends built from many students' check-ins, assessments and optional year of study, only for groups of 10 or more students and never anything about you individually.",
+      "Your university may see campus totals and trends built from many students' check-in ratings, assessments and optional year of study, only for groups of 10 or more students and never anything about you individually.",
     );
     expect(individual).toBeGreaterThan(-1);
     expect(totals).toBeGreaterThan(individual);
@@ -27,7 +27,8 @@ describe("privacy policy: optional study details and campus trends", () => {
     expect(JSON.stringify(PRIVACY_POLICY)).not.toMatch(/faculty/i);
   });
 
-  it("is dated on or after the decision", () => {
-    expect(new Date(PRIVACY_POLICY.updated).getTime()).toBeGreaterThanOrEqual(new Date("December 22, 2026").getTime());
+  it("has a new date for the new text (consent records use December 22, 2026 for the old one)", () => {
+    // Must match the backend's POLICY_VERSIONS.privacy (2026-12-23).
+    expect(PRIVACY_POLICY.updated).toBe("December 23, 2026");
   });
 });

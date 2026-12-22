@@ -40,7 +40,7 @@ const ul = (items: string[]): LegalBlock => ({ kind: "ul", items });
 export const PRIVACY_POLICY: LegalDoc = {
   title: "Privacy Policy",
   tagline: "What we collect, why, and the control you have over it.",
-  updated: "December 22, 2026",
+  updated: "December 23, 2026",
   intro: [
     "WellMindly is a warm, private space for students to check in with how they feel, reflect, connect with peers, and book support. This policy explains what personal information we collect, how we use and protect it, and the choices and rights you have. We've tried to write it in plain language.",
     "This policy applies to the WellMindly student web app, Android app and iOS app (together, the \"Service\"), operated by WellMindly, founded by Runita Marwah (\"WellMindly\", \"we\", \"us\"). If you do not agree with this policy, please do not use the Service.",
@@ -125,7 +125,7 @@ export const PRIVACY_POLICY: LegalDoc = {
           "Business transfers: if WellMindly is involved in a merger, acquisition, or asset sale, your information may be transferred, subject to this policy.",
         ]),
         p("We do not share your individual check-ins, assessment results, journal entries, or identity with your university or institution."),
-        p("Your university may see campus totals and trends built from many students' check-ins, assessments and optional year of study, only for groups of 10 or more students and never anything about you individually."),
+        p("Your university may see campus totals and trends built from many students' check-in ratings, assessments and optional year of study, only for groups of 10 or more students and never anything about you individually."),
       ],
     },
     {
