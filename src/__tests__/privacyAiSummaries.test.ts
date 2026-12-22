@@ -4,7 +4,7 @@ import { PRIVACY_POLICY } from "../pages/legal/legalContent";
 /* The policy matches what the backend does (main, 24 Dec 2026):
    - routes/quizzes.ts generateSubmitFeedback -> generateQuizFeedback on submit, and
      POST /quizzes/:id/insight -> generateResultInsight: for known self-discovery
-     assessments, the assessment's name and whitelisted dimension levels
+     assessments and lighter-band Wellbeing/Emotional check-ins, the assessment's name and whitelisted dimension levels
      (services/resultInsight.ts buildInsightInput) go to Gemini; no typed text; crisis
      and support-first results get none.
    - DailyCheckin stores a 1-5 rating only: there are no check-in notes. */
@@ -18,6 +18,18 @@ describe("privacy policy: AI summaries and check-ins", () => {
     expect(ai).toContain("the assessment's name and your level on each of its dimensions");
     expect(ai).toContain("No typed text, name, email address or account identifier is sent.");
     expect(ai).toContain("Results that suggest you may need support get no AI summary.");
+  });
+
+  it("covers the AI summary of a lighter check-in result opened later", () => {
+    const ai = section("ai-processing");
+    expect(ai).toContain("Check-in insights:");
+    expect(ai).toContain("when you open a check-in result that does not suggest you may need support, its name and your level on each dimension, to write a short summary.");
+  });
+
+  it("does not list check-ins as typed text in the analytics sentence", () => {
+    const use = JSON.stringify(PRIVACY_POLICY.sections.map((x) => x.blocks));
+    expect(use).toContain("We never send what you type (Talk notes, journal entries or chat messages) to analytics");
+    expect(use).not.toMatch(/what you type \([^)]*check-?ins?/i);
   });
 
   it("never mentions check-in notes", () => {

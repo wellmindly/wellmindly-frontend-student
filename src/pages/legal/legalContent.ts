@@ -76,7 +76,7 @@ export const PRIVACY_POLICY: LegalDoc = {
           "Keep the Service safe and reliable — detect abuse, prevent fraud, debug problems, and protect users.",
           "Meet legal obligations — where applicable law requires it.",
         ]),
-        p("We do not sell your personal information. We do not show third-party advertising. On the web, and only if you accept analytics in the cookie banner, we use Google Analytics with IP anonymization to understand aggregate usage and improve the Service. We never send what you type (check-ins, notes, journal entries or chat messages) to analytics."),
+        p("We do not sell your personal information. We do not show third-party advertising. On the web, and only if you accept analytics in the cookie banner, we use Google Analytics with IP anonymization to understand aggregate usage and improve the Service. We never send what you type (Talk notes, journal entries or chat messages) to analytics, and check-in ratings are only sent as described in Section 4."),
       ],
     },
     {
@@ -109,7 +109,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         ul([
           "What is sent: only the text of the note or reply. We do not send your nickname, name, email address or account identifier.",
           "Posts that suggest urgent support is needed are held back from the space and sent to our team for review. If the automated check cannot run, the post is held for manual review instead of being published.",
-          "Check-in insights: after a check-in, we send the check-in title, your result band and your score for each dimension to Google (Gemini API) to write one short sentence. No typed text, name, email address or account identifier is sent.",
+          "Check-in insights: after a check-in, we send the check-in title, your result band and your score for each dimension to Google (Gemini API) to write one short sentence, and when you open a check-in result that does not suggest you may need support, its name and your level on each dimension, to write a short summary. No typed text, name, email address or account identifier is sent.",
           "Self-discovery summaries: when you finish one of our self-discovery assessments, and again when you open its result, we send the assessment's name and your level on each of its dimensions (a word and a score out of 100, or how many times you chose each option) to Google (Gemini API) to write a short summary of your result. No typed text, name, email address or account identifier is sent. Results that suggest you may need support get no AI summary.",
         ]),
       ],
