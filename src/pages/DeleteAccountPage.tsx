@@ -301,7 +301,7 @@ export function DeleteAccountPage() {
             Data Deletion Scope & Retention Schedule
           </h2>
           <p className="text-xs sm:text-sm text-ink-600 mb-6 leading-relaxed">
-            Here is what we permanently delete when you delete your account, and the limited records we keep and for how long.
+            Here is what we permanently delete when you delete your account, and the limited records we keep and how long deletion takes.
           </p>
 
           <div className="grid gap-6 md:grid-cols-3">
