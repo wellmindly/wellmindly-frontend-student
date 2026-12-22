@@ -58,12 +58,18 @@ or stand up a dedicated deletion-request page/form.
 Grounded in the observed data flows (no analytics/ads SDKs in this build).
 Confirm each row against the final backend before submitting.
 
+_Checked against the Android 1.0.12 build (versionCode 13) on 2026-12-19._ The
+release build refuses to bundle a Google Analytics measurement ID
+(`android/app/release-bundle-check.gradle`), so "no analytics SDK" holds for the
+Play build; the web app's consent-gated GA is not part of it.
+
 ### Data collected
 
 | Data type | Collected? | Shared? | Processing | Purpose |
 |-----------|-----------|---------|-----------|---------|
 | Name | Yes (Google Sign-In) | No | Not ephemeral | Account management |
 | Email address | Yes | No | Not ephemeral | Account management |
+| Device time zone (IANA name, e.g. `Asia/Kolkata`, sent at sign-up and sign-in since 1.0.12; part of account info, used for local times in emails and reminders; UTC is not sent) | Yes | No | Not ephemeral | Account management, app functionality |
 | User IDs (Google account ID) | Yes | No | Not ephemeral | Account management, auth |
 | Photos (Google profile picture URL) | Yes | No | Not ephemeral | Account personalisation |
 | Health & fitness — "Health info" (mood check-ins, assessment/PHQ-style results, journal entries) | Yes | Yes (AI sub-processor) | Not ephemeral | App functionality |
@@ -81,9 +87,9 @@ Confirm each row against the final backend before submitting.
 
 ### Security practices (declare)
 
-- **Data encrypted in transit:** Yes (HTTPS; `usesCleartextTraffic=false`,
-  cleartext allowed only for `localhost`/`127.0.0.1` in
-  `network_security_config.xml` for local dev — not production traffic).
+- **Data encrypted in transit:** Yes (HTTPS; `usesCleartextTraffic=false`, and
+  the release `network_security_config.xml` permits no cleartext at all; only
+  debug builds swap in a config that allows local development hosts).
 - **Users can request data deletion:** Yes — see §2 / §4.
 - **Committed to Play Families Policy:** only if you target children; given the
   student focus and a 16/18 minimum age, this is likely **not** a Families app —
@@ -103,13 +109,11 @@ in the privacy policy — both satisfied here. Google may also require a
 Play requires a way for users to delete their account and data, reachable from
 both inside the app and a public URL. Current coverage:
 
-- **In-app:** Privacy §8 states account deletion is available in the app — ensure
-  the account/settings screen exposes a working "Delete account" action that
-  deletes server-side data (verify the backend endpoint exists).
-- **Public URL:** `https://www.wellmindly.com/privacy#your-rights` documents the
-  email route (`Info@wellmindly.com`). If Play requires a dedicated form, add a
-  `/delete-account` route; otherwise the Privacy anchor is acceptable for the
-  "instructions" style of the Data deletion field.
+- **In-app:** Profile > "Delete account and data" deletes the account and its
+  data on the server after an emailed code.
+- **Public URL:** `https://www.wellmindly.com/delete-account` (the same flow on
+  the web, plus the email route `Info@wellmindly.com`). Use it for the Data
+  deletion field.
 
 ---
 
@@ -124,8 +128,6 @@ both inside the app and a public URL. Current coverage:
 
 ## 6. Documented follow-ups (out of scope for this pass)
 
-- Release keystore + `signingConfigs.release` for the Play Store build (currently
-  debug-signed per the agreed scope).
 - Register the production SHA-1 with the Google Cloud OAuth client so native
   Google Sign-In works on the signed build.
 - Legal review + placeholder fill-in (§1) before any public launch.

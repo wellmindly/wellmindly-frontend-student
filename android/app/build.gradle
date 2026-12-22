@@ -74,6 +74,15 @@ gradle.taskGraph.whenReady { graph ->
             "\nCreate android/keystore.properties (git-ignored) with storeFile, storePassword, keyAlias, keyPassword." +
             "\nSee docs/ANDROID_RELEASE.md. Debug builds (assembleDebug) do not need it.")
     }
+
+    // The web app inside the release: no GA measurement ID
+    // (release-bundle-check.gradle).
+    def bundleProblems = releaseBundleProblems(file('src/main/assets/public'))
+    if (!bundleProblems.isEmpty()) {
+        throw new GradleException(
+            "Release build blocked: the web app in this build is not safe to ship.\n  - " + bundleProblems.join("\n  - ") +
+            "\nSee docs/ANDROID_RELEASE.md (Build variables).")
+    }
 }
 
 repositories {
@@ -95,6 +104,7 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+apply from: 'release-bundle-check.gradle'
 
 try {
     def servicesJSON = file('google-services.json')

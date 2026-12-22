@@ -1,0 +1,66 @@
+// Release-bundle check: the web app that `npx cap sync android` copied into
+// src/main/assets/public must not carry a Google Analytics measurement ID.
+// The Android build stays analytics-free, which is what the Play Data safety
+// form says (docs/legal/play-data-safety.md). Setting VITE_GA_MEASUREMENT_ID
+// for the build would turn GA on after consent.
+//
+// The Google sign-in client ID is not checked: the ID bundled in src/config.ts
+// is the production web client (its Cloud project holds the Android OAuth
+// clients for the Play signing SHA-1), so leaving VITE_GOOGLE_CLIENT_ID unset
+// is correct.
+//
+// build.gradle calls releaseBundleProblems() before any release task; debug
+// builds are not checked. `checkReleaseBundleRules` runs the check against
+// small fixtures and is part of testDebugUnitTest, so CI covers the rule.
+
+import groovy.io.FileType
+
+// A GA4 measurement ID as Vite inlines it: a quoted literal such as "G-AB12CD34EF".
+ext.GA_MEASUREMENT_ID_LITERAL = ~/["'`]G-[A-Z0-9]{6,12}["'`]/
+
+ext.releaseBundleProblems = { File publicDir ->
+    def problems = []
+    if (!publicDir.isDirectory() || !new File(publicDir, 'index.html').isFile()) {
+        problems << "No web app in ${publicDir}. Run `npm run build` and `npx cap sync android` first."
+        return problems
+    }
+    def gaIn = []
+    publicDir.eachFileRecurse(FileType.FILES) { f ->
+        if (!(f.name ==~ /.*\.(js|mjs|html)$/)) return
+        if (f.getText('UTF-8') =~ GA_MEASUREMENT_ID_LITERAL) {
+            gaIn << publicDir.toPath().relativize(f.toPath()).toString()
+        }
+    }
+    if (gaIn) {
+        problems << ("The web build has a Google Analytics measurement ID (${gaIn.sort().join(', ')}). " +
+            "The Android build must not set VITE_GA_MEASUREMENT_ID (Play Data safety says no analytics). " +
+            "Unset it, then npm run build and npx cap sync android.")
+    }
+    return problems
+}
+
+// Fixtures in src/test/release-bundle: each folder is a tiny "public" dir.
+tasks.register('checkReleaseBundleRules') {
+    group = 'verification'
+    description = 'Checks the release-bundle rule against fixtures.'
+    def fixtures = file('src/test/release-bundle')
+    inputs.dir(fixtures)
+    inputs.file(file('release-bundle-check.gradle'))
+    doLast {
+        def expect = [
+            'ok'                : [],
+            'bundled-client-id' : [],
+            'ga-id'             : ['Google Analytics measurement ID'],
+            'no-index'          : ['No web app'],
+        ]
+        def failures = []
+        expect.each { name, wanted ->
+            def got = releaseBundleProblems(new File(fixtures, name))
+            def ok = got.size() == wanted.size() && wanted.every { w -> got.any { it.contains(w) } }
+            if (!ok) failures << "${name}: expected ${wanted}, got ${got}"
+        }
+        if (failures) throw new GradleException("Release-bundle rules:\n  - " + failures.join("\n  - "))
+        logger.lifecycle("Release-bundle rules: ${expect.size()} fixtures OK")
+    }
+}
+tasks.matching { it.name == 'testDebugUnitTest' }.configureEach { dependsOn 'checkReleaseBundleRules' }
