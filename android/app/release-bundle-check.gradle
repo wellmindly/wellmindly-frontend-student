@@ -1,21 +1,20 @@
 // Release-bundle check: the web app that `npx cap sync android` copied into
-// src/main/assets/public must be safe to ship in the Play build.
+// src/main/assets/public must not carry a Google Analytics measurement ID.
+// The Android build stays analytics-free, which is what the Play Data safety
+// form says (docs/legal/play-data-safety.md). Setting VITE_GA_MEASUREMENT_ID
+// for the build would turn GA on after consent.
 //
-//   1. Google sign-in uses the production client ID. If VITE_GOOGLE_CLIENT_ID
-//      was not set for `npm run build`, src/config.ts falls back to the bundled
-//      demo ID and native Google sign-in can fail in the store build.
-//   2. No Google Analytics measurement ID is baked in. The Android build stays
-//      analytics-free, which is what the Play Data safety form says
-//      (docs/legal/play-data-safety.md). Setting VITE_GA_MEASUREMENT_ID for the
-//      build would turn GA on after consent.
+// The Google sign-in client ID is not checked: the ID bundled in src/config.ts
+// is the production web client (its Cloud project holds the Android OAuth
+// clients for the Play signing SHA-1), so leaving VITE_GOOGLE_CLIENT_ID unset
+// is correct.
 //
 // build.gradle calls releaseBundleProblems() before any release task; debug
 // builds are not checked. `checkReleaseBundleRules` runs the check against
-// small fixtures and is part of testDebugUnitTest, so CI covers the rules.
+// small fixtures and is part of testDebugUnitTest, so CI covers the rule.
 
 import groovy.io.FileType
 
-ext.DEMO_GOOGLE_CLIENT_ID = '942167444638-jcpvjkm9j14lqj29lvn3gbcnju4nf5pt.apps.googleusercontent.com'
 // A GA4 measurement ID as Vite inlines it: a quoted literal such as "G-AB12CD34EF".
 ext.GA_MEASUREMENT_ID_LITERAL = ~/["'`]G-[A-Z0-9]{6,12}["'`]/
 
@@ -25,18 +24,12 @@ ext.releaseBundleProblems = { File publicDir ->
         problems << "No web app in ${publicDir}. Run `npm run build` and `npx cap sync android` first."
         return problems
     }
-    def demoIn = []
     def gaIn = []
     publicDir.eachFileRecurse(FileType.FILES) { f ->
         if (!(f.name ==~ /.*\.(js|mjs|html)$/)) return
-        def text = f.getText('UTF-8')
-        def rel = publicDir.toPath().relativize(f.toPath()).toString()
-        if (text.contains(DEMO_GOOGLE_CLIENT_ID)) demoIn << rel
-        if (text =~ GA_MEASUREMENT_ID_LITERAL) gaIn << rel
-    }
-    if (demoIn) {
-        problems << ("The web build uses the demo Google client ID (${demoIn.sort().join(', ')}). " +
-            "Set VITE_GOOGLE_CLIENT_ID to the production web client ID, then npm run build and npx cap sync android.")
+        if (f.getText('UTF-8') =~ GA_MEASUREMENT_ID_LITERAL) {
+            gaIn << publicDir.toPath().relativize(f.toPath()).toString()
+        }
     }
     if (gaIn) {
         problems << ("The web build has a Google Analytics measurement ID (${gaIn.sort().join(', ')}). " +
@@ -49,17 +42,16 @@ ext.releaseBundleProblems = { File publicDir ->
 // Fixtures in src/test/release-bundle: each folder is a tiny "public" dir.
 tasks.register('checkReleaseBundleRules') {
     group = 'verification'
-    description = 'Checks the release-bundle rules against fixtures.'
+    description = 'Checks the release-bundle rule against fixtures.'
     def fixtures = file('src/test/release-bundle')
     inputs.dir(fixtures)
     inputs.file(file('release-bundle-check.gradle'))
     doLast {
         def expect = [
-            'ok'         : [],
-            'demo-id'    : ['demo Google client ID'],
-            'ga-id'      : ['Google Analytics measurement ID'],
-            'both'       : ['demo Google client ID', 'Google Analytics measurement ID'],
-            'no-index'   : ['No web app'],
+            'ok'                : [],
+            'bundled-client-id' : [],
+            'ga-id'             : ['Google Analytics measurement ID'],
+            'no-index'          : ['No web app'],
         ]
         def failures = []
         expect.each { name, wanted ->

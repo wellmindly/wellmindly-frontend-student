@@ -75,8 +75,8 @@ gradle.taskGraph.whenReady { graph ->
             "\nSee docs/ANDROID_RELEASE.md. Debug builds (assembleDebug) do not need it.")
     }
 
-    // The web app inside the release: production Google client ID, no GA
-    // measurement ID (release-bundle-check.gradle).
+    // The web app inside the release: no GA measurement ID
+    // (release-bundle-check.gradle).
     def bundleProblems = releaseBundleProblems(file('src/main/assets/public'))
     if (!bundleProblems.isEmpty()) {
         throw new GradleException(

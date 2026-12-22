@@ -4,16 +4,15 @@ import { Capacitor } from "@capacitor/core";
 import { Button } from "../ui";
 import { config } from "../../config";
 
-// Google auth relies on a client ID. If the build didn't supply one we fall back
-// to the bundled demo ID rather than a bogus one that fails silently, but warn
-// loudly so the operator knows to set VITE_GOOGLE_CLIENT_ID for a real deployment.
-let warnedDemoClientId = false;
-function warnIfDemoClientId() {
-  if (config.googleClientIdFromEnv || warnedDemoClientId) return;
-  warnedDemoClientId = true;
-  console.warn(
-    "[WellMindly] VITE_GOOGLE_CLIENT_ID is not set: using the bundled demo Google client ID. " +
-      "Set VITE_GOOGLE_CLIENT_ID for this environment before shipping to production.",
+// Google auth relies on a client ID. If the build didn't supply one, the bundled
+// production web client is used (src/config.ts). In development, say so once, so
+// a developer testing another OAuth client knows which one is live.
+let notedBundledClientId = false;
+function noteBundledClientId() {
+  if (!import.meta.env.DEV || config.googleClientIdFromEnv || notedBundledClientId) return;
+  notedBundledClientId = true;
+  console.info(
+    "[WellMindly] VITE_GOOGLE_CLIENT_ID is not set: using the bundled production Google web client ID.",
   );
 }
 
@@ -38,7 +37,7 @@ export function GoogleAuthButtons({
   if (mode === "forgot-password") return null;
   const native = Capacitor.isNativePlatform();
   const ios = Capacitor.getPlatform() === "ios";
-  if (!native) warnIfDemoClientId();
+  if (!native) noteBundledClientId();
   // On iOS the Google SDK needs its own iOS OAuth client (VITE_GOOGLE_IOS_CLIENT_ID,
   // set by the Codemagic build). Without it every tap would only end in an
   // error, so the button is left out rather than shown broken.
