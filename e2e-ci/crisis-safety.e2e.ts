@@ -220,13 +220,23 @@ test.describe("sign-in on a short phone (iPhone SE 375x667)", () => {
   }
 });
 
-/** Answers the five wellbeing check-in items. Each answer advances on its own, and the last one opens the result. */
+/**
+ * Answers the five wellbeing check-in items. Each answer advances on its own, and the last one opens the result.
+ *
+ * Each click goes to the answer inside that question's own group ("Question N of 5"). The counter moves on as
+ * soon as an answer is picked, but the outgoing question stays mounted while it fades out, and the next one only
+ * mounts after that (PresenceSwap, mode "wait"). On a loaded WebKit runner the fade's frames can be held for
+ * seconds, so the outgoing question is still fully visible and "stable"; an unscoped click on a same-named answer
+ * landed on it, and TestView ignores a tap on the question that is leaving, so the quiz never moved on.
+ */
 async function answerWellbeingCheckin(page: Page, answers: string[]) {
   await page.goto("/dashboard?tab=phq9");
   await expect(page.getByText("Little interest or pleasure in doing things?")).toBeVisible();
   for (const [i, answer] of answers.entries()) {
-    await page.getByRole("button", { name: answer, exact: true }).click();
-    if (i < answers.length - 1) await expect(page.getByText(`Question ${i + 2} of ${answers.length}`)).toBeAttached();
+    const question = page.getByRole("group", { name: `Question ${i + 1} of ${answers.length}`, exact: true });
+    // Fails here, with the question's name, if the previous answer did not move the quiz on.
+    await expect(question).toBeVisible();
+    await question.getByRole("button", { name: answer, exact: true }).click();
   }
   // No "See results" tap: the result opens by itself after the last answer.
 }
