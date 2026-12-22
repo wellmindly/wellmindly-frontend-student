@@ -40,7 +40,7 @@ const ul = (items: string[]): LegalBlock => ({ kind: "ul", items });
 export const PRIVACY_POLICY: LegalDoc = {
   title: "Privacy Policy",
   tagline: "What we collect, why, and the control you have over it.",
-  updated: "December 23, 2026",
+  updated: "December 24, 2026",
   intro: [
     "WellMindly is a warm, private space for students to check in with how they feel, reflect, connect with peers, and book support. This policy explains what personal information we collect, how we use and protect it, and the choices and rights you have. We've tried to write it in plain language.",
     "This policy applies to the WellMindly student web app, Android app and iOS app (together, the \"Service\"), operated by WellMindly, founded by Runita Marwah (\"WellMindly\", \"we\", \"us\"). If you do not agree with this policy, please do not use the Service.",
@@ -54,7 +54,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         p("We collect only what we need to run the Service and support your wellbeing. This includes:"),
         ul([
           "Account information: if you register with email, your email address and a password (which our backend stores only in hashed form). If you use Google Sign-In, we receive your name, email address, profile picture, and Google account identifier through the permissions you grant (profile, email). If you use Sign in with Apple (available on the iOS app), we receive an Apple account identifier, the email address you choose to share (which may be an Apple private relay address) and, the first time only, your name if you choose to share it. When you delete your account, we delete this identifier with it; you can also remove Wellmindly from your Apple ID settings at any time (Settings › Apple ID › Sign-In & Security › Sign in with Apple).",
-          "Wellbeing content you create: emotional check-ins (a 1–5 mood rating and any optional notes), self-discovery and assessment responses and results (which can include questions about mood and psychological wellbeing), WriteMindly journal entries, and the posts and replies you share in TalkMindly peer spaces.",
+          "Wellbeing content you create: emotional check-ins (a 1–5 mood rating), self-discovery and assessment responses and results (which can include questions about mood and psychological wellbeing), WriteMindly journal entries, and the posts and replies you share in TalkMindly peer spaces.",
           "Optional study details: your year of study, if you choose to give it.",
           "Counseling and booking details: the counselor you select, session date and time, and any information you choose to add when booking.",
           "Messages you send us: for example, through the contact form (your name, email, and message).",
@@ -109,7 +109,8 @@ export const PRIVACY_POLICY: LegalDoc = {
         ul([
           "What is sent: only the text of the note or reply. We do not send your nickname, name, email address or account identifier.",
           "Posts that suggest urgent support is needed are held back from the space and sent to our team for review. If the automated check cannot run, the post is held for manual review instead of being published.",
-          "Check-in insights: after a check-in, we send the check-in title, your result band and your score for each dimension to Google (Gemini API) to write one short sentence. No notes, free text, name, email address or account identifier is sent.",
+          "Check-in insights: after a check-in, we send the check-in title, your result band and your score for each dimension to Google (Gemini API) to write one short sentence. No typed text, name, email address or account identifier is sent.",
+          "Self-discovery summaries: when you finish one of our self-discovery assessments, and again when you open its result, we send the assessment's name and your level on each of its dimensions (a word and a score out of 100, or how many times you chose each option) to Google (Gemini API) to write a short summary of your result. No typed text, name, email address or account identifier is sent. Results that suggest you may need support get no AI summary.",
         ]),
       ],
     },
