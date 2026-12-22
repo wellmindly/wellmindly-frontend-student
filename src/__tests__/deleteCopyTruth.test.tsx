@@ -67,4 +67,10 @@ describe("delete copy matches what the server does", () => {
     expect(screen.getByText(/expire and overwrite automatically within 7 days/)).toBeInTheDocument();
     expect(screen.queryByText(/within 30 days/)).toBeNull();
   });
+
+  it("the delete-account page names no app store (it is linked from both listings)", () => {
+    const { container } = render(<DeleteAccountPage />, { wrapper });
+    expect(container.textContent).not.toMatch(/Google Play|Play Store|App Store|Apple/i);
+    expect(screen.getByText(/Here is what we permanently delete when you delete your account/)).toBeInTheDocument();
+  });
 });

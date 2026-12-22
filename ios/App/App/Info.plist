@@ -69,5 +69,10 @@
 	<string>UIStatusBarStyleDarkContent</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<!-- Asked when "Save Image" is chosen in the share sheet for a result card.
+	     Without it iOS ends the app at that moment. Add-only access: the app
+	     never reads the photo library. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Lets you save your WellMindly card to your photos.</string>
 </dict>
 </plist>
