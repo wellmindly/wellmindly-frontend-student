@@ -85,7 +85,7 @@ describe("TalkNoteBoard", () => {
     selectedRoom: { id: "r1", name: "Exams", description: "" },
     onBackToRooms: noop, sortOrder: "recent" as const, setSortOrder: noop,
     loadingNotes: false, onReact: noop, onSelectNote: noop, onOpenDropNote: noop,
-    onRequestReportNote: noop, onRequestDeleteNote: noop,
+    onRequestReportNote: noop, onRequestDeleteNote: noop, onRequestHideAuthorOfNote: noop,
   };
 
   it("an empty room has exactly one write action", () => {

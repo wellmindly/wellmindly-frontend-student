@@ -13,6 +13,7 @@ import { DropNoteSheet } from "../talk/DropNoteSheet";
 import { RepliesDrawer } from "../talk/RepliesDrawer";
 import { useInnerBack } from "../../lib/innerBack";
 import { ChangeNicknameSheet } from "../talk/ChangeNicknameSheet";
+import { HiddenPeopleSheet, type TalkBlock } from "../talk/HiddenPeopleSheet";
 import { CrisisModal, TalkAlertDialog } from "../talk/TalkDialogs";
 import { trackEvent } from "../../lib/analytics";
 import { readDraft, writeDraft } from "../../lib/drafts";
@@ -50,6 +51,8 @@ function toggleReaction(note: TalkNote, type: string): TalkNote {
 export const REPORTED_NOTE_HIDDEN = "Thanks. We've hidden this note for you while a moderator looks at it.";
 /** The same, for a reply. */
 export const REPORTED_REPLY_HIDDEN = "Thanks. We've hidden this reply for you while a moderator looks at it.";
+export const HIDE_PERSON_CONFIRM = "You won't see their notes or replies. They won't be told.";
+export const HIDDEN_PERSON_TOAST = "Done. You won't see their notes or replies. You can undo this from Hidden people.";
 
 export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const toaster = useOptionalToast();
@@ -69,6 +72,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState("");
   const [nicknameSheetOpen, setNicknameSheetOpen] = useState(false);
+  const [hiddenPeopleOpen, setHiddenPeopleOpen] = useState(false);
   const [nicknameError, setNicknameError] = useState("");
   // New instance each time it opens, so the field starts from the current nickname.
   const [nicknameSheetKey, setNicknameSheetKey] = useState(0);
@@ -121,7 +125,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
   const [crisisAlertMessage, setCrisisAlertMessage] = useState("");
   const [customAlert, setCustomAlert] = useState<{
     show: boolean;
-    type: "confirm-delete" | "confirm-delete-reply" | "confirm-report" | "confirm-report-reply" | "error" | "info" | "session-ended";
+    type: "confirm-delete" | "confirm-delete-reply" | "confirm-report" | "confirm-report-reply" | "confirm-hide-note" | "confirm-hide-reply" | "error" | "info" | "session-ended";
     targetId?: string;
     message: string;
   }>({ show: false, type: "info", message: "" });
@@ -612,6 +616,27 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
     }
   };
 
+  // Hide a person: the server resolves the post to its author (clients never
+  // get user ids) and leaves their notes and replies out of this student's feed.
+  // Nicknames are unique and kept in step on every post (backend talk.ts), so
+  // the nickname the block copied picks out all of their posts already on screen.
+  const executeHideAuthor = async (target: { noteId: string } | { replyId: string }) => {
+    try {
+      const res = await api.post("/talk/blocks", target);
+      const block: TalkBlock | undefined = res?.data?.block;
+      if (!block || typeof block.nickname !== "string") return;
+      const theirs = (p: { nickname: string; isMine?: boolean }) => !p.isMine && p.nickname === block.nickname;
+      const strip = (n: TalkNote) => ({ ...n, replies: n.replies.filter((r) => !theirs(r)) });
+      const hiddenNoteId = "noteId" in target ? target.noteId : null;
+      setNotes((prev) => prev.filter((n) => n.id !== hiddenNoteId && !theirs(n)).map(strip));
+      setSelectedNote((prev) => (!prev || prev.id === hiddenNoteId || theirs(prev) ? null : strip(prev)));
+      toaster?.toast(HIDDEN_PERSON_TOAST, { tone: "success" });
+    } catch (err) {
+      console.error("Failed to hide person:", err);
+      showActionError(err, "We couldn't hide this person's notes. Please try again.");
+    }
+  };
+
   const executeDeleteNote = async (noteId: string) => {
     try {
       await api.delete(`/talk/notes/${noteId}`);
@@ -701,6 +726,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
           setNicknameSheetKey((k) => k + 1);
           setNicknameSheetOpen(true);
         }}
+        onOpenHiddenPeople={() => setHiddenPeopleOpen(true)}
         rooms={rooms}
         loadingRooms={loadingRooms}
         roomsError={roomsError}
@@ -719,6 +745,7 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
         error={nicknameError}
         onSave={handleChangeNickname}
       />
+      <HiddenPeopleSheet open={hiddenPeopleOpen} onClose={() => setHiddenPeopleOpen(false)} />
       </>
     );
   }
@@ -746,6 +773,9 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
           markNoteSeen(note);
         }}
         onOpenDropNote={() => setIsDropNoteOpen(true)}
+        onRequestHideAuthorOfNote={(noteId) =>
+          setCustomAlert({ show: true, type: "confirm-hide-note", targetId: noteId, message: HIDE_PERSON_CONFIRM })
+        }
         onRequestReportNote={(noteId) =>
           setCustomAlert({
             show: true,
@@ -795,6 +825,9 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
             message: "Are you sure you want to permanently delete this reply?",
           })
         }
+        onRequestHideAuthorOfReply={(replyId) =>
+          setCustomAlert({ show: true, type: "confirm-hide-reply", targetId: replyId, message: HIDE_PERSON_CONFIRM })
+        }
         onRequestReportReply={(replyId) =>
           setCustomAlert({
             show: true,
@@ -825,6 +858,10 @@ export function TalkMindlyTab({ activity }: { activity?: TalkActivity } = {}) {
             executeDeleteReply(targetId);
           } else if (customAlert.type === "confirm-report-reply") {
             executeReportReply(targetId);
+          } else if (customAlert.type === "confirm-hide-note") {
+            executeHideAuthor({ noteId: targetId });
+          } else if (customAlert.type === "confirm-hide-reply") {
+            executeHideAuthor({ replyId: targetId });
           }
         }}
       />

@@ -136,6 +136,7 @@ describe('TalkMindly skeletons', () => {
         onOpenDropNote={noop}
         onRequestReportNote={noop}
         onRequestDeleteNote={noop}
+        onRequestHideAuthorOfNote={noop}
         loadingNotes
       />,
     );

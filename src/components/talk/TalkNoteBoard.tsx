@@ -6,6 +6,7 @@ import {
   AlertCircle,
   Trash2,
   Flag,
+  EyeOff,
   PenLine,
 } from "lucide-react";
 import { SegmentedControl, ErrorState } from "../ui";
@@ -34,6 +35,8 @@ interface TalkNoteBoardProps {
   onSelectNote: (note: TalkNote) => void;
   onOpenDropNote: () => void;
   onRequestReportNote: (noteId: string) => void;
+  /** Hide everything from the author of someone else's note (confirm first). */
+  onRequestHideAuthorOfNote: (noteId: string) => void;
   onRequestDeleteNote: (noteId: string) => void;
   /** Own notes with replies not opened yet (shown above the notes, like on the room list). */
   activity?: TalkActivityItem[];
@@ -57,6 +60,7 @@ export function TalkNoteBoard({
   onSelectNote,
   onOpenDropNote,
   onRequestReportNote,
+  onRequestHideAuthorOfNote,
   onRequestDeleteNote,
   activity,
   onOpenActivity,
@@ -218,6 +222,17 @@ export function TalkNoteBoard({
                               className="flex h-11 w-11 items-center justify-center text-ink-400 hover:text-gold-600 rounded-lg hover:bg-ink-100 transition-all duration-200 border-none bg-transparent cursor-pointer"
                             >
                               <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                          {!note.isMine && (
+                            <button
+                              type="button"
+                              aria-label="Hide notes from this person"
+                              title="Hide notes from this person"
+                              onClick={() => onRequestHideAuthorOfNote(note.id)}
+                              className="flex h-11 w-11 items-center justify-center text-ink-400 hover:text-ink-700 rounded-lg hover:bg-ink-100 transition-all duration-200 border-none bg-transparent cursor-pointer"
+                            >
+                              <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           )}
                         </div>
