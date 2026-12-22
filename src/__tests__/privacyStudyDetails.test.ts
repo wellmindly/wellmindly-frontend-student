@@ -27,8 +27,8 @@ describe("privacy policy: optional study details and campus trends", () => {
     expect(JSON.stringify(PRIVACY_POLICY)).not.toMatch(/faculty/i);
   });
 
-  it("has a new date for the new text (consent records use December 22, 2026 for the old one)", () => {
-    // Must match the backend's POLICY_VERSIONS.privacy (2026-12-23).
-    expect(PRIVACY_POLICY.updated).toBe("December 23, 2026");
+  it("is dated after the text consent records hold for December 22, 2026", () => {
+    // 2026-12-23 added these lines; later changes move the date on (privacyAiSummaries pins the current one).
+    expect(new Date(PRIVACY_POLICY.updated).getTime()).toBeGreaterThanOrEqual(new Date("December 23, 2026").getTime());
   });
 });
