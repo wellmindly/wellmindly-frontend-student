@@ -1,7 +1,8 @@
 <en-US>
-- Smoother navigation: the back button takes you Home from any tab, and steps back inside a quiz or a Talk room first.
-- Android: a light launch screen, the keyboard no longer covers what you type, and a notice when you go offline.
-- Counselor cards show their areas of expertise.
+- Talk: report a reply, or hide notes and replies from someone. They aren't told.
+- Contact support from your Profile.
+- The back button takes you Home from any tab, and steps back inside a quiz or a Talk room first.
+- Android: a light launch screen, the keyboard no longer covers what you type, and an offline notice.
+- Counselor cards show their areas of expertise; bookings show full counselor names.
 - Larger tap targets on the crisis page and sign-in screens.
-- Clearer booking and session details, with full counselor names and a support contact for late cancellations.
 </en-US>
