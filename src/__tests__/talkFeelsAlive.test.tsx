@@ -123,6 +123,7 @@ describe("talk sheets", () => {
         profile={profile}
         onPostReply={noop}
         onRequestDeleteReply={noop}
+        onRequestReportReply={noop}
       />,
     );
     const who = screen.getByText(/Replying as/);
