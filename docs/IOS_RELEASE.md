@@ -11,8 +11,8 @@ Current values (keep them in step with `android/app/build.gradle`):
 |---|---|---|
 | Bundle id / applicationId | `com.wellmindly.app` | `com.wellmindly.app` |
 | Display name | WellMindly | WellMindly |
-| Version | `MARKETING_VERSION` 1.0.11 | `versionName` 1.0.11 |
-| Build | `CURRENT_PROJECT_VERSION` 12 | `versionCode` 12 |
+| Version | `MARKETING_VERSION` 1.0.12 | `versionName` 1.0.12 |
+| Build | `CURRENT_PROJECT_VERSION` 13 | `versionCode` 13 |
 | Minimum OS | iOS 15 | Android 7 (API 24) |
 
 Every PR compiles the app for the iOS Simulator, unsigned (`ios-simulator` job in
