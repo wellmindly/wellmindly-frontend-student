@@ -40,7 +40,7 @@ const ul = (items: string[]): LegalBlock => ({ kind: "ul", items });
 export const PRIVACY_POLICY: LegalDoc = {
   title: "Privacy Policy",
   tagline: "What we collect, why, and the control you have over it.",
-  updated: "December 22, 2026",
+  updated: "December 23, 2026",
   intro: [
     "WellMindly is a warm, private space for students to check in with how they feel, reflect, connect with peers, and book support. This policy explains what personal information we collect, how we use and protect it, and the choices and rights you have. We've tried to write it in plain language.",
     "This policy applies to the WellMindly student web app, Android app and iOS app (together, the \"Service\"), operated by WellMindly, founded by Runita Marwah (\"WellMindly\", \"we\", \"us\"). If you do not agree with this policy, please do not use the Service.",
@@ -55,6 +55,7 @@ export const PRIVACY_POLICY: LegalDoc = {
         ul([
           "Account information: if you register with email, your email address and a password (which our backend stores only in hashed form). If you use Google Sign-In, we receive your name, email address, profile picture, and Google account identifier through the permissions you grant (profile, email). If you use Sign in with Apple (available on the iOS app), we receive an Apple account identifier, the email address you choose to share (which may be an Apple private relay address) and, the first time only, your name if you choose to share it. When you delete your account, we delete this identifier with it; you can also remove Wellmindly from your Apple ID settings at any time (Settings › Apple ID › Sign-In & Security › Sign in with Apple).",
           "Wellbeing content you create: emotional check-ins (a 1–5 mood rating and any optional notes), self-discovery and assessment responses and results (which can include questions about mood and psychological wellbeing), WriteMindly journal entries, and the posts and replies you share in TalkMindly peer spaces.",
+          "Optional study details: your year of study, if you choose to give it.",
           "Counseling and booking details: the counselor you select, session date and time, and any information you choose to add when booking.",
           "Messages you send us: for example, through the contact form (your name, email, and message).",
           "Technical and usage data: standard server logs such as IP address, device and browser type, timestamps, and in-app actions, used to operate, secure, and improve the Service.",
@@ -124,6 +125,7 @@ export const PRIVACY_POLICY: LegalDoc = {
           "Business transfers: if WellMindly is involved in a merger, acquisition, or asset sale, your information may be transferred, subject to this policy.",
         ]),
         p("We do not share your individual check-ins, assessment results, journal entries, or identity with your university or institution."),
+        p("Your university may see campus totals and trends built from many students' check-in ratings, assessments and optional year of study, only for groups of 10 or more students and never anything about you individually."),
       ],
     },
     {
