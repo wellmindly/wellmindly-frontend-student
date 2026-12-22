@@ -81,6 +81,13 @@ export function LandingFooter({ onCrisisClick, crisisHref }: LandingFooterProps)
               >
                 Terms of Service
               </Link>
+              {/* A static page (public/trust.html), not a React route: a full page load. */}
+              <a
+                href="/trust"
+                className="text-2xs text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
+              >
+                Trust Centre
+              </a>
               <Link
                 to="/delete-account"
                 className="text-2xs text-ink-600 hover:text-plum-600 min-h-11 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400 rounded-md"
