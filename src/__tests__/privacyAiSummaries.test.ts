@@ -28,7 +28,7 @@ describe("privacy policy: AI summaries and check-ins", () => {
 
   it("does not list check-ins as typed text in the analytics sentence", () => {
     const use = JSON.stringify(PRIVACY_POLICY.sections.map((x) => x.blocks));
-    expect(use).toContain("We never send what you type (Talk notes, journal entries or chat messages) to analytics");
+    expect(use).toContain("We never send what you type (Talk notes, journal entries or chat messages) or your check-in ratings to analytics.");
     expect(use).not.toMatch(/what you type \([^)]*check-?ins?/i);
   });
 

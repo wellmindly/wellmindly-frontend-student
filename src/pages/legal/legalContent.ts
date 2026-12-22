@@ -76,7 +76,7 @@ export const PRIVACY_POLICY: LegalDoc = {
           "Keep the Service safe and reliable — detect abuse, prevent fraud, debug problems, and protect users.",
           "Meet legal obligations — where applicable law requires it.",
         ]),
-        p("We do not sell your personal information. We do not show third-party advertising. On the web, and only if you accept analytics in the cookie banner, we use Google Analytics with IP anonymization to understand aggregate usage and improve the Service. We never send what you type (Talk notes, journal entries or chat messages) to analytics, and check-in ratings are only sent as described in Section 4."),
+        p("We do not sell your personal information. We do not show third-party advertising. On the web, and only if you accept analytics in the cookie banner, we use Google Analytics with IP anonymization to understand aggregate usage and improve the Service. We never send what you type (Talk notes, journal entries or chat messages) or your check-in ratings to analytics."),
       ],
     },
     {
