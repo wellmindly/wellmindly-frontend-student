@@ -295,13 +295,13 @@ export function DeleteAccountPage() {
           </div>
         </div>
 
-        {/* Data Scope & Retention Schedule (Google Play Policy Disclosures) */}
+        {/* Data scope and retention schedule. No app store is named: this page is linked from both store listings. */}
         <section className="mt-14 border-t border-ink-200/80 pt-10">
           <h2 className="text-xl font-bold text-ink-900 font-display mb-2">
             Data Deletion Scope & Retention Schedule
           </h2>
           <p className="text-xs sm:text-sm text-ink-600 mb-6 leading-relaxed">
-            In compliance with Google Play Store User Data policies and global privacy regulations, below is the transparent breakdown of what records are permanently purged and what limited metadata is retained.
+            Here is what we permanently delete when you delete your account, and the limited records we keep and for how long.
           </p>
 
           <div className="grid gap-6 md:grid-cols-3">
