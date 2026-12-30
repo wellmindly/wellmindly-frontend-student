@@ -275,19 +275,19 @@ export function HeroSection({
             </div>
 
             {/* Mobile-only Gen-Z Floating Feature Popups Over Image */}
-            {/* 1. 5-min Check-in - Top Left */}
+            {/* 1. 2-min Check-in - Top Left */}
             <button
               type="button"
               onClick={onCheckInClick}
               className="sm:hidden absolute -top-3 -left-2 z-20 bg-card/95 backdrop-blur-md border border-ink-200/90 hover:border-gold-400 rounded-2xl px-2.5 py-1.5 shadow-md flex items-center gap-1.5 active:scale-95 transition-all text-left cursor-pointer"
-              aria-label="Take 5-min emotional check-in"
+              aria-label="Take 2-min emotional check-in"
             >
               <span className="w-6 h-6 rounded-xl bg-gold-50 text-gold-700 flex items-center justify-center shrink-0 border border-gold-200/60">
                 <Sparkles className="w-3.5 h-3.5 text-gold-600" aria-hidden="true" />
               </span>
               <span className="flex flex-col">
                 <span className="text-2xs font-extrabold text-ink-900 leading-tight">
-                  5-min check-in ✨
+                  2-min check-in ✨
                 </span>
                 <span className="text-2xs text-gold-800 font-semibold leading-tight">
                   how am I rn?
@@ -382,18 +382,18 @@ export function HeroSection({
             <button
               type="button"
               onClick={handleBook}
-              className="sm:absolute sm:top-8 sm:right-0 lg:-right-4 bg-card/95 backdrop-blur-md border border-ink-200 hover:border-coral-400 rounded-2xl p-3.5 sm:p-4 shadow-xl flex items-center gap-3 max-w-[240px] z-20 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
+              className="sm:absolute sm:top-8 sm:right-0 lg:-right-4 bg-card/95 backdrop-blur-md border border-ink-200 hover:border-coral-400 rounded-2xl p-3.5 sm:p-4 shadow-xl flex items-center gap-3 max-w-[280px] z-20 text-left cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum-400"
               aria-label="Preview: Book a counselor online"
             >
               <div className="hidden sm:flex w-8 h-8 bg-coral-100 text-coral-700 rounded-xl items-center justify-center shrink-0 select-none">
                 <Video className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-col items-start gap-1 w-full sm:flex-row sm:items-center sm:justify-between sm:gap-0 mb-0.5">
-                  <span className="text-2xs text-ink-500 font-bold uppercase tracking-wider sm:truncate">1-on-1 Support</span>
+                <div className="flex flex-col items-start gap-1 w-full sm:flex-row sm:items-center sm:justify-between sm:gap-2 mb-0.5">
+                  <span className="text-2xs text-ink-500 font-bold uppercase tracking-wider whitespace-nowrap">1-on-1 Support</span>
                   <Badge tone="coral" size="sm">Preview</Badge>
                 </div>
-                <div className="text-xs font-bold text-ink-900 hover:text-coral-700 transition-colors sm:truncate">
+                <div className="text-xs font-bold text-ink-900 hover:text-coral-700 transition-colors">
                   Book a counselor online &rarr;
                 </div>
                 <div className="flex items-center gap-1.5 mt-0.5">
