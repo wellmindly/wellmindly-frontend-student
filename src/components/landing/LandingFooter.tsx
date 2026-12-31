@@ -13,7 +13,7 @@ interface LandingFooterProps {
 
 const SOCIAL_LINKS: SocialLinksProps["links"] = [
   { platform: "instagram", href: "https://instagram.com/wellmindly" },
-  { platform: "linkedin", href: "https://linkedin.com/company/wellmindly" },
+  { platform: "linkedin", href: "https://www.linkedin.com/company/well-mindly/" },
   { platform: "youtube", href: "https://www.youtube.com/@WellMindly" },
 ];
 
