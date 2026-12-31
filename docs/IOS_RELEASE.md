@@ -5,7 +5,8 @@ Capacitor 8 in `ios/` (Swift Package Manager, no CocoaPods). Nothing in this rep
 or in CI signs or uploads it. These are the owner's steps; none of them submits
 the app for review until you choose to.
 
-Current values (keep them in step with `android/app/build.gradle`):
+Current values (keep them in step with `android/app/build.gradle`; Codemagic
+checks the version and takes the build number from `versionCode`):
 
 | | iOS | Android |
 |---|---|---|
@@ -147,8 +148,12 @@ standard HTTPS, and `ITSAppUsesNonExemptEncryption` is already `false` in
 3. Variable group `wellmindly_ios` with `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`,
    `VITE_GOOGLE_IOS_CLIENT_ID`.
 4. Add the repo, select `codemagic.yaml`, start `ios-testflight`. It builds,
-   signs with a profile it manages, sets the build number from its own counter
-   and uploads to TestFlight. It does not submit for review.
+   signs with a profile it manages, sets the build number to the Android
+   `versionCode` (`scripts/ios-version.mjs`) and uploads to TestFlight. It does
+   not submit for review. The build stops if `versionName` and
+   `MARKETING_VERSION` differ, so bump both in the release PR. App Store Connect
+   refuses a build number it has already seen for a version, so a second
+   upload of the same release needs a new `versionCode` first, as on Play.
 
 In TestFlight add yourself and the team as **internal testers**, install with
 the TestFlight app and repeat the checks from section 3. External testers need
