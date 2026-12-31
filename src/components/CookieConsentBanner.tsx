@@ -130,6 +130,13 @@ export function CookieConsentBanner() {
     setShowModal(false);
   };
 
+  // Customize always starts from the saved choice (off when none), so a switch
+  // changed and then dismissed with X or Escape is not shown as if it were kept.
+  const openCustomize = () => {
+    setAnalyticsEnabled(getConsent()?.categories.analytics ?? false);
+    setShowModal(true);
+  };
+
   const handleSavePreferences = () => {
     // There is no marketing choice to make: WellMindly runs no ads or
     // remarketing. The stored record keeps its `marketing` field (always false
@@ -173,7 +180,7 @@ export function CookieConsentBanner() {
               <div className="grid grid-cols-3 gap-1.5 max-[360px]:gap-1 sm:gap-2 md:flex md:shrink-0 md:items-center">
                 <button
                   type="button"
-                  onClick={() => setShowModal(true)}
+                  onClick={openCustomize}
                   className="min-h-11 min-w-0 whitespace-nowrap rounded-xl px-3 py-2 text-xs max-[360px]:px-1.5 font-semibold text-ink-700 transition hover:bg-paper-2 cursor-pointer"
                 >
                   <span className="flex items-center justify-center gap-1.5">
