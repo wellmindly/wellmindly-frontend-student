@@ -145,7 +145,9 @@ standard HTTPS, and `ITSAppUsesNonExemptEncryption` is already `false` in
    create a key with the App Manager role; download the `.p8`.
 2. Codemagic > Teams > Integrations: add that key, named `wellmindly_asc`.
 3. Variable group `wellmindly_ios` with `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`,
-   `VITE_GOOGLE_IOS_CLIENT_ID`.
+   `VITE_GOOGLE_IOS_CLIENT_ID`. Do not add `VITE_GA_MEASUREMENT_ID`: the app
+   ships without analytics, and the build stops if the web bundle carries a GA
+   ID (`scripts/check-release-bundle.mjs`, the twin of the Android release check).
 4. Add the repo, select `codemagic.yaml`, start `ios-testflight`. It builds,
    signs with a profile it manages, sets the build number from its own counter
    and uploads to TestFlight. It does not submit for review.

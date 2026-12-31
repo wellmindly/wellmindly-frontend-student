@@ -41,6 +41,11 @@ workflows:
         script: |
           npm ci --legacy-peer-deps
           npm run build
+      - name: Check release bundle
+        # Twin of the Android release guard (android/app/release-bundle-check.gradle):
+        # the app ships without analytics (App Privacy label), so the build stops
+        # if the web bundle carries a GA4 measurement ID (VITE_GA_MEASUREMENT_ID).
+        script: node scripts/check-release-bundle.mjs dist
       - name: Capacitor sync
         script: npx cap sync ios
       - name: Set Google Sign-In URL scheme
