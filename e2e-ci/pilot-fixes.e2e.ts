@@ -19,7 +19,7 @@ test("/counselors: the success message comes into view and takes focus (375)", a
   await page.getByLabel("Email address").fill("asha@example.com");
   await page.getByLabel(/credentials/i).fill("Licensed counselor");
   await page.getByLabel(/experience summary/i).fill("Five years");
-  await page.getByLabel(/additional message/i).fill("Hello");
+  await page.getByLabel(/why would you like to join/i).fill("Hello");
   await page.getByRole("button", { name: "Submit application" }).click();
 
   const box = page.locator('[tabindex="-1"]', { hasText: "Application submitted" }).last();
