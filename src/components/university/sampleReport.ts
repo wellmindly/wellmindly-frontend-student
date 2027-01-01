@@ -67,37 +67,37 @@ export async function downloadSampleReport(): Promise<void> {
   doc.setFont("Helvetica", "bold");
   doc.setFontSize(12);
   doc.setTextColor(77, 41, 91);
-  doc.text("KEY METRICS: ILLUSTRATIVE PLACEHOLDERS", 15, 125);
+  doc.text("2. Key Metrics (Illustrative Placeholders)", 15, 125);
 
   // Draw score card
   doc.setFillColor(241, 245, 249);
   doc.rect(15, 131, 55, 30, "F");
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(18);
-  doc.text("6.8 / 10", 25, 144);
+  doc.text("6.8 / 10", 42.5, 144, { align: "center" });
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
-  doc.text("Campus Wellbeing Index", 21, 152);
+  doc.text("Campus Index", 42.5, 152, { align: "center" });
 
   // Draw engagement card
   doc.setFillColor(241, 245, 249);
   doc.rect(77, 131, 55, 30, "F");
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(18);
-  doc.text("61%", 94, 144);
+  doc.text("61%", 104.5, 144, { align: "center" });
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
-  doc.text("Student Cohort Coverage", 83, 152);
+  doc.text("Cohort Coverage", 104.5, 152, { align: "center" });
 
   // Draw referral card
   doc.setFillColor(241, 245, 249);
   doc.rect(140, 131, 55, 30, "F");
   doc.setTextColor(15, 23, 42);
   doc.setFontSize(18);
-  doc.text("4.2%", 157, 144);
+  doc.text("4.2%", 167.5, 144, { align: "center" });
   doc.setFontSize(8);
   doc.setTextColor(71, 85, 105);
-  doc.text("Support Opt-In Rate", 149, 152);
+  doc.text("Support Uptake", 167.5, 152, { align: "center" });
 
   // Section 3: Severity Segmentation
   doc.setFont("Helvetica", "bold");
@@ -110,7 +110,7 @@ export async function downloadSampleReport(): Promise<void> {
   doc.setTextColor(71, 85, 105);
 
   // Mild Risk: 64%
-  doc.text("Mild Tiers (Safe / Self-Discovery Enabled)", 15, 183);
+  doc.text("Mild Strain Tiers (Safe / Self-Discovery Enabled)", 15, 183);
   doc.setFillColor(224, 242, 254);
   doc.rect(15, 186, 180, 4, "F");
   doc.setFillColor(14, 165, 233);
@@ -118,7 +118,7 @@ export async function downloadSampleReport(): Promise<void> {
   doc.text("64%", 185, 183);
 
   // Moderate Risk: 24%
-  doc.text("Moderate Tiers (Surfacing Peer Counseling Sessions)", 15, 196);
+  doc.text("Moderate Strain Tiers (Surfacing Peer Counseling Sessions)", 15, 196);
   doc.setFillColor(254, 243, 199);
   doc.rect(15, 199, 180, 4, "F");
   doc.setFillColor(245, 158, 11);
@@ -126,7 +126,7 @@ export async function downloadSampleReport(): Promise<void> {
   doc.text("24%", 185, 196);
 
   // Severe Risk: 12%
-  doc.text("Severe Tiers (Helpline Directory Routing)", 15, 209);
+  doc.text("Severe Strain Tiers (Helpline Directory Routing)", 15, 209);
   doc.setFillColor(254, 226, 226);
   doc.rect(15, 212, 180, 4, "F");
   doc.setFillColor(239, 68, 68);
@@ -137,7 +137,7 @@ export async function downloadSampleReport(): Promise<void> {
   doc.setFont("Helvetica", "bold");
   doc.setFontSize(12);
   doc.setTextColor(77, 41, 91);
-  doc.text("WHAT A LIVE REPORT CONTAINS", 15, 230);
+  doc.text("4. What a Live Report Contains", 15, 230);
 
   doc.setFont("Helvetica", "normal");
   doc.setFontSize(9);

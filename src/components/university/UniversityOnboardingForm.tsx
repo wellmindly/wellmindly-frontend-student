@@ -129,7 +129,7 @@ export function UniversityOnboardingForm() {
             required
             value={formData.universityName}
             onChange={handleInputChange}
-            placeholder="Gulf International University"
+            placeholder="Riverside University"
             className="text-base"
           />
 

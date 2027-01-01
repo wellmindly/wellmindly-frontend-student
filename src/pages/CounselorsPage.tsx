@@ -252,7 +252,7 @@ export function CounselorsPage() {
                     name="credentials"
                     value={formData.credentials}
                     onChange={handleInputChange}
-                    placeholder="CDA Licensed Psychologist / BACP Register"
+                    placeholder="Licensed Psychologist"
                     className="text-base"
                   />
                 </div>
@@ -269,13 +269,13 @@ export function CounselorsPage() {
                 />
 
                 <Textarea
-                  label="Additional message"
+                  label="Why would you like to join?"
                   required
                   rows={3}
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
-                  placeholder="Why would you like to join the WellMindly team?"
+                  placeholder="A few lines is enough."
                   className="text-base"
                 />
 

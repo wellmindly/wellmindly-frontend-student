@@ -134,7 +134,7 @@ describe('/counselors', () => {
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: 'asha@example.com' } });
     fireEvent.change(screen.getByLabelText(/credentials/i), { target: { value: 'Licensed' } });
     fireEvent.change(screen.getByLabelText(/experience summary/i), { target: { value: 'Five years' } });
-    fireEvent.change(screen.getByLabelText(/Additional message/i), { target: { value: 'Hello' } });
+    fireEvent.change(screen.getByLabelText(/Why would you like to join/i), { target: { value: 'Hello' } });
     fireEvent.click(screen.getByRole('button', { name: /Submit application/ }));
     const box = await waitFor(() => {
       // The visible box (the span inside it), not the live region above it.
